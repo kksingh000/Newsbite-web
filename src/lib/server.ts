@@ -3,6 +3,10 @@ import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { NextResponse, type NextRequest } from 'next/server';
 
+// Issue 1: The method was called from a Server Component.
+// This can be ignored if you have middleware refreshing
+// user sessions.
+
 export async function createClient(request?: NextRequest) {
   const cookieStore = cookies();
   const supabase = createServerClient(
@@ -17,13 +21,21 @@ export async function createClient(request?: NextRequest) {
           if (request) {
             request.cookies.set({ name, value, ...options });
           }
-          (await cookieStore).set({ name, value, ...options });
+          try {
+            (await cookieStore).set({ name, value, ...options });
+          } catch {
+            // The `set` method -> // Issue 1
+          }
         },
         async remove(name: string, options: CookieOptions) {
           if (request) {
             request.cookies.set({ name, value: '', ...options });
           }
-          (await cookieStore).set({ name, value: '', ...options });
+          try {
+            (await cookieStore).set({ name, value: '', ...options });
+          } catch {
+            // The `remove` method -> // Issue 1
+          }
         },
       },
     }

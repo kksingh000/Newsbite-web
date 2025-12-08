@@ -49,7 +49,7 @@ const ArticleCard: React.FC<ArticleCardProps> = ({ article, className = "" }) =>
           <span className="text-xs font-inter font-medium uppercase text-blue-600 dark:text-blue-400">
             {article.category.charAt(0).toUpperCase() + article.category.slice(1)}
           </span>
-          <span className="text-xs font-inter text-gray-500 dark:text-gray-400">
+          <span className="text-xs font-inter text-gray-500 dark:text-gray-400" suppressHydrationWarning>
             {new Date(article.date).toLocaleDateString('en-US', {
               month: 'short',
               day: 'numeric',
