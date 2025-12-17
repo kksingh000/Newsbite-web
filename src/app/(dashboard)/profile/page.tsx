@@ -92,14 +92,14 @@ export default function ProfilePage() {
     if (!profile) return null;
 
     return (
-        <div className="min-h-screen bg-off-white dark:bg-near-black py-12 px-4 sm:px-6 lg:px-8">
-            <div className="max-w-md mx-auto bg-white dark:bg-gray-800 rounded-xl shadow-md overflow-hidden md:max-w-2xl transition-opacity duration-300">
+        <div className="min-h-screen bg-background py-12 px-4 sm:px-6 lg:px-8">
+            <div className="max-w-md mx-auto bg-card text-card-foreground rounded-xl shadow-md overflow-hidden md:max-w-2xl transition-opacity duration-300 border border-border">
                 <div className="p-8">
                     <div className="flex items-center justify-between">
-                        <h1 className="text-2xl font-montserrat font-bold text-gray-800 dark:text-gray-200">Your Profile</h1>
+                        <h1 className="text-2xl font-heading font-bold">Your Profile</h1>
                         <button
                             onClick={handleSignOut}
-                            className="text-sm font-inter text-coral-500 hover:text-coral-500/80 transition-colors"
+                            className="text-sm font-sans text-destructive hover:text-destructive/80 transition-colors"
                         >
                             Sign Out
                         </button>
@@ -119,7 +119,7 @@ export default function ProfilePage() {
                         {editMode ? (
                             <div className="space-y-4">
                                 <div>
-                                    <label htmlFor="displayName" className="block text-sm font-inter font-medium text-gray-700 dark:text-gray-200">
+                                    <label htmlFor="displayName" className="block text-sm font-sans font-medium text-foreground">
                                         Display Name
                                     </label>
                                     <input
@@ -127,7 +127,7 @@ export default function ProfilePage() {
                                         type="text"
                                         value={displayName}
                                         onChange={(e) => setDisplayName(e.target.value)}
-                                        className="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-600 focus:border-blue-600 text-gray-800 dark:text-gray-200 bg-white dark:bg-gray-800"
+                                        className="mt-1 block w-full px-3 py-2 border border-input rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary text-foreground bg-background"
                                     />
                                 </div>
 
@@ -135,7 +135,7 @@ export default function ProfilePage() {
                                     <button
                                         onClick={handleSave}
                                         disabled={loading}
-                                        className="px-4 py-2 bg-blue-600 text-white font-fredoka rounded-md hover:bg-blue-600/80 transition-transform duration-200 hover:scale-105"
+                                        className="px-4 py-2 bg-primary text-primary-foreground font-fredoka rounded-md hover:bg-primary/90 transition-transform duration-200 hover:scale-105"
                                     >
                                         {loading ? 'Saving...' : 'Save Changes'}
                                     </button>
@@ -145,7 +145,7 @@ export default function ProfilePage() {
                                             setDisplayName(profile?.display_name || '');
                                             setError(null);
                                         }}
-                                        className="px-4 py-2 border-coral-500 text-coral-500 hover:bg-coral-500 hover:text-white font-fredoka rounded-md transition-transform duration-200 hover:scale-105"
+                                        className="px-4 py-2 border border-input text-foreground hover:bg-secondary hover:text-secondary-foreground font-fredoka rounded-md transition-transform duration-200 hover:scale-105"
                                     >
                                         Cancel
                                     </button>
@@ -154,16 +154,16 @@ export default function ProfilePage() {
                         ) : (
                             <div className="space-y-4">
                                 <div>
-                                    <h2 className="text-lg font-montserrat font-bold text-gray-800 dark:text-gray-200">Information</h2>
+                                    <h2 className="text-lg font-heading font-bold text-foreground">Information</h2>
                                     <div className="mt-2">
-                                        <p className="text-sm font-inter text-gray-700 dark:text-gray-300">
+                                        <p className="text-sm font-sans text-muted-foreground">
                                             Email: {profile.email}
                                         </p>
-                                        <p className="text-sm font-inter text-gray-700 dark:text-gray-300">
+                                        <p className="text-sm font-sans text-muted-foreground">
                                             Display Name: {profile?.display_name || 'Not set'}
                                         </p>
                                         {profile?.updated_at && (
-                                            <p className="text-sm font-inter text-gray-700 dark:text-gray-300">
+                                            <p className="text-sm font-sans text-muted-foreground">
                                                 Last updated: {new Date(profile.updated_at).toLocaleString()}
                                             </p>
                                         )}
@@ -172,7 +172,7 @@ export default function ProfilePage() {
 
                                 <button
                                     onClick={() => setEditMode(true)}
-                                    className="px-4 py-2 bg-blue-600 text-white font-fredoka rounded-md hover:bg-blue-600/80 transition-transform duration-200 hover:scale-105"
+                                    className="px-4 py-2 bg-primary text-primary-foreground font-fredoka rounded-md hover:bg-primary/90 transition-transform duration-200 hover:scale-105"
                                 >
                                     Edit Profile
                                 </button>
@@ -180,8 +180,8 @@ export default function ProfilePage() {
                         )}
 
                         {error && editMode && (
-                            <div className="mt-4 p-3 bg-white dark:bg-gray-800 border-l-4 border-coral-500">
-                                <p className="text-sm font-inter text-coral-500">{error}</p>
+                            <div className="mt-4 p-3 bg-muted border-l-4 border-destructive">
+                                <p className="text-sm font-sans text-destructive">{error}</p>
                             </div>
                         )}
                     </div>

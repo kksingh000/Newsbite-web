@@ -22,7 +22,7 @@ export const Footer = () => {
   ]
 
   return (
-    <footer className="bg-white text-black">
+    <footer className="bg-background text-foreground border-t border-border">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16">
         {/* Newsletter Section */}
         <NewsletterForm />
@@ -30,37 +30,37 @@ export const Footer = () => {
         {/* Main Content Sections */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
           <div>
-            <h4 className="font-bold text-lg mb-6 text-black">Categories</h4>
+            <h4 className="font-bold text-lg mb-6 text-foreground">Categories</h4>
             <ul className="space-y-3">
-              <li><a href="#" className="text-gray-700 hover:text-blue-600 transition-colors">Entertainment</a></li>
-              <li><a href="#" className="text-gray-700 hover:text-blue-600 transition-colors">Technology</a></li>
-              <li><a href="#" className="text-gray-700 hover:text-blue-600 transition-colors">Business</a></li>
-              <li><a href="#" className="text-gray-700 hover:text-blue-600 transition-colors">Culture</a></li>
+              <li><a href="#" className="text-muted-foreground hover:text-primary transition-colors">Entertainment</a></li>
+              <li><a href="#" className="text-muted-foreground hover:text-primary transition-colors">Technology</a></li>
+              <li><a href="#" className="text-muted-foreground hover:text-primary transition-colors">Business</a></li>
+              <li><a href="#" className="text-muted-foreground hover:text-primary transition-colors">Culture</a></li>
             </ul>
           </div>
 
           <div>
-            <h4 className="font-bold text-lg mb-6 text-black">Company</h4>
+            <h4 className="font-bold text-lg mb-6 text-foreground">Company</h4>
             <ul className="space-y-3">
-              <li><Link href="/our-story" className="text-gray-700 hover:text-blue-600 transition-colors">About Us</Link></li>
-              <li><Link href="/team" className="text-gray-700 hover:text-blue-600 transition-colors">Team</Link></li>
-              <li><Link href="/careers" className="text-gray-700 hover:text-blue-600 transition-colors">Careers</Link></li>
-              <li><Link href="/contact" className="text-gray-700 hover:text-blue-600 transition-colors">Contact</Link></li>
+              <li><Link href="/our-story" className="text-muted-foreground hover:text-primary transition-colors">About Us</Link></li>
+              <li><Link href="/team" className="text-muted-foreground hover:text-primary transition-colors">Team</Link></li>
+              <li><Link href="/careers" className="text-muted-foreground hover:text-primary transition-colors">Careers</Link></li>
+              <li><Link href="/contact" className="text-muted-foreground hover:text-primary transition-colors">Contact</Link></li>
             </ul>
           </div>
 
           <div>
-            <h4 className="font-bold text-lg mb-6 text-black">Legal</h4>
+            <h4 className="font-bold text-lg mb-6 text-foreground">Legal</h4>
             <ul className="space-y-3">
-              <li><Link href="/privacy-policy" className="text-gray-700 hover:text-blue-600 transition-colors">Privacy Policy</Link></li>
-              <li><Link href="/terms-of-service" className="text-gray-700 hover:text-blue-600 transition-colors">Terms of Service</Link></li>
-              <li><Link href="/cookie-policy" className="text-gray-700 hover:text-blue-600 transition-colors">Cookie Policy</Link></li>
-              <li><Link href="/sitemap" className="text-gray-700 hover:text-blue-600 transition-colors">Sitemap</Link></li>
+              <li><Link href="/privacy-policy" className="text-muted-foreground hover:text-primary transition-colors">Privacy Policy</Link></li>
+              <li><Link href="/terms-of-service" className="text-muted-foreground hover:text-primary transition-colors">Terms of Service</Link></li>
+              <li><Link href="/cookie-policy" className="text-muted-foreground hover:text-primary transition-colors">Cookie Policy</Link></li>
+              <li><Link href="/sitemap" className="text-muted-foreground hover:text-primary transition-colors">Sitemap</Link></li>
             </ul>
           </div>
 
           <div>
-            <h4 className="font-bold text-lg mb-6 text-black">Follow Us</h4>
+            <h4 className="font-bold text-lg mb-6 text-foreground">Follow Us</h4>
             <div className="flex flex-wrap gap-4">
               {socialLinks.map(({ icon: Icon, href, label, color }) => (
                 <a
@@ -69,7 +69,7 @@ export const Footer = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={label}
-                  className={`w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center text-gray-700 transition-all duration-300 ${color} hover:bg-gray-200`}
+                  className={`w-12 h-12 rounded-full bg-muted flex items-center justify-center text-muted-foreground transition-all duration-300 ${color} hover:bg-muted/80`}
                   title={label}
                 >
                   <Icon className="w-6 h-6" />
@@ -80,19 +80,19 @@ export const Footer = () => {
         </div>
 
         {/* Divider */}
-        <div className="border-t border-gray-300 mb-8"></div>
+        <div className="border-t border-border mb-8"></div>
 
         {/* Footer Bottom */}
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 text-center md:text-left">
           <div>
-            <p className="text-gray-700">
-              © {new Date().getFullYear()} <span className="font-bold text-blue-600">NewsBite</span>. All rights reserved.
+            <p className="text-muted-foreground">
+              © {new Date().getFullYear()} <span className="font-bold text-primary">NewsBite</span>. All rights reserved.
             </p>
           </div>
-          <div className="flex flex-col md:flex-row gap-6 text-sm text-gray-600 justify-center md:justify-end">
-            <a href="#" className="hover:text-black transition-colors">Advertise with us</a>
-            <a href="#" className="hover:text-black transition-colors">Report an issue</a>
-            <a href="#" className="hover:text-black transition-colors">RSS Feed</a>
+          <div className="flex flex-col md:flex-row gap-6 text-sm text-muted-foreground justify-center md:justify-end">
+            <a href="#" className="hover:text-foreground transition-colors">Advertise with us</a>
+            <a href="#" className="hover:text-foreground transition-colors">Report an issue</a>
+            <a href="#" className="hover:text-foreground transition-colors">RSS Feed</a>
           </div>
         </div>
       </div>

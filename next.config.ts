@@ -19,17 +19,21 @@ const nextConfig: NextConfig = {
       { protocol: 'https', hostname: 'newsbite-storage.s3.eu-north-1.amazonaws.com' },
       { protocol: 'http', hostname: 'localhost' },
       { protocol: 'http', hostname: 'localhost', port: '3001' },
+      { protocol: 'http', hostname: '127.0.0.1' },
+      { protocol: 'http', hostname: '127.0.0.1', port: '3001' },
     ],
   },
   async rewrites() {
     return [
       {
         source: '/api/:path*',
-        destination: 'http://localhost:3001/api/:path*',
+        // destination: 'http://localhost:3001/api/:path*',
+        destination: 'http://127.0.0.1:3001/api/:path*',
       },
       {
         source: '/socket.io/:path*',
         destination: 'http://localhost:3001/socket.io/:path*',
+        // destination: 'http://127.0.0.1:3001/socket.io/:path*',
       }
     ];
   },

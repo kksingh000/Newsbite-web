@@ -21,14 +21,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
     if (isLoading) {
         return (
-            <div className="flex h-screen items-center justify-center bg-gray-100 dark:bg-gray-900">
-                <Loader2 className="h-8 w-8 animate-spin text-indigo-600" />
+            <div className="flex h-screen items-center justify-center bg-background">
+                <Loader2 className="h-8 w-8 animate-spin text-primary" />
             </div>
         );
     }
 
     return (
-        <div className="flex h-screen overflow-hidden bg-gray-100 dark:bg-gray-900">
+        <div className="flex h-screen overflow-hidden bg-background">
             {/* Sidebar */}
             <AdminSidebar />
 
@@ -38,7 +38,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 <Header />
 
                 {/* Page Content */}
-                <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">
+                <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8 bg-muted/20">
                     {children}
                 </main>
             </div>
