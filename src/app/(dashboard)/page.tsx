@@ -6,35 +6,11 @@ import { Article } from "@/types/article";
 import Link from "next/link";
 import { articlesService } from "@/services/articles.service";
 
-// Server Component: Direct Service Call
-async function getArticles() {
-    try {
-        const articles = await articlesService.getArticles();
-        return articles;
-    } catch (err) {
-        console.error("Failed to fetch articles:", err);
-        return [];
-    }
-}
-
 export default async function Home() {
     // Determine if we need to force dynamic rendering or if caching is handled by service/Next.js
     // For now, service uses standard fetch (via axios which defaults to no-cache in Node unless configured)
-    // To replicate 'no-store', we might need to configure the service or page segment config.
-    // export const dynamic = 'force-dynamic'; // if needed
 
-    // Fetch data
-    const articles: Article[] = await getArticles();
-
-    // Get unique categories
-    const categories = Array.from(
-        new Set(articles.map((article) => article.category))
-    );
-
-    // Get featured articles
-    const featuredArticles = articles
-        .filter((article) => article.image_url)
-        .slice(0, 3);
+    const { articles, categories, featuredArticles } = await articlesService.getDashboardData();
 
     return (
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 bg-off-white dark:bg-near-black text-gray-800 dark:text-gray-200">

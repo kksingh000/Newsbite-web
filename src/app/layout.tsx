@@ -4,8 +4,7 @@ import type { Metadata } from 'next';
 import Script from 'next/script';
 import { Toaster } from 'sonner';
 
-import { NotificationProvider } from '@/components/providers/NotificationProvider';
-import { AuthProvider } from '@/providers/AuthProvider';
+import { AppProviders } from '@/providers/AppProviders';
 
 // ✅ Fonts
 const montserrat = Montserrat({
@@ -127,12 +126,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         className={`${montserrat.variable} ${inter.variable} ${fredokaOne.variable} antialiased bg-background text-foreground font-sans`}
         suppressHydrationWarning
       >
-        <NotificationProvider>
-          <AuthProvider>
-            {children}
-          </AuthProvider>
+        <AppProviders>
+          {children}
           <Toaster />
-        </NotificationProvider>
+        </AppProviders>
       </body>
     </html>
   );

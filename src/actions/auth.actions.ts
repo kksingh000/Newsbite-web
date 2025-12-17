@@ -64,6 +64,8 @@ export async function signupAction(userData: any) {
 }
 
 export async function logoutAction() {
+    const cookieStore = await cookies();
+    cookieStore.delete('token');
     redirect('/login');
 }
 
