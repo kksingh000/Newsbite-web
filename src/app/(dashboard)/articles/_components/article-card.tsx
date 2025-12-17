@@ -16,7 +16,7 @@ interface ArticleCardProps {
 const ArticleCard: React.FC<ArticleCardProps> = ({ article, className = "" }) => {
   return (
     <article
-      className={`bg-white dark:bg-gray-800 rounded-xl shadow-md p-4 max-w-sm mx-auto transition-opacity duration-300 hover:shadow-lg ${className}`}
+      className={`bg-card text-card-foreground rounded-xl shadow-md p-4 max-w-sm mx-auto transition-opacity duration-300 hover:shadow-lg ${className}`}
     >
       <div className="relative">
         <Link href={`/articles/${article.id}`} className="block">
@@ -35,10 +35,10 @@ const ArticleCard: React.FC<ArticleCardProps> = ({ article, className = "" }) =>
 
       <div className="p-4">
         <div className="flex items-center justify-between mb-2">
-          <span className="text-xs font-inter font-medium uppercase text-blue-600 dark:text-blue-400">
+          <span className="text-xs font-sans font-medium uppercase text-primary">
             {article.category.charAt(0).toUpperCase() + article.category.slice(1)}
           </span>
-          <span className="text-xs font-inter text-gray-500 dark:text-gray-400" suppressHydrationWarning>
+          <span className="text-xs font-sans text-muted-foreground" suppressHydrationWarning>
             {new Date(article.date).toLocaleDateString('en-US', {
               month: 'short',
               day: 'numeric',
@@ -47,12 +47,12 @@ const ArticleCard: React.FC<ArticleCardProps> = ({ article, className = "" }) =>
         </div>
 
         <Link href={`/articles/${article.id}`}>
-          <h3 className="text-xl font-montserrat font-bold text-gray-800 dark:text-gray-200 mb-2 line-clamp-2 hover:text-blue-600 transition-colors">
+          <h3 className="text-xl font-heading font-bold mb-2 line-clamp-2 hover:text-primary transition-colors">
             {article.title}
           </h3>
         </Link>
 
-        <p className="text-base font-inter text-gray-700 dark:text-gray-300 mb-4 line-clamp-2">
+        <p className="text-base font-sans text-muted-foreground mb-4 line-clamp-2">
           {article.subtitle}
         </p>
 
@@ -60,7 +60,7 @@ const ArticleCard: React.FC<ArticleCardProps> = ({ article, className = "" }) =>
           {article.tags.slice(0, 2).map((tag, index) => (
             <span
               key={index}
-              className="text-xs font-fredoka px-2 py-1 rounded bg-teal-500 text-white"
+              className="text-xs font-fredoka px-2 py-1 rounded bg-secondary text-secondary-foreground"
             >
               {tag}
             </span>

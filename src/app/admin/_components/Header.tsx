@@ -1,29 +1,27 @@
 "use client"
-import { FaSun, FaMoon, FaSignOutAlt } from 'react-icons/fa';
-import { useState } from 'react';
+import { FaSignOutAlt } from 'react-icons/fa';
+import { ModeToggle } from "@/components/mode-toggle";
 
 export default function Header() {
-  const [darkMode, setDarkMode] = useState(false);
-
   const handleLogout = () => {
     // Add logout logic here
     console.log('Logout clicked');
   };
 
   return (
-    <header className="bg-dark-gray border-b border-neon-blue p-4 flex items-center justify-between">
+    <header className="bg-background border-b border-border p-4 flex items-center justify-between">
       {/* Search Bar */}
       <div className="flex-1 max-w-md">
         <input
           type="text"
           placeholder="Search content, users...."
-          className="w-full p-2 rounded-lg bg-gray-800 text-white focus:outline-none focus:ring-2 focus:ring-hot-pink"
+          className="w-full p-2 rounded-lg bg-input text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
         />
       </div>
 
       {/* Admin Profile & Notifications */}
       <div className="flex items-center space-x-4">
-        <button className="text-neon-blue hover:text-hot-pink">
+        <button className="text-muted-foreground hover:text-primary">
           🔔
         </button>
         <div className="flex items-center space-x-2">
@@ -32,19 +30,13 @@ export default function Header() {
             alt="Admin"
             className="w-8 h-8 rounded-full"
           />
-          <span>Admin</span>
+          <span className="text-foreground">Admin</span>
         </div>
-        <div className="flex space-x-4">
-          <button
-            onClick={() => setDarkMode(!darkMode)}
-            className="p-2 rounded-full hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-            aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
-          >
-            {darkMode ? <FaSun size={20} /> : <FaMoon size={20} />}
-          </button>
+        <div className="flex space-x-4 items-center">
+          <ModeToggle />
           <button
             onClick={handleLogout}
-            className="flex items-center py-2 px-4 bg-red-600 hover:bg-red-700 rounded-md text-sm font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+            className="flex items-center py-2 px-4 bg-destructive hover:bg-destructive/90 text-destructive-foreground rounded-md text-sm font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-destructive"
           >
             <FaSignOutAlt className="mr-2" /> Logout
           </button>

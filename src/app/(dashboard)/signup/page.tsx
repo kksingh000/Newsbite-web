@@ -29,32 +29,33 @@ export default function SignupPage() {
     }
 
     return (
-        <div className="min-h-screen flex flex-col lg:flex-row bg-neutral-950 text-white">
+        <div className="min-h-screen flex flex-col lg:flex-row bg-background text-foreground">
             {/* Left Side - Hero Section */}
-            <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-black via-neutral-900 to-red-900 p-12 flex-col justify-between">
-                <div className="flex items-center gap-3">
+            <div className="hidden lg:flex lg:w-1/2 bg-neutral-950 text-white p-12 flex-col justify-between relative overflow-hidden">
+                <div className="absolute inset-0 bg-gradient-to-br from-black via-neutral-900 to-primary/50 opacity-50" />
+                <div className="relative z-10 flex items-center gap-3">
                     <div className="relative w-16 h-16">
                         <Image src="/newsbitelogo.svg" alt="Newsbite logo" fill className="object-contain" />
                     </div>
                 </div>
-                <div className="space-y-8">
+                <div className="relative z-10 space-y-8">
                     <div className="text-4xl md:text-5xl font-bold text-white leading-tight">
                         Join Newsbite Today
                     </div>
                 </div>
-                <p className="text-gray-500 text-sm">Trusted by readers worldwide</p>
+                <p className="relative z-10 text-gray-400 text-sm">Trusted by readers worldwide</p>
             </div>
 
             {/* Right Side - Signup Section */}
-            <div className="w-full lg:w-1/2 flex items-center justify-center px-4 py-12 bg-white text-black">
+            <div className="w-full lg:w-1/2 flex items-center justify-center px-4 py-12 bg-background text-foreground">
                 <div className="w-full max-w-md space-y-8">
                     <div className="text-center">
-                        <h1 className="text-3xl font-bold text-gray-900">Create an account</h1>
-                        <p className="text-gray-600">Sign up to get started</p>
+                        <h1 className="text-3xl font-bold">Create an account</h1>
+                        <p className="text-muted-foreground">Sign up to get started</p>
                     </div>
 
                     <form onSubmit={handleSignup} className="space-y-6">
-                        {error && <p className="text-red-600 text-sm text-center">{error}</p>}
+                        {error && <p className="text-destructive text-sm text-center">{error}</p>}
 
                         <div className="space-y-2">
                             <label className="text-sm font-medium">Email</label>
@@ -63,7 +64,7 @@ export default function SignupPage() {
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
                                 required
-                                className="w-full border-gray-300"
+                                className="w-full bg-input border-border"
                                 placeholder="you@example.com"
                             />
                         </div>
@@ -75,7 +76,7 @@ export default function SignupPage() {
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
                                 required
-                                className="w-full border-gray-300"
+                                className="w-full bg-input border-border"
                                 placeholder="Minimum 6 characters"
                                 minLength={6}
                             />
@@ -84,7 +85,7 @@ export default function SignupPage() {
                         <Button
                             type="submit"
                             disabled={isLoading}
-                            className="w-full bg-red-600 hover:bg-red-700 text-white font-medium py-3 rounded-lg flex items-center justify-center"
+                            className="w-full bg-primary text-primary-foreground hover:bg-primary/90 font-medium py-3 rounded-lg flex items-center justify-center"
                         >
                             {isLoading ? "Creating account..." : "Sign Up"}
                         </Button>
@@ -92,7 +93,7 @@ export default function SignupPage() {
 
                     <div className="text-center text-sm">
                         {"Already have an account? "}
-                        <Link href="/login" className="text-red-600 font-medium hover:underline">
+                        <Link href="/login" className="text-primary font-medium hover:underline">
                             Sign in
                         </Link>
                     </div>

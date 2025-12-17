@@ -50,8 +50,8 @@ export const HeroCarousel = ({ articles = [] }: HeroCarouselProps) => {
 
   if (articles.length === 0) {
     return (
-      <div className="w-full h-[60vh] flex items-center justify-center bg-near-black dark:bg-near-black">
-        <div className="text-gray-200 font-inter">No featured articles available</div>
+      <div className="w-full h-[60vh] flex items-center justify-center bg-muted">
+        <div className="text-muted-foreground font-sans">No featured articles available</div>
       </div>
     );
   }

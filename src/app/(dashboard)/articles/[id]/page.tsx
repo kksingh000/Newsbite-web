@@ -45,7 +45,7 @@ export default async function ArticlePage({ params }: Props) {
             <header className="mb-8">
                 <h1 className="text-3xl md:text-5xl font-bold mb-4 font-montserrat">{article.title}</h1>
                 {article.subtitle && (
-                    <p className="text-xl text-gray-600 dark:text-gray-400 mb-4 font-inter">{article.subtitle}</p>
+                    <p className="text-xl text-muted-foreground mb-4 font-inter">{article.subtitle}</p>
                 )}
 
                 <div className="flex items-center space-x-4 mb-6">
@@ -61,7 +61,7 @@ export default async function ArticlePage({ params }: Props) {
                     )}
                     <div>
                         <p className="font-semibold">{article.author_name}</p>
-                        <p className="text-sm text-gray-500">{new Date(article.published_at || article.created_at).toLocaleDateString()}</p>
+                        <p className="text-sm text-muted-foreground">{new Date(article.published_at || article.created_at).toLocaleDateString()}</p>
                     </div>
                 </div>
 

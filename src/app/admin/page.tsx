@@ -103,16 +103,16 @@ const AdminPanel = () => {
 
     return (
         <>
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-6">Dashboard Overview</h1>
+            <h1 className="text-3xl font-bold mb-6">Dashboard Overview</h1>
 
             {/* Summary Cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
                 <Link href="/admin/news" className="block">
-                    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 hover:shadow-xl transition-shadow">
+                    <div className="bg-card text-card-foreground rounded-lg shadow-lg p-6 hover:shadow-xl transition-shadow">
                         <div className="flex items-center justify-between">
                             <div>
-                                <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Total News</p>
-                                <p className="text-2xl font-bold text-gray-900 dark:text-white">{stats.totalNews}</p>
+                                <p className="text-sm font-medium text-muted-foreground">Total News</p>
+                                <p className="text-2xl font-bold">{stats.totalNews}</p>
                             </div>
                             <div className="p-3 bg-blue-100 dark:bg-blue-900 rounded-full">
                                 <FaNewspaper className="w-6 h-6 text-blue-600 dark:text-blue-400" />
@@ -121,11 +121,11 @@ const AdminPanel = () => {
                     </div>
                 </Link>
                 <Link href="/admin/categories" className="block">
-                    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 hover:shadow-xl transition-shadow">
+                    <div className="bg-card text-card-foreground rounded-lg shadow-lg p-6 hover:shadow-xl transition-shadow">
                         <div className="flex items-center justify-between">
                             <div>
-                                <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Categories</p>
-                                <p className="text-2xl font-bold text-gray-900 dark:text-white">{stats.totalCategories}</p>
+                                <p className="text-sm font-medium text-muted-foreground">Categories</p>
+                                <p className="text-2xl font-bold">{stats.totalCategories}</p>
                             </div>
                             <div className="p-3 bg-green-100 dark:bg-green-900 rounded-full">
                                 <FaList className="w-6 h-6 text-green-600 dark:text-green-400" />
@@ -134,11 +134,11 @@ const AdminPanel = () => {
                     </div>
                 </Link>
                 <Link href="/admin/polls" className="block">
-                    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 hover:shadow-xl transition-shadow">
+                    <div className="bg-card text-card-foreground rounded-lg shadow-lg p-6 hover:shadow-xl transition-shadow">
                         <div className="flex items-center justify-between">
                             <div>
-                                <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Active Polls</p>
-                                <p className="text-2xl font-bold text-gray-900 dark:text-white">{stats.activePolls}</p>
+                                <p className="text-sm font-medium text-muted-foreground">Active Polls</p>
+                                <p className="text-2xl font-bold">{stats.activePolls}</p>
                             </div>
                             <div className="p-3 bg-purple-100 dark:bg-purple-900 rounded-full">
                                 <FaPoll className="w-6 h-6 text-purple-600 dark:text-purple-400" />
@@ -147,11 +147,11 @@ const AdminPanel = () => {
                     </div>
                 </Link>
                 <Link href="/admin/article" className="block">
-                    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 hover:shadow-xl transition-shadow">
+                    <div className="bg-card text-card-foreground rounded-lg shadow-lg p-6 hover:shadow-xl transition-shadow">
                         <div className="flex items-center justify-between">
                             <div>
-                                <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Articles</p>
-                                <p className="text-2xl font-bold text-gray-900 dark:text-white">{stats.totalArticles}</p>
+                                <p className="text-sm font-medium text-muted-foreground">Articles</p>
+                                <p className="text-2xl font-bold">{stats.totalArticles}</p>
                             </div>
                             <div className="p-3 bg-orange-100 dark:bg-orange-900 rounded-full">
                                 <FaFileAlt className="w-6 h-6 text-orange-600 dark:text-orange-400" />
@@ -162,19 +162,19 @@ const AdminPanel = () => {
             </div>
 
             {/* Recent Activity */}
-            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
-                <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">Recent Activity</h2>
+            <div className="bg-card text-card-foreground rounded-lg shadow-lg p-6">
+                <h2 className="text-xl font-bold mb-4">Recent Activity</h2>
                 <div className="space-y-4">
                     {recentActivity.map((activity, index) => (
-                        <div key={index} className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                        <div key={index} className="flex items-center justify-between p-4 bg-muted/50 rounded-lg">
                             <div className="flex items-center space-x-3">
                                 {activity.type === 'news' && <FaNewspaper className="w-5 h-5 text-blue-600 dark:text-blue-400" />}
                                 {activity.type === 'poll' && <FaPoll className="w-5 h-5 text-purple-600 dark:text-purple-400" />}
                                 {activity.type === 'category' && <FaList className="w-5 h-5 text-green-600 dark:text-green-400" />}
                                 {activity.type === 'article' && <FaFileAlt className="w-5 h-5 text-orange-600 dark:text-orange-400" />}
                                 <div>
-                                    <p className="font-medium text-gray-900 dark:text-white">{activity.title}</p>
-                                    <p className="text-sm text-gray-500 dark:text-gray-400">
+                                    <p className="font-medium">{activity.title}</p>
+                                    <p className="text-sm text-muted-foreground">
                                         {new Date(activity.timestamp).toLocaleString()}
                                     </p>
                                 </div>

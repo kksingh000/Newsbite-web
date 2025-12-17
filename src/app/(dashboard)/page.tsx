@@ -13,19 +13,19 @@ export default async function Home() {
     const { articles, categories, featuredArticles } = await articlesService.getDashboardData();
 
     return (
-        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 bg-off-white dark:bg-near-black text-gray-800 dark:text-gray-200">
+        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 bg-background text-foreground">
             <section className="mb-16">
                 <HeroCarousel articles={featuredArticles} />
             </section>
 
             <section className="mb-20">
                 <div className="flex justify-between items-center mb-8">
-                    <h2 className="text-2xl md:text-3xl font-montserrat font-bold text-gray-800 dark:text-gray-200">
+                    <h2 className="text-2xl md:text-3xl font-heading font-bold">
                         Featured Stories
                     </h2>
                     <Button
                         variant="outline"
-                        className="border-coral-500 text-coral-500 hover:bg-coral-500 hover:text-white font-fredoka rounded-md px-4 py-2 transition-transform duration-200 hover:scale-105"
+                        className="font-fredoka rounded-md px-4 py-2 transition-transform duration-200 hover:scale-105"
                         asChild
                     >
                         <Link href="/articles">View All</Link>
@@ -40,10 +40,11 @@ export default async function Home() {
                         )}
                     </>
                 ) : (
-                    <div className="text-center py-12 text-gray-700 dark:text-gray-300 font-inter">
+                    <div className="text-center py-12 text-muted-foreground font-sans">
                         <p>No articles found</p>
                     </div>
                 )}
+
 
                 {articles.length > 6 && (
                     <div className="mt-10 text-center">

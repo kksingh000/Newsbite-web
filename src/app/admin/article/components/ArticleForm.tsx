@@ -397,77 +397,76 @@ const ArticleForm: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-100 dark:bg-gray-900 p-6">
-      <form onSubmit={handleSubmit} className="bg-white dark:bg-gray-800 p-8 rounded-lg shadow-lg max-w-3xl mx-auto">
-        <h2 className="text-2xl font-bold mb-6">{articleId ? 'Edit Article' : 'Create Article'}</h2>
-        {error && <div className="text-red-500 mb-4">{error}</div>}
+    <div className="bg-card w-full">
+      <form onSubmit={handleSubmit} className="bg-card text-card-foreground p-0 space-y-6">
+        {error && <div className="text-destructive mb-4">{error}</div>}
 
-        <div className="mb-4">
-          <label className="block text-gray-700 dark:text-gray-300 mb-2">Title</label>
+        <div className="space-y-2">
+          <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">Title</label>
           <input
             type="text"
             name="title"
             value={formData.title}
             onChange={handleTitleChange}
             required
-            className="w-full px-4 py-2 rounded-lg bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
           />
         </div>
 
-        <div className="mb-4">
-          <label className="block text-gray-700 dark:text-gray-300 mb-2">Subtitle</label>
+        <div className="space-y-2">
+          <label className="text-sm font-medium leading-none">Subtitle</label>
           <input
             type="text"
             name="subtitle"
             value={formData.subtitle}
             onChange={handleChange}
             required
-            className="w-full px-4 py-2 rounded-lg bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           />
         </div>
 
-        <div className="mb-4">
-          <label className="block text-gray-700 dark:text-gray-300 mb-2">Slug</label>
+        <div className="space-y-2">
+          <label className="text-sm font-medium leading-none">Slug</label>
           <input
             type="text"
             name="slug"
             value={formData.slug}
             onChange={handleChange}
             required
-            className="w-full px-4 py-2 rounded-lg bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           />
         </div>
 
-        <div className="mb-4">
-          <label className="block text-gray-700 dark:text-gray-300 mb-2">Meta Description</label>
+        <div className="space-y-2">
+          <label className="text-sm font-medium leading-none">Meta Description</label>
           <textarea
             name="meta_description"
             value={formData.meta_description}
             onChange={handleChange}
-            className="w-full px-4 py-2 rounded-lg bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
           />
         </div>
 
-        <div className="mb-4">
-          <label className="block text-gray-700 dark:text-gray-300 mb-2">Keywords</label>
+        <div className="space-y-2">
+          <label className="text-sm font-medium leading-none">Keywords</label>
           <input
             type="text"
             name="keywords"
             value={formData.keywords}
             onChange={handleChange}
-            className="w-full px-4 py-2 rounded-lg bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           />
         </div>
 
-        <div className="mb-4">
-          <label className="block text-gray-700 dark:text-gray-300 mb-2">Category</label>
+        <div className="space-y-2">
+          <label className="text-sm font-medium leading-none">Category</label>
           <div className="flex gap-2">
             <select
               name="category"
               value={formData.category}
               onChange={handleChange}
               required
-              className="w-full px-4 py-2 rounded-lg bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <option value="">Select a category</option>
               {categories.map((cat) => (
@@ -477,7 +476,7 @@ const ArticleForm: React.FC = () => {
             <button
               type="button"
               onClick={() => setShowNewCategoryModal(true)}
-              className="px-4 py-2 bg-indigo-500 text-white rounded-lg hover:bg-indigo-600"
+              className="px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 text-sm font-medium"
             >
               Add New
             </button>
@@ -485,49 +484,49 @@ const ArticleForm: React.FC = () => {
         </div>
 
         {showNewCategoryModal && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
-            <div className="bg-white dark:bg-gray-800 p-6 rounded-lg">
+          <div className="fixed inset-0 bg-background/80 flex items-center justify-center z-50">
+            <div className="bg-card p-6 rounded-lg border border-border md:w-[400px]">
               <h3 className="text-lg font-bold mb-4">Add New Category</h3>
               <input
                 type="text"
                 value={newCategory}
                 onChange={(e) => setNewCategory(e.target.value)}
-                className="w-full px-4 py-2 rounded-lg bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 placeholder="Enter new category"
               />
-              <div className="flex gap-2 mt-4">
-                <button
-                  type="button"
-                  onClick={handleAddCategory}
-                  className="px-4 py-2 bg-indigo-500 text-white rounded-lg hover:bg-indigo-600"
-                >
-                  Add
-                </button>
+              <div className="flex gap-2 mt-4 justify-end">
                 <button
                   type="button"
                   onClick={() => setShowNewCategoryModal(false)}
-                  className="px-4 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300"
+                  className="px-4 py-2 bg-secondary text-secondary-foreground rounded-md hover:bg-secondary/80 text-sm font-medium"
                 >
                   Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={handleAddCategory}
+                  className="px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 text-sm font-medium"
+                >
+                  Add
                 </button>
               </div>
             </div>
           </div>
         )}
 
-        <div className="mb-4">
+        <div className="space-y-2">
           <div className="flex justify-between items-center mb-2">
-            <label className="block text-gray-700 dark:text-gray-300">Content</label>
+            <label className="text-sm font-medium leading-none">Content</label>
             <div className="flex items-center gap-4">
               {lastSaved && (
-                <span className="text-sm text-gray-500 dark:text-gray-400">
+                <span className="text-xs text-muted-foreground">
                   Last saved: {lastSaved.toLocaleTimeString()}
                 </span>
               )}
               <button
                 type="button"
                 onClick={() => setIsPreviewMode(!isPreviewMode)}
-                className="px-3 py-1 text-sm bg-gray-200 dark:bg-gray-700 rounded hover:bg-gray-300 dark:hover:bg-gray-600"
+                className="px-3 py-1 text-sm bg-secondary text-secondary-foreground rounded hover:bg-secondary/80"
               >
                 {isPreviewMode ? 'Edit' : 'Preview'}
               </button>
@@ -535,7 +534,7 @@ const ArticleForm: React.FC = () => {
           </div>
           {isPreviewMode ? (
             <div
-              className="prose dark:prose-invert max-w-none p-4 border border-gray-200 dark:border-gray-700 rounded-lg min-h-[300px]"
+              className="prose dark:prose-invert max-w-none p-4 border border-input rounded-lg min-h-[300px] bg-background text-foreground"
               dangerouslySetInnerHTML={{ __html: formData.content }}
             />
           ) : (
@@ -547,26 +546,26 @@ const ArticleForm: React.FC = () => {
           )}
         </div>
 
-        <div className="mb-4">
-          <label className="block text-gray-700 dark:text-gray-300 mb-2">Tags</label>
+        <div className="space-y-2">
+          <label className="text-sm font-medium leading-none">Tags</label>
           <input
             type="text"
             value={formData.tags.join(', ')}
             onChange={handleTagInput}
-            className="w-full px-4 py-2 rounded-lg bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             placeholder="Enter tags, separated by commas"
           />
           <div className="mt-2 flex flex-wrap gap-2">
             {formData.tags.map((tag) => (
               <span
                 key={tag}
-                className="px-3 py-1 bg-indigo-100 text-indigo-800 rounded-full text-sm flex items-center"
+                className="px-3 py-1 bg-secondary text-secondary-foreground rounded-full text-xs font-medium flex items-center"
               >
                 {tag}
                 <button
                   type="button"
                   onClick={() => handleTagSelect(tag)}
-                  className="ml-2 text-indigo-600 hover:text-indigo-800"
+                  className="ml-2 hover:text-primary transition-colors"
                 >
                   ×
                 </button>
@@ -574,7 +573,7 @@ const ArticleForm: React.FC = () => {
             ))}
           </div>
           <div className="mt-2">
-            <p className="text-sm text-gray-500 dark:text-gray-400">Suggested tags:</p>
+            <p className="text-xs text-muted-foreground mb-2">Suggested tags:</p>
             <div className="flex flex-wrap gap-2">
               {availableTags
                 .filter((tag) => !formData.tags.includes(tag))
@@ -583,7 +582,7 @@ const ArticleForm: React.FC = () => {
                     key={tag}
                     type="button"
                     onClick={() => handleTagSelect(tag)}
-                    className="px-3 py-1 bg-gray-200 dark:bg-gray-700 rounded-full text-sm hover:bg-gray-300 dark:hover:bg-gray-600"
+                    className="px-3 py-1 bg-muted text-muted-foreground rounded-full text-xs hover:bg-muted/80"
                   >
                     {tag}
                   </button>
@@ -592,48 +591,48 @@ const ArticleForm: React.FC = () => {
           </div>
         </div>
 
-        <div className="mb-4">
-          <label className="block text-gray-700 dark:text-gray-300 mb-2">Article Image</label>
+        <div className="space-y-2">
+          <label className="text-sm font-medium leading-none">Article Image</label>
           <input
             type="file"
             onChange={handleImageChange}
             accept="image/jpeg,image/png,image/gif"
-            className="w-full px-4 py-2 rounded-lg bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 cursor-pointer"
           />
           {uploadProgress > 0 && uploadProgress < 100 && (
-            <div className="mt-2 w-full bg-gray-200 rounded-full h-2.5">
+            <div className="mt-2 w-full bg-secondary rounded-full h-2.5">
               <div
-                className="bg-indigo-500 h-2.5 rounded-full"
+                className="bg-primary h-2.5 rounded-full"
                 style={{ width: `${uploadProgress}%` }}
               />
             </div>
           )}
           {imagePreview && (
             <div className="mt-2">
-              <img src={imagePreview} alt="Preview" className="w-32 h-auto rounded-md" />
+              <img src={imagePreview} alt="Preview" className="w-32 h-auto rounded-md object-cover" />
             </div>
           )}
         </div>
 
-        <div className="mb-4">
-          <label className="block text-gray-700 dark:text-gray-300 mb-2">Image Alt Text</label>
+        <div className="space-y-2">
+          <label className="text-sm font-medium leading-none">Image Alt Text</label>
           <input
             type="text"
             name="image_alt_text"
             value={formData.image_alt_text}
             onChange={handleChange}
-            className="w-full px-4 py-2 rounded-lg bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           />
         </div>
 
-        <div className="mt-8 mb-6 border-t pt-6 border-gray-200 dark:border-gray-700">
-          <h3 className="text-xl font-semibold mb-4">Publishing Options</h3>
-          <div className="mb-4">
-            <label className="block text-gray-700 dark:text-gray-300 mb-2">Status</label>
+        <div className="mt-8 mb-6 border-t border-border pt-6">
+          <h3 className="text-lg font-semibold mb-4">Publishing Options</h3>
+          <div className="mb-4 space-y-2">
+            <label className="text-sm font-medium leading-none">Status</label>
             <select
               value={formData.status}
               onChange={(e) => handleStatusChange(e.target.value as 'draft' | 'publish' | 'scheduled')}
-              className="w-full px-4 py-2 rounded-lg bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
               <option value="draft">Draft</option>
               <option value="publish">Publish</option>
@@ -641,25 +640,25 @@ const ArticleForm: React.FC = () => {
             </select>
           </div>
           {formData.status === 'scheduled' && (
-            <div className="mb-4">
-              <label className="block text-gray-700 dark:text-gray-300 mb-2">Scheduled Date</label>
+            <div className="mb-4 space-y-2">
+              <label className="text-sm font-medium leading-none">Scheduled Date</label>
               <input
                 type="datetime-local"
                 name="scheduled_date"
                 value={formData.scheduled_date}
                 onChange={handleChange}
                 required
-                className="w-full px-4 py-2 rounded-lg bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
               />
             </div>
           )}
         </div>
 
-        <div className="text-center mt-6">
+        <div className="flex justify-end mt-6">
           <button
             type="submit"
             disabled={isLoading}
-            className={`px-6 py-3 rounded-full text-white transition-colors ${isLoading ? 'bg-gray-400 cursor-not-allowed' : 'bg-indigo-500 hover:bg-indigo-600'
+            className={`px-6 py-3 rounded-md text-primary-foreground font-medium transition-colors ${isLoading ? 'bg-muted cursor-not-allowed' : 'bg-primary hover:bg-primary/90'
               }`}
           >
             {isLoading ? 'Submitting...' : articleId ? 'Update Article' : 'Create Article'}
