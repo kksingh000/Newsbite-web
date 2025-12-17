@@ -4,20 +4,9 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Calendar, MessageSquare, Heart, Share2 } from "lucide-react";
+import { Article } from "@/types/article";
 
-interface Article {
-  id: string;
-  title: string;
-  subtitle: string;
-  author_name: string;
-  author_avatar: string;
-  date: string;
-  read_time: string;
-  category: string;
-  content: string;
-  tags: string[];
-  image_url: string;
-}
+
 
 interface ArticleCardProps {
   article: Article;

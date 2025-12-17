@@ -1,39 +1,30 @@
 "use client"
 
 import { Button } from "@/components/ui/button"
-import { api } from "@/lib/api"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { Input } from "@/components/ui/input"
-import { setCookie } from "cookies-next"
+import { useAuthContext } from "@/providers/AuthProvider"
 
 export default function LoginPage() {
     const router = useRouter()
-    const [loading, setLoading] = useState(false)
+    const { login, isLoading } = useAuthContext();
     const [email, setEmail] = useState("")
     const [password, setPassword] = useState("")
     const [error, setError] = useState("")
 
     const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault()
-        setLoading(true)
         setError("")
 
         try {
-            const res = await api.post("/auth/login", { email, password })
-            const { token, user } = res.data
-
-            // Set cookie
-            setCookie("token", token, { maxAge: 60 * 60 * 24 * 7 }) // 7 days
-
-            window.location.href = "/"
+            await login({ email, password });
+            window.location.href = "/" // Force refresh
         } catch (err: any) {
-            console.error("Login error:", err)
-            setError(err.response?.data?.error || "Failed to login")
-        } finally {
-            setLoading(false)
+            console.error("Login error:", err);
+            setError(err.message || "Failed to login");
         }
     }
 
@@ -94,10 +85,10 @@ export default function LoginPage() {
 
                         <Button
                             type="submit"
-                            disabled={loading}
+                            disabled={isLoading}
                             className="w-full bg-red-600 hover:bg-red-700 text-white font-medium py-3 rounded-lg flex items-center justify-center"
                         >
-                            {loading ? "Signing in..." : "Sign In"}
+                            {isLoading ? "Signing in..." : "Sign In"}
                         </Button>
                     </form>
 

@@ -5,6 +5,7 @@ import Script from 'next/script';
 import { Toaster } from 'sonner';
 
 import { NotificationProvider } from '@/components/providers/NotificationProvider';
+import { AuthProvider } from '@/providers/AuthProvider';
 
 // ✅ Fonts
 const montserrat = Montserrat({
@@ -127,7 +128,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         suppressHydrationWarning
       >
         <NotificationProvider>
-          {children}
+          <AuthProvider>
+            {children}
+          </AuthProvider>
           <Toaster />
         </NotificationProvider>
       </body>

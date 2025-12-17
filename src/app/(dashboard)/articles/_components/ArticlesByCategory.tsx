@@ -22,9 +22,7 @@ export function ArticlesByCategory({
   showViewAll = true,
   gridColumns = "3",
 }: ArticlesByCategoryProps) {
-  const filteredArticles = articles
-    .filter((article) => article.category?.toLowerCase() === category.toLowerCase())
-    .slice(0, limit);
+  const filteredArticles = articles.slice(0, limit);
 
   if (filteredArticles.length === 0) return null;
 

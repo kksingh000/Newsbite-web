@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { FaNewspaper, FaPoll, FaList, FaFileAlt } from 'react-icons/fa';
 import Link from 'next/link';
-import { api } from '@/lib/api';
+import { getDashboardStatsAction } from '@/actions/admin.actions';
 
 interface DashboardStats {
     totalNews: number;
@@ -31,65 +31,55 @@ const AdminPanel = () => {
 
     useEffect(() => {
         const fetchDashboardData = async () => {
-            try {
-                setLoading(true);
-                setError(null);
+            setLoading(true);
+            setError(null);
 
-                // Fetch all data in parallel from Backend
-                const [newsRes, categoriesRes, pollsRes, articlesRes] = await Promise.all([
-                    api.get('/news'),
-                    api.get('/categories'),
-                    api.get('/polls'),
-                    api.get('/articles'),
-                ]);
+            const res = await getDashboardStatsAction();
 
-                const news = newsRes.data.data || [];
-                const categories = categoriesRes.data || [];
-                const polls = pollsRes.data || [];
-                const articles = articlesRes.data.data || [];
-
-                // Update stats
-                setStats({
-                    totalNews: news.length,
-                    totalCategories: categories.length,
-                    activePolls: polls.filter((poll: any) => poll.is_active).length,
-                    totalArticles: articles.length,
-                });
-
-                // Create recent activity
-                const activities: RecentActivity[] = [
-                    ...news.slice(0, 3).map((item: any) => ({
-                        type: 'news' as const,
-                        title: item.title,
-                        timestamp: item.created_at,
-                    })),
-                    ...polls.slice(0, 3).map((item: any) => ({
-                        type: 'poll' as const,
-                        title: item.question,
-                        timestamp: item.created_at,
-                    })),
-                    ...categories.slice(0, 3).map((item: any) => ({
-                        type: 'category' as const,
-                        title: item.name,
-                        timestamp: item.created_at,
-                    })),
-                    ...articles.slice(0, 3).map((item: any) => ({
-                        type: 'article' as const,
-                        title: item.title,
-                        timestamp: item.created_at,
-                    })),
-                ];
-
-                // Sort by timestamp
-                activities.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
-                setRecentActivity(activities.slice(0, 5));
-
-            } catch (err) {
-                console.error("Dashboard fetch error:", err);
-                setError('Failed to load dashboard data');
-            } finally {
+            if (!res.success) {
+                setError(res.error || 'Failed to load stats');
                 setLoading(false);
+                return;
             }
+
+            const { news, categories, polls, articles } = res.data;
+
+            // Update stats
+            setStats({
+                totalNews: news.length,
+                totalCategories: categories.length,
+                activePolls: polls.filter((poll: any) => poll.is_active).length,
+                totalArticles: articles.length,
+            });
+
+            // Create recent activity
+            const activities: RecentActivity[] = [
+                ...news.slice(0, 3).map((item: any) => ({
+                    type: 'news' as const,
+                    title: item.title,
+                    timestamp: item.created_at,
+                })),
+                ...polls.slice(0, 3).map((item: any) => ({
+                    type: 'poll' as const,
+                    title: item.question,
+                    timestamp: item.created_at,
+                })),
+                ...categories.slice(0, 3).map((item: any) => ({
+                    type: 'category' as const,
+                    title: item.name,
+                    timestamp: item.created_at,
+                })),
+                ...articles.slice(0, 3).map((item: any) => ({
+                    type: 'article' as const,
+                    title: item.title,
+                    timestamp: item.created_at,
+                })),
+            ];
+
+            // Sort by timestamp
+            activities.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+            setRecentActivity(activities.slice(0, 5));
+            setLoading(false);
         };
 
         fetchDashboardData();

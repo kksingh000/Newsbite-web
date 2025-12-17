@@ -4,23 +4,27 @@ import { HeroCarousel } from "./articles/_components/HeroCarousel";
 import { Button } from "@/components/ui/button";
 import { Article } from "@/types/article";
 import Link from "next/link";
+import { articlesService } from "@/services/articles.service";
 
+// Server Component: Direct Service Call
 async function getArticles() {
     try {
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api'}/articles`, {
-            cache: 'no-store'
-        });
-        if (!res.ok) throw new Error('Failed to fetch');
-        return res.json();
+        const articles = await articlesService.getArticles();
+        return articles;
     } catch (err) {
-        console.error(err);
+        console.error("Failed to fetch articles:", err);
         return [];
     }
 }
 
 export default async function Home() {
-    const articlesData = await getArticles();
-    const articles: Article[] = articlesData.data || [];
+    // Determine if we need to force dynamic rendering or if caching is handled by service/Next.js
+    // For now, service uses standard fetch (via axios which defaults to no-cache in Node unless configured)
+    // To replicate 'no-store', we might need to configure the service or page segment config.
+    // export const dynamic = 'force-dynamic'; // if needed
+
+    // Fetch data
+    const articles: Article[] = await getArticles();
 
     // Get unique categories
     const categories = Array.from(

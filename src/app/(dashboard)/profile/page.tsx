@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { api } from '@/lib/api';
-import { deleteCookie } from 'cookies-next';
+import { getProfileAction, updateProfileAction } from '@/actions/profile.actions';
+import { logoutAction } from '@/actions/auth.actions';
 
 export default function ProfilePage() {
     const router = useRouter();
@@ -17,16 +17,22 @@ export default function ProfilePage() {
         try {
             setLoading(true);
             setError(null);
-            const response = await api.get('/auth/profile');
-            const data = response.data;
+
+            const res = await getProfileAction();
+            if (!res.success) {
+                if (res.status === 401 || res.status === 403) {
+                    router.push('/login');
+                    return;
+                }
+                setError(res.error || 'Failed to fetch profile');
+                return;
+            }
+
+            const data = res.data;
             setProfile(data);
             setDisplayName(data.display_name || '');
         } catch (err: any) {
-            if (err.response?.status === 401 || err.response?.status === 403) {
-                router.push('/login');
-                return;
-            }
-            setError(err.response?.data?.error || 'Failed to load profile');
+            setError('Failed to load profile');
         } finally {
             setLoading(false);
         }
@@ -44,23 +50,27 @@ export default function ProfilePage() {
 
         try {
             setLoading(true);
-            const response = await api.put('/auth/profile', {
+            const res = await updateProfileAction({
                 display_name: displayName,
             });
 
-            setProfile(response.data);
+            if (!res.success) {
+                setError(res.error || 'Update failed');
+                return;
+            }
+
+            setProfile(res.data);
             setEditMode(false);
             setError(null);
         } catch (err: any) {
-            setError(err.response?.data?.error || 'Failed to update profile');
+            setError('Failed to update profile');
         } finally {
             setLoading(false);
         }
     };
 
     const handleSignOut = async () => {
-        deleteCookie('token');
-        router.push('/login');
+        await logoutAction();
     };
 
     if (loading && !profile) {

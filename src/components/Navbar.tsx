@@ -8,70 +8,30 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { deleteCookie } from "cookies-next"
-import { api } from "@/lib/api"
+import { useAuthContext } from "@/providers/AuthProvider"
+import { Category } from "@/types/category"
 
-interface Category {
-  id: string
-  name: string
-  slug: string
+interface NavbarProps {
+  categories: Category[];
 }
 
-const Navbar: React.FC = () => {
+const Navbar: React.FC<NavbarProps> = ({ categories }) => {
   const [isScrolled, setIsScrolled] = useState(false)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
-  const [isAuthenticated, setIsAuthenticated] = useState(false)
-  const [profile, setProfile] = useState<any>(null)
-  const [categories, setCategories] = useState<Category[]>([])
+
+  const { user, isLoggedIn, logout } = useAuthContext();
   const router = useRouter()
 
   useEffect(() => {
     // Scroll listener
     const handleScroll = () => setIsScrolled(window.scrollY > 20)
     window.addEventListener("scroll", handleScroll)
-
-    // Fetch Categories
-    const fetchCategories = async () => {
-      try {
-        const { data } = await api.get("/categories")
-        // Handle if data is wrapped or direct array
-        const items = Array.isArray(data) ? data : (data.data || [])
-        const cats = items.map((c: any) => ({ ...c, slug: c.name.toLowerCase() }))
-        setCategories(cats.slice(0, 5))
-      } catch (err) {
-        console.error("Failed to fetch categories")
-      }
-    }
-    fetchCategories()
-
-    // Check Auth
-    const checkAuth = async () => {
-      try {
-        const { data } = await api.get("/auth/profile")
-        setProfile(data)
-        setIsAuthenticated(true)
-      } catch (err) {
-        setIsAuthenticated(false)
-        setProfile(null)
-      }
-    }
-    checkAuth()
-
     return () => window.removeEventListener("scroll", handleScroll)
   }, [])
 
   const handleSignOut = async () => {
-    try {
-      await api.post('/auth/logout')
-    } catch (error) {
-      console.error('Logout failed:', error)
-    } finally {
-      deleteCookie("token")
-      setIsAuthenticated(false)
-      setProfile(null)
-      router.refresh()
-      router.push("/login")
-    }
+    await logout();
+    router.refresh();
   }
 
   return (
@@ -92,15 +52,15 @@ const Navbar: React.FC = () => {
           </div>
 
           <div className="hidden lg:flex items-center gap-3">
-            {isAuthenticated ? (
+            {isLoggedIn ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" className="flex items-center gap-2">
                     <Avatar className="h-7 w-7">
-                      <AvatarImage src={profile?.avatar_url} />
-                      <AvatarFallback>{profile?.display_name?.[0] || "U"}</AvatarFallback>
+                      <AvatarImage src={user?.avatar_url} />
+                      <AvatarFallback>{user?.name?.[0] || user?.email?.[0] || "U"}</AvatarFallback>
                     </Avatar>
-                    <span className="text-sm font-medium">{profile?.display_name || profile?.email}</span>
+                    <span className="text-sm font-medium">{user?.name || user?.email}</span>
                     <ChevronDown className="h-4 w-4 opacity-50" />
                   </Button>
                 </DropdownMenuTrigger>

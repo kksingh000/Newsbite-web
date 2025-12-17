@@ -1,0 +1,47 @@
+import useSWR from 'swr';
+import { useRouter } from 'next/navigation';
+import { loginAction, signupAction, logoutAction, getUserAction } from '@/actions/auth.actions';
+import { User } from '@/types/user';
+
+export function useAuth() {
+    const router = useRouter();
+
+    // Use getUserAction as the fetcher for SWR
+    const { data: user, error, mutate, isLoading } = useSWR('/auth/me', getUserAction, {
+        shouldRetryOnError: false,
+    });
+
+    const isLoggedIn = !!user;
+
+    const login = async (credentials: any) => {
+        const res = await loginAction(credentials);
+        if (res.success) {
+            await mutate(res.user);
+            return res.user;
+        }
+        throw new Error(res.error);
+    };
+
+    const register = async (data: any) => {
+        const res = await signupAction(data);
+        if (res.success) {
+            await mutate(res.user);
+            return res.user;
+        }
+        throw new Error(res.error);
+    };
+
+    const logout = async () => {
+        await logoutAction(); // This performs redirect on server, but we can also handle client state
+        await mutate(null);
+    };
+
+    return {
+        user: user as User, // Cast if needed
+        isLoggedIn,
+        isLoading,
+        login,
+        register,
+        logout
+    };
+}
