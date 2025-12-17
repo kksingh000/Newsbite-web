@@ -75,7 +75,7 @@ const ArticleForm: React.FC = () => {
           // but let's assume standard implementation.
           // Fallback: if api call fails (401), catch block handles it.
           // If role is missing/not admin:
-          if (profile?.role !== 'admin' && profile?.role !== 'ADMIN') {
+          if (profile?.role !== 'ADMIN') {
             setError('Forbidden: Admin access required');
             //  router.push('/admin/dashboard'); // Or login
             return;

@@ -36,7 +36,7 @@ export default function AdminArticlesNewPage() {
           return;
         }
 
-        if (user.role !== 'admin' && user.role !== 'ADMIN') {
+        if (user.role !== 'ADMIN') {
           setError('Forbidden: Admin access required');
           router.push('/admin/dashboard');
           return;

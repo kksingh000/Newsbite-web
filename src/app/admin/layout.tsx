@@ -2,30 +2,22 @@
 
 import { AdminSidebar } from "./_components/AdminSidebar";
 import Header from "./_components/Header";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { api } from "@/lib/api";
 import { Loader2 } from "lucide-react";
+import { useAuthContext } from "@/providers/AuthProvider";
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
     const router = useRouter();
-    const [isLoading, setIsLoading] = useState(true);
+    const { user, isLoading } = useAuthContext();
 
     useEffect(() => {
-        const checkAdmin = async () => {
-            try {
-                const { data } = await api.get('/auth/profile');
-                if (!data || (data.role !== 'admin' && data.role !== 'ADMIN')) {
-                    router.push('/login'); // Or unauthorized page
-                }
-            } catch (error) {
+        if (!isLoading) {
+            if (!user || user.role !== 'ADMIN') {
                 router.push('/login');
-            } finally {
-                setIsLoading(false);
             }
-        };
-        checkAdmin();
-    }, [router]);
+        }
+    }, [user, isLoading, router]);
 
     if (isLoading) {
         return (
