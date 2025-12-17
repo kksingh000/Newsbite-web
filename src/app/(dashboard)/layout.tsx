@@ -28,7 +28,7 @@ export default async function DashboardLayout({
   const categories = await getCategories();
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-background">
       <BookmarkProvider>
         <main className="pt-16">
           <Navbar categories={categories} />
