@@ -92,12 +92,17 @@ const AdminInsights = () => {
           throw new Error('Failed to fetch insights data');
         }
 
-        const [news, articles, polls, categories] = await Promise.all([
+        const [newsData, articlesData, pollsData, categoriesData] = await Promise.all([
           newsRes.json(),
           articlesRes.json(),
           pollsRes.json(),
           categoriesRes.json(),
         ]);
+
+        const news = Array.isArray(newsData) ? newsData : (newsData.data || []);
+        const articles = Array.isArray(articlesData) ? articlesData : (articlesData.data || articlesData.articles || []);
+        const polls = Array.isArray(pollsData) ? pollsData : (pollsData.data || []);
+        const categories = Array.isArray(categoriesData) ? categoriesData : (categoriesData.data || []);
 
         // Update stats
         setStats({
@@ -107,9 +112,9 @@ const AdminInsights = () => {
             views: news.reduce((sum: number, item: any) => sum + (item.views || 0), 0),
           },
           articles: {
-            total: articles.articles?.length || 0,
-            published: articles.articles?.filter((item: any) => item.status === 'publish').length || 0,
-            views: articles.articles?.reduce((sum: number, item: any) => sum + (item.views || 0), 0) || 0,
+            total: articles.length,
+            published: articles.filter((item: any) => item.status === 'publish').length,
+            views: articles.reduce((sum: number, item: any) => sum + (item.views || 0), 0),
           },
           polls: {
             total: polls.length,
@@ -135,7 +140,7 @@ const AdminInsights = () => {
             },
             {
               label: 'Articles',
-              data: generateTrendData(articles.articles || [], trendLabels),
+              data: generateTrendData(articles, trendLabels),
               borderColor: 'rgb(16, 185, 129)',
               backgroundColor: 'rgba(16, 185, 129, 0.5)',
             },

@@ -79,7 +79,9 @@ export default function PollList() {
       const response = await fetch('/api/news');
       if (!response.ok) throw new Error('Failed to fetch news');
       const data = await response.json();
-      setNewsItems(data);
+      // Handle response where data might be nested in a .data property
+      const items = Array.isArray(data) ? data : (data.data || []);
+      setNewsItems(items);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load news');
     }

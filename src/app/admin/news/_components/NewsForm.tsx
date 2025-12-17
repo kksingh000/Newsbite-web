@@ -1,8 +1,9 @@
 "use client"
 
 import type React from "react"
-
 import { useState, useEffect, type FormEvent } from "react"
+import { api } from "@/lib/api"
+import { toast } from "sonner"
 
 interface Category {
   name: string
@@ -17,19 +18,15 @@ export default function NewsForm() {
   const [imageUrl, setImageUrl] = useState("")
   const [imageFile, setImageFile] = useState<File | null>(null)
   const [categories, setCategories] = useState<Category[]>([])
-  const [error, setError] = useState<string | null>(null)
-  const [success, setSuccess] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
 
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const response = await fetch("/api/categories")
-        if (!response.ok) throw new Error("Failed to fetch categories")
-        const data = await response.json()
-        setCategories(data)
+        const { data } = await api.get("/categories")
+        setCategories(data || [])
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to load categories")
+        toast.error("Failed to load categories")
       }
     }
     fetchCategories()
@@ -48,38 +45,37 @@ export default function NewsForm() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
-    setError(null)
-    setSuccess(null)
     setIsLoading(true)
 
     try {
-      const formData = new FormData()
-      formData.append("title", title)
-      formData.append("content", content)
-      formData.append("category", category || "")
-      formData.append("is_published", isPublished.toString())
-      if (isPublished && publishedAt) {
-        formData.append("published_at", publishedAt)
-      }
-      if (imageUrl) {
-        formData.append("image_url", imageUrl)
-      }
+      let finalImageUrl = imageUrl
+
       if (imageFile) {
-        formData.append("image_file", imageFile)
+        // 1. Create FormData
+        const formData = new FormData()
+        formData.append('file', imageFile)
+
+        // 2. Upload to backend proxy
+        const { data } = await api.post("/storage/upload", formData, {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        })
+
+        // 3. Backend returns the public URL
+        finalImageUrl = data.url
       }
 
-      const response = await fetch("/api/news", {
-        method: "POST",
-        body: formData,
+      await api.post("/news", {
+        title,
+        content,
+        category,
+        is_published: isPublished,
+        published_at: isPublished && publishedAt ? publishedAt : undefined,
+        image_url: finalImageUrl,
       })
 
-      if (!response.ok) {
-        const { error } = await response.json()
-        throw new Error(error || "Failed to create news")
-      }
-
-      const news = await response.json()
-      setSuccess(`News "${news.title}" created successfully!`)
+      toast.success("News created successfully!")
       setTitle("")
       setContent("")
       setCategory("")
@@ -87,8 +83,8 @@ export default function NewsForm() {
       setPublishedAt("")
       setImageUrl("")
       setImageFile(null)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "An error occurred")
+    } catch (err: any) {
+      toast.error(err.response?.data?.error || "Failed to create news")
     } finally {
       setIsLoading(false)
     }
@@ -101,7 +97,7 @@ export default function NewsForm() {
         <p className="text-slate-400 text-sm mt-1">Add a new article to your news feed</p>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-5" encType="multipart/form-data">
+      <form onSubmit={handleSubmit} className="space-y-5">
         <div>
           <label htmlFor="title" className="block text-sm font-semibold text-slate-200 mb-2">
             Title *
@@ -207,21 +203,12 @@ export default function NewsForm() {
           </div>
         )}
 
-        {error && (
-          <div className="bg-red-900/30 border border-red-700 text-red-200 text-sm rounded-lg p-3">{error}</div>
-        )}
-        {success && (
-          <div className="bg-emerald-900/30 border border-emerald-700 text-emerald-200 text-sm rounded-lg p-3">
-            {success}
-          </div>
-        )}
-
         <button
           type="submit"
           disabled={isLoading}
           className="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-600/50 text-white font-semibold rounded-lg transition focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 focus:ring-offset-slate-800"
         >
-          {isLoading ? "Creating..." : "Create Article"}
+          {isLoading ? "Creating..." : "Create News"}
         </button>
       </form>
     </div>

@@ -3,7 +3,8 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { FaArrowLeft, FaSignOutAlt, FaMoon, FaSun } from 'react-icons/fa';
-import { createClient } from '@/lib/client';
+// import { createClient } from '@/lib/client';
+import { api } from '@/lib/api';
 import ArticleForm from '../components/ArticleForm';
 
 export default function AdminArticlesNewPage() {
@@ -13,7 +14,7 @@ export default function AdminArticlesNewPage() {
   const [darkMode, setDarkMode] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
 
-  const supabase = createClient();
+  // const supabase = createClient(); // Removed Supabase client
 
   // Toggle dark mode
   useEffect(() => {
@@ -27,38 +28,45 @@ export default function AdminArticlesNewPage() {
       setError(null);
 
       try {
-        const { data: { user }, error: userError } = await supabase.auth.getUser();
-        if (userError || !user) {
+        const { data: user } = await api.get('/auth/profile');
+
+        if (!user) {
           setError('Unauthorized: Please log in');
           router.push('/login');
           return;
         }
 
-        const { data: profile, error: profileError } = await supabase
-          .from('profiles')
-          .select('role')
-          .eq('id', user.id)
-          .single();
-
-        if (profileError || !profile || profile.role !== 'admin') {
+        if (user.role !== 'admin' && user.role !== 'ADMIN') {
           setError('Forbidden: Admin access required');
           router.push('/admin/dashboard');
           return;
         }
 
         setIsAdmin(true);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'An error occurred');
+      } catch (err: any) {
+        if (err.response && err.response.status === 401) {
+          setError('Unauthorized: Please log in');
+          router.push('/login');
+        } else if (err.response && err.response.status === 403) {
+          setError('Forbidden: Admin access required');
+          router.push('/admin/dashboard');
+        } else {
+          setError(err instanceof Error ? err.message : 'An error occurred');
+        }
       } finally {
         setIsLoading(false);
       }
     };
     checkAdmin();
-  }, [router, supabase]);
+  }, [router]);
 
   // Handle logout
   const handleLogout = async () => {
-    await supabase.auth.signOut();
+    try {
+      await api.post('/auth/logout');
+    } catch (e) {
+      console.error("Logout failed", e);
+    }
     router.push('/login');
   };
 

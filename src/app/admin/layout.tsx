@@ -1,34 +1,56 @@
-import { redirect } from 'next/navigation';
-import { createClient } from '@/lib/server';
+"use client";
 
-import Header from './_components/Header';
-import { AdminSidebar } from './_components/AdminSidebar';
-import { SidebarProvider } from '@/components/ui/sidebar';
+import { AdminSidebar } from "./_components/AdminSidebar";
+import Header from "./_components/Header";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { api } from "@/lib/api";
+import { Loader2 } from "lucide-react";
 
-export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
+    const router = useRouter();
+    const [isLoading, setIsLoading] = useState(true);
 
-  // Uncomment if needed for auth checks:
-  if (!user) redirect('/login');
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('role')
-    .eq('id', user.id)
-    .single();
-  if (!profile || profile.role !== 'admin') redirect('/');
+    useEffect(() => {
+        const checkAdmin = async () => {
+            try {
+                const { data } = await api.get('/auth/profile');
+                if (!data || (data.role !== 'admin' && data.role !== 'ADMIN')) {
+                    router.push('/login'); // Or unauthorized page
+                }
+            } catch (error) {
+                router.push('/login');
+            } finally {
+                setIsLoading(false);
+            }
+        };
+        checkAdmin();
+    }, [router]);
 
-  return (
+    if (isLoading) {
+        return (
+            <div className="flex h-screen items-center justify-center bg-gray-100 dark:bg-gray-900">
+                <Loader2 className="h-8 w-8 animate-spin text-indigo-600" />
+            </div>
+        );
+    }
 
-      <div className="flex h-screen overflow-hidden">
-        <AdminSidebar />
-        <div className="flex flex-col flex-1">
-          <Header />
-          <main className="flex-1 overflow-y-auto p-6 bg-gray-50 dark:bg-gray-950">
-            {children}
-          </main>
+    return (
+        <div className="flex h-screen overflow-hidden bg-gray-100 dark:bg-gray-900">
+            {/* Sidebar */}
+            <AdminSidebar />
+
+            {/* Main Content Area */}
+            <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+                {/* Header */}
+                <Header />
+
+                {/* Page Content */}
+                <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">
+                    {children}
+                </main>
+            </div>
         </div>
-      </div>
-
-  );
+    );
 }
+

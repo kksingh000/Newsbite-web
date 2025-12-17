@@ -3,7 +3,7 @@
 import { useState, useEffect, FormEvent } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { FaSpinner, FaQuestionCircle, FaSignOutAlt, FaMoon, FaSun } from 'react-icons/fa';
-import { createClient } from '@/lib/client'; // Client-side Supabase client
+// import { createClient } from '@/lib/client'; // Client-side Supabase client
 
 interface Poll {
   id: string;
@@ -64,8 +64,8 @@ export default function AdminDashboard() {
   const [editData, setEditData] = useState<any>({});
   const [summary, setSummary] = useState({ totalPolls: 0, activePolls: 0, totalVotes: 0, publishedNews: 0 });
 
-  // Initialize Supabase client
-  const supabase = createClient();
+  // Supabase client removed
+  // const supabase = createClient();
 
   // Toggle dark mode
   useEffect(() => {
@@ -237,7 +237,11 @@ export default function AdminDashboard() {
 
   // Handle logout
   const handleLogout = async () => {
-    await supabase.auth.signOut();
+    try {
+      await fetch('/api/auth/logout', { method: 'POST' });
+    } catch (e) {
+      console.error("Logout failed", e);
+    }
     router.push('/login');
   };
 
@@ -313,8 +317,8 @@ export default function AdminDashboard() {
             <button
               key={tab}
               className={`py-3 px-6 text-sm font-medium transition-colors duration-200 ${activeTab === tab
-                  ? 'border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400'
-                  : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'
+                ? 'border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400'
+                : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'
                 }`}
               onClick={() => setActiveTab(tab)}
               aria-selected={activeTab === tab}

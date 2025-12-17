@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, FormEvent } from 'react';
+import { api } from '@/lib/api';
 
 interface Category {
   name: string;
@@ -29,23 +30,21 @@ export default function PollForm() {
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const response = await fetch('/api/categories');
-        if (!response.ok) throw new Error('Failed to fetch categories');
-        const data = await response.json();
+        const { data } = await api.get('/categories');
         setCategories(data);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to load categories');
+      } catch (err: any) {
+        setError(err.response?.data?.error || err.message || 'Failed to load categories');
       }
     };
 
     const fetchNews = async () => {
       try {
-        const response = await fetch('/api/news');
-        if (!response.ok) throw new Error('Failed to fetch news');
-        const data = await response.json();
-        setNewsItems(data);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to load news');
+        const { data } = await api.get('/news');
+        // Handle response where data might be nested in a .data property
+        const items = Array.isArray(data) ? data : (data.data || []);
+        setNewsItems(items);
+      } catch (err: any) {
+        setError(err.response?.data?.error || err.message || 'Failed to load news');
       }
     };
 
@@ -60,28 +59,17 @@ export default function PollForm() {
     setIsLoading(true);
 
     try {
-      const response = await fetch('/api/polls', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          question,
-          category: category || null,
-          expires_at: expiresAt || null,
-          is_active: isActive,
-          show_results_before_voting: showResultsBeforeVoting,
-          target_audience: targetAudience || null,
-          attached_news_id: attachedNewsId || null,
-        }),
+      const response = await api.post('/polls', {
+        question,
+        category: category || null,
+        expires_at: expiresAt || null,
+        is_active: isActive,
+        show_results_before_voting: showResultsBeforeVoting,
+        target_audience: targetAudience || null,
+        attached_news_id: attachedNewsId || null,
       });
 
-      if (!response.ok) {
-        const { error } = await response.json();
-        throw new Error(error || 'Failed to create poll');
-      }
-
-      const poll = await response.json();
+      const poll = response.data;
       setSuccess(`Poll "${poll.question}" created successfully!`);
       setQuestion('');
       setCategory('');
@@ -90,8 +78,8 @@ export default function PollForm() {
       setShowResultsBeforeVoting(false);
       setTargetAudience('');
       setAttachedNewsId('');
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'An error occurred');
+    } catch (err: any) {
+      setError(err.response?.data?.error || err.message || 'An error occurred');
     } finally {
       setIsLoading(false);
     }

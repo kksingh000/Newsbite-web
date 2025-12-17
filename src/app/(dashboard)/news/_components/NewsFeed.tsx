@@ -87,7 +87,9 @@ const NewsFeed: React.FC<NewsFeedProps> = ({ filters }) => {
         if (!response.ok) {
           throw new Error(`Failed to fetch news: ${response.status}`);
         }
-        const data: News[] = await response.json();
+        const responseData = await response.json();
+        // Handle both direct array and { data: [...] } format
+        const data: News[] = Array.isArray(responseData) ? responseData : (responseData.data || []);
 
         if (!Array.isArray(data)) {
           throw new Error('Invalid response: news is not an array');

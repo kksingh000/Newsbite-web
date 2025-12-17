@@ -9,6 +9,7 @@ import { toast } from 'sonner';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
+import { getImageUrl } from '@/lib/image-utils';
 
 // Define News type (aligned with database schema)
 interface News {
@@ -95,7 +96,7 @@ const NewsCard: React.FC<NewsCardProps> = ({ article }) => {
   };
 
   const bookmarked = isBookmarked(article.id);
-  const imageSrc = (article.image_url || 'https://via.placeholder.com/400x300?text=News+Image').trimStart();
+  const imageSrc = getImageUrl(article.image_url) || 'https://via.placeholder.com/400x300?text=News+Image';
   const categoryColorClass = categoryColors[article.category?.toLowerCase() as keyof typeof categoryColors] || categoryColors.general;
 
   return (

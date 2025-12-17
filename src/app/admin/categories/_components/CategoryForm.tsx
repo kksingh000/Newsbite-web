@@ -4,6 +4,7 @@ import type React from "react"
 
 import { useState } from "react"
 import { Plus, Loader2 } from "lucide-react"
+import { api } from "@/lib/api"
 
 interface CategoryFormProps {
   onCategoryAdded: () => void
@@ -22,26 +23,20 @@ export default function CategoryForm({ onCategoryAdded }: CategoryFormProps) {
     setSuccess(false)
 
     try {
-      const response = await fetch("/api/categories", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ name }),
-      })
+      // Use api instance to ensure baseURL and credentials (cookies) are used
+      const response = await api.post("/categories", { name });
+      const category = response.data;
 
-      if (!response.ok) {
-        const data = await response.json()
-        throw new Error(data.error || "Failed to create category")
-      }
+      // if (!response.ok) handled by axios interceptor/catch block
 
-      const category = await response.json()
       setName("")
       setSuccess(true)
       setTimeout(() => setSuccess(false), 2000)
       onCategoryAdded()
-    } catch (error) {
-      setError(error instanceof Error ? error.message : "An error occurred")
+    } catch (error: any) {
+      // Axios error handling
+      const message = error.response?.data?.error || error.message || "An error occurred";
+      setError(message)
     } finally {
       setIsSubmitting(false)
     }

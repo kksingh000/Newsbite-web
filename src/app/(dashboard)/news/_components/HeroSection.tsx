@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { getImageUrl } from '@/lib/image-utils';
 
 interface NewsItem {
   id: number;
@@ -16,6 +17,7 @@ interface NewsItem {
   created_at: string;
   is_published: boolean;
 }
+
 
 export default function HeroSection() {
   const [news, setNews] = useState<NewsItem[]>([]);
@@ -29,7 +31,10 @@ export default function HeroSection() {
     const fetchNews = async () => {
       try {
         const response = await fetch('/api/news');
-        const data = await response.json();
+        const json = await response.json();
+        // Check structure: json.data (array) or json (array)
+        const data = Array.isArray(json) ? json : (json.data || []);
+
         // Filter only published news and sort by published_at
         const publishedNews = data
           .filter((item: NewsItem) => item.is_published)
@@ -101,7 +106,7 @@ export default function HeroSection() {
       <div
         className="absolute inset-0 bg-cover bg-center transition-all duration-700 ease-in-out"
         style={{
-          backgroundImage: `url(${currentNews.image_url || 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=1200&h=600&fit=crop'})`,
+          backgroundImage: `url(${getImageUrl(currentNews.image_url)})`,
         }}
       >
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />

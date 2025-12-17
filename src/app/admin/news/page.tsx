@@ -1,7 +1,7 @@
 import NewsForm from "./_components/NewsForm"
 import NewsList from "./_components/NewsList"
 
-export default function CategoriesPage() {
+export default function NewsPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
       {/* Header */}
@@ -22,11 +22,11 @@ export default function CategoriesPage() {
         </div>
 
         {/* News List */}
-          <div>
+        <div>
           <h2 className="text-2xl font-semibold text-white mb-6">All News</h2>
 
-            <NewsList />
-   
+          <NewsList />
+
         </div>
       </div>
     </div>

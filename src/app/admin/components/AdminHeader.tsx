@@ -2,7 +2,8 @@
 
 import { useRouter } from 'next/navigation';
 import { FaSignOutAlt, FaMoon, FaSun } from 'react-icons/fa';
-import { createClient } from '@/lib/client';
+import { api } from '@/lib/api';
+import { deleteCookie } from 'cookies-next';
 
 interface AdminHeaderProps {
   title: string;
@@ -13,11 +14,18 @@ interface AdminHeaderProps {
 
 export default function AdminHeader({ title, subtitle, darkMode, setDarkMode }: AdminHeaderProps) {
   const router = useRouter();
-  const supabase = createClient();
 
   const handleLogout = async () => {
-    await supabase.auth.signOut();
-    router.push('/login');
+    try {
+      await api.post('/auth/logout');
+    } catch (error) {
+      console.error('Logout failed', error);
+    } finally {
+      // Clear local state/cookies if manually handled, otherwise backend clears cookie
+      deleteCookie('token');
+      router.refresh(); // Refresh server components/middleware state
+      router.push('/login');
+    }
   };
 
   return (

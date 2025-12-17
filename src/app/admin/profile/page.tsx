@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { FaSpinner, FaSignOutAlt, FaMoon, FaSun } from 'react-icons/fa';
-import { createClient } from '@/lib/client';
+// import { createClient } from '@/lib/client';
 
 interface Profile {
   id: string;
@@ -21,7 +21,7 @@ export default function AdminProfilesPage() {
   const [search, setSearch] = useState('');
   const [darkMode, setDarkMode] = useState(false);
 
-  const supabase = createClient();
+  // const supabase = createClient();
 
   // Toggle dark mode
   useEffect(() => {
@@ -71,7 +71,11 @@ export default function AdminProfilesPage() {
 
   // Handle logout
   const handleLogout = async () => {
-    await supabase.auth.signOut();
+    try {
+      await fetch('/api/auth/logout', { method: 'POST' });
+    } catch (e) {
+      console.error("Logout failed", e);
+    }
     router.push('/login');
   };
 
