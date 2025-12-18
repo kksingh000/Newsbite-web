@@ -42,6 +42,33 @@ export default async function ArticlePage({ params }: Props) {
 
     return (
         <article className="max-w-4xl mx-auto px-4 py-8">
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{
+                    __html: JSON.stringify({
+                        '@context': 'https://schema.org',
+                        '@type': 'NewsArticle',
+                        headline: article.title,
+                        description: article.subtitle || article.meta_description,
+                        image: [article.image_url],
+                        datePublished: article.published_at || article.created_at,
+                        dateModified: article.updated_at || article.published_at,
+                        author: {
+                            '@type': 'Person',
+                            name: article.author_name,
+                            image: article.author_avatar,
+                        },
+                        publisher: {
+                            '@type': 'Organization',
+                            name: 'NewsBite',
+                            logo: {
+                                '@type': 'ImageObject',
+                                url: 'https://www.newsbite.in/og-default.jpg'
+                            }
+                        }
+                    })
+                }}
+            />
             <header className="mb-8">
                 <h1 className="text-3xl md:text-5xl font-bold mb-4 font-montserrat">{article.title}</h1>
                 {article.subtitle && (

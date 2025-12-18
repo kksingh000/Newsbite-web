@@ -2,8 +2,9 @@ import { api } from '@/lib/api';
 import { Article } from '@/types/article';
 
 export const articlesService = {
-    async getArticles() {
-        const response = await api.get<{ data: Article[], pagination: any }>('/articles');
+    async getArticles(params?: any) {
+        const queryString = params ? '?' + new URLSearchParams(params as Record<string, string>).toString() : '';
+        const response = await api.get<{ data: Article[], pagination: any }>(`/articles${queryString}`);
         return response.data.data;
     },
 

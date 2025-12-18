@@ -4,11 +4,17 @@ import * as React from "react"
 import useSWR from "swr"
 import { useRouter, useSearchParams } from "next/navigation"
 import { Suspense } from "react"
+import dynamic from "next/dynamic"
 
 import { Filters, FiltersBar } from "./_components/filters-bar"
 import { Article, ArticleCard } from "./_components/article-card"
 import { Pagination } from "./_components/pagination"
-import { SourceChart } from "./_components/source-chart"
+
+// Lazy load SourceChart
+const SourceChart = dynamic(() => import("./_components/source-chart").then(mod => mod.SourceChart), {
+    loading: () => <div className="h-56 w-full animate-pulse bg-muted rounded-lg" />,
+    ssr: false
+})
 
 const fetcher = (url: string) => fetch(url).then((r) => r.json())
 
@@ -154,5 +160,3 @@ export default function NewsPage() {
         </Suspense>
     )
 }
-
-

@@ -5,7 +5,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { Calendar, Clock, ArrowUpRight } from "lucide-react";
 import { Article } from "@/types/article";
-import { motion } from "framer-motion";
 
 interface ArticleCardProps {
   article: Article;
@@ -16,11 +15,7 @@ const ArticleCard: React.FC<ArticleCardProps> = ({ article, className = "" }) =>
   const [imgSrc, setImgSrc] = useState(article.image_url || '/placeholder.jpg');
 
   return (
-    <motion.article
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.5 }}
+    <article
       className={`group relative bg-card text-card-foreground rounded-3xl overflow-hidden border border-border/50 hover:border-accent/30 hover:shadow-2xl hover:shadow-accent/5 transition-all duration-500 flex flex-col h-full ${className}`}
     >
       {/* Image Container */}
@@ -105,7 +100,7 @@ const ArticleCard: React.FC<ArticleCardProps> = ({ article, className = "" }) =>
           </Link>
         </div>
       </div>
-    </motion.article>
+    </article>
   );
 };
 

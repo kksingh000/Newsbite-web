@@ -8,7 +8,6 @@ import Image from 'next/image';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { getImageUrl } from '@/lib/image-utils';
-import { motion } from 'framer-motion';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -75,10 +74,7 @@ const NewsCard: React.FC<NewsCardProps> = ({ article, className }) => {
   const imageSrc = getImageUrl(article.image_url) || '/placeholder.jpg';
 
   return (
-    <motion.article
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
+    <article
       className={cn(
         "group relative bg-card text-card-foreground rounded-[2rem] overflow-hidden border border-border/50 hover:border-accent/30 hover:shadow-2xl hover:shadow-accent/5 transition-all duration-500 flex flex-col h-full",
         className
@@ -187,7 +183,7 @@ const NewsCard: React.FC<NewsCardProps> = ({ article, className }) => {
           </Link>
         </div>
       </div>
-    </motion.article>
+    </article>
   );
 };
 

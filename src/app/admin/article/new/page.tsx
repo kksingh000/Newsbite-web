@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { FaArrowLeft } from 'react-icons/fa';
+import { ArrowLeft } from 'lucide-react';
 import ArticleForm from '../components/ArticleForm';
 import { Button } from "@/components/ui/button";
 
@@ -20,7 +20,7 @@ export default function AdminArticlesNewPage() {
           onClick={() => router.push('/admin/article')}
           className="flex items-center gap-2"
         >
-          <FaArrowLeft /> Back to Articles
+          <ArrowLeft size={16} /> Back to Articles
         </Button>
       </div>
 

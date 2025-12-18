@@ -13,18 +13,6 @@ import {
   Activity,
   LineChart as LineChartIcon
 } from 'lucide-react';
-import { Line } from 'react-chartjs-2';
-import {
-  Chart as ChartJS,
-  CategoryScale,
-  LinearScale,
-  PointElement,
-  LineElement,
-  Title,
-  Tooltip,
-  Legend,
-  ChartData,
-} from 'chart.js';
 import { motion } from 'framer-motion';
 import {
   Card,
@@ -35,17 +23,14 @@ import {
 } from "@/components/ui/card";
 import { Button } from '@/components/ui/button';
 import { Badge } from "@/components/ui/badge";
+import dynamic from 'next/dynamic';
+import { ChartData } from 'chart.js';
 
-// Register ChartJS components
-ChartJS.register(
-  CategoryScale,
-  LinearScale,
-  PointElement,
-  LineElement,
-  Title,
-  Tooltip,
-  Legend
-);
+// Lazy load the chart component
+const InsightsChart = dynamic(() => import('./_components/InsightsChart'), {
+  loading: () => <div className="h-96 flex items-center justify-center text-muted-foreground animate-pulse">Loading Chart...</div>,
+  ssr: false
+});
 
 interface TimeFrame {
   label: string;
@@ -269,28 +254,7 @@ const AdminInsights = () => {
             </div>
           </CardHeader>
           <CardContent className="p-10">
-            <div className="h-96">
-              <Line
-                data={trendData}
-                options={{
-                  responsive: true,
-                  maintainAspectRatio: false,
-                  plugins: {
-                    legend: { display: false },
-                    tooltip: {
-                      backgroundColor: '#0f172a',
-                      padding: 12,
-                      titleFont: { size: 10, weight: 'bold' },
-                      bodyFont: { size: 12, weight: 'bold' }
-                    }
-                  },
-                  scales: {
-                    x: { grid: { display: false }, ticks: { font: { weight: 'bold', size: 10 } } },
-                    y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { font: { weight: 'bold', size: 10 } } }
-                  }
-                }}
-              />
-            </div>
+            <InsightsChart trendData={trendData} />
           </CardContent>
         </Card>
 

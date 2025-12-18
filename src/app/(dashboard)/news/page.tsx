@@ -1,9 +1,20 @@
 'use client';
 import { Suspense, useState } from 'react';
-import NewsFeed from './_components/NewsFeed';
 import HeroSection from './_components/HeroSection';
 import SearchBar from './_components/SearchBar';
 import CategoryFilter from './_components/CategoryFilter';
+import dynamic from 'next/dynamic';
+
+const NewsFeed = dynamic(() => import('./_components/NewsFeed'), {
+  loading: () => (
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mt-12">
+      {[1, 2, 3, 4, 5, 6].map((i) => (
+        <div key={i} className="h-[450px] rounded-[2rem] bg-muted/50 animate-pulse border border-border/50" />
+      ))}
+    </div>
+  ),
+  ssr: false // Client side data fetching anyway
+});
 
 export default function NewsPage() {
   const [filters, setFilters] = useState({

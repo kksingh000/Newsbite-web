@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { FaArrowLeft, FaArrowRight, FaSearch } from 'react-icons/fa';
+import { ArrowLeft, ArrowRight, Search } from 'lucide-react';
 import Image from 'next/image';
 
 // Define Article type matching API schema
@@ -210,7 +210,7 @@ export default function ArticlesPage() {
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="w-full md:w-64 pl-10 pr-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-200"
                   />
-                  <FaSearch className="absolute left-3 top-3 text-gray-400" />
+                  <Search className="absolute left-3 top-3 text-gray-400" size={16} />
                 </form>
               </div>
 
@@ -354,7 +354,7 @@ export default function ArticlesPage() {
                 : 'text-blue-600 hover:bg-blue-100 dark:hover:bg-blue-900 transition-colors'
                 }`}
             >
-              <FaArrowLeft />
+              <ArrowLeft size={16} />
             </button>
             <span className="text-gray-700 dark:text-gray-300 font-inter">
               Page {page} of {totalPages}
@@ -367,7 +367,7 @@ export default function ArticlesPage() {
                 : 'text-blue-600 hover:bg-blue-100 dark:hover:bg-blue-900 transition-colors'
                 }`}
             >
-              <FaArrowRight />
+              <ArrowRight size={16} />
             </button>
           </div>
         )}

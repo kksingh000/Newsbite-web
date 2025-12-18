@@ -1,10 +1,15 @@
 import ArticleGrid from "./articles/_components/ArticleGrid";
-import { ArticlesByCategory } from "./articles/_components/ArticlesByCategory";
 import { HeroCarousel } from "./articles/_components/HeroCarousel";
 import { Button } from "@/components/ui/button";
 import { Article } from "@/types/article";
 import Link from "next/link";
 import { articlesService } from "@/services/articles.service";
+import dynamic from "next/dynamic";
+
+const ArticlesByCategory = dynamic(() => import("./articles/_components/ArticlesByCategory").then(mod => mod.ArticlesByCategory), {
+    loading: () => <div className="h-96 w-full animate-pulse bg-muted/20 rounded-3xl" />,
+    ssr: true
+});
 
 export default async function Home() {
     let articles: Article[] = [];
