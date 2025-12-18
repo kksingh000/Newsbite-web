@@ -31,22 +31,22 @@ const nextConfig: NextConfig = {
       { protocol: 'http', hostname: '16.170.140.111' },
     ],
   },
-  // async rewrites() {
-  //   // Extract the base URL from the API URL (removing '/api' if present)
-  //   const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://16.170.140.111/api';
-  //   const baseUrl = apiUrl.endsWith('/api') ? apiUrl.slice(0, -4) : apiUrl;
+  async rewrites() {
+    // Extract the base URL from the API URL (removing '/api' if present)
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://16.170.140.111/api';
+    const baseUrl = apiUrl.endsWith('/api') ? apiUrl.slice(0, -4) : apiUrl;
 
-  //   return [
-  //     {
-  //       source: '/api/:path*',
-  //       destination: `${baseUrl}/api/:path*`,
-  //     },
-  //     {
-  //       source: '/socket.io/:path*',
-  //       destination: `${baseUrl}/socket.io/:path*`,
-  //     }
-  //   ];
-  // },
+    return [
+      {
+        source: '/api/:path*',
+        destination: `${baseUrl}/api/:path*`,
+      },
+      {
+        source: '/socket.io/:path*',
+        destination: `${baseUrl}/socket.io/:path*`,
+      }
+    ];
+  },
 };
 
 export default nextConfig;
