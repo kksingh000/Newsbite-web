@@ -32,16 +32,18 @@ const nextConfig: NextConfig = {
     ],
   },
   async rewrites() {
+    // Extract the base URL from the API URL (removing '/api' if present)
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://16.170.140.111/api';
+    const baseUrl = apiUrl.endsWith('/api') ? apiUrl.slice(0, -4) : apiUrl;
+
     return [
       {
         source: '/api/:path*',
-        destination: 'http://127.0.0.1:3001/api/:path*',
-        // destination: 'http://localhost:3001/api/:path*',
+        destination: `${baseUrl}/api/:path*`,
       },
       {
         source: '/socket.io/:path*',
-        destination: 'http://localhost:3001/socket.io/:path*',
-        // destination: 'http://127.0.0.1:3001/socket.io/:path*',
+        destination: `${baseUrl}/socket.io/:path*`,
       }
     ];
   },
