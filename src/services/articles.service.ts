@@ -3,7 +3,7 @@ import { Article } from '@/types/article';
 
 export const articlesService = {
     async getArticles() {
-        const response = await api.get<{ data: Article[] }>('/articles');
+        const response = await api.get<{ data: Article[], pagination: any }>('/articles');
         return response.data.data;
     },
 
@@ -18,11 +18,12 @@ export const articlesService = {
     },
 
     async getDashboardData() {
-        const articles = await this.getArticles();
+        const response = await api.get<{ data: Article[] }>('/articles?limit=10');
+        const articles = response.data.data;
 
         // Logic moved from page.tsx
         const categories = Array.from(new Set(articles.map((a) => a.category)));
-        const featuredArticles = articles.filter((a) => a.image_url).slice(0, 3);
+        const featuredArticles = articles.filter((a) => a.image_url).slice(0, 5);
 
         return {
             articles,

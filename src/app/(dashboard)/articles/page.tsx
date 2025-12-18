@@ -24,9 +24,12 @@ interface Article {
 
 // Define API response type
 interface ArticlesResponse {
-  articles: Article[];
-  totalPages: number;
-  currentPage: number;
+  data: Article[];
+  pagination: {
+    totalPages: number;
+    page: number;
+    total: number;
+  };
 }
 
 export default function ArticlesPage() {
@@ -80,16 +83,18 @@ export default function ArticlesPage() {
         const data: ArticlesResponse = await response.json();
 
         // Validate response
-        if (!Array.isArray(data.articles)) {
+        const articlesList = data.data;
+
+        if (!Array.isArray(articlesList)) {
           throw new Error('Invalid response: articles is not an array');
         }
 
-        setArticles(data.articles);
-        setTotalPages(data.totalPages || 1);
+        setArticles(articlesList);
+        setTotalPages(data.pagination?.totalPages || 1);
 
-        // Only set categories if we haven't filtered yet, or if we want to accumulate them.
-        if (!selectedCategory && !debouncedSearchQuery && data.articles.length > 0) {
-          const uniqueCategories = Array.from(new Set(data.articles.map((a: Article) => a.category)));
+        // Only set categories if we haven't filtered yet
+        if (!selectedCategory && !debouncedSearchQuery && articlesList.length > 0) {
+          const uniqueCategories = Array.from(new Set(articlesList.map((a: Article) => a.category)));
           setCategories(prev => {
             const newCats = Array.from(new Set([...prev, ...uniqueCategories]));
             return newCats.sort();
@@ -345,8 +350,8 @@ export default function ArticlesPage() {
               onClick={() => handlePageChange(page - 1)}
               disabled={page === 1}
               className={`p-2 rounded-full ${page === 1
-                  ? 'text-gray-400 cursor-not-allowed'
-                  : 'text-blue-600 hover:bg-blue-100 dark:hover:bg-blue-900 transition-colors'
+                ? 'text-gray-400 cursor-not-allowed'
+                : 'text-blue-600 hover:bg-blue-100 dark:hover:bg-blue-900 transition-colors'
                 }`}
             >
               <FaArrowLeft />
@@ -358,8 +363,8 @@ export default function ArticlesPage() {
               onClick={() => handlePageChange(page + 1)}
               disabled={page === totalPages}
               className={`p-2 rounded-full ${page === totalPages
-                  ? 'text-gray-400 cursor-not-allowed'
-                  : 'text-blue-600 hover:bg-blue-100 dark:hover:bg-blue-900 transition-colors'
+                ? 'text-gray-400 cursor-not-allowed'
+                : 'text-blue-600 hover:bg-blue-100 dark:hover:bg-blue-900 transition-colors'
                 }`}
             >
               <FaArrowRight />
