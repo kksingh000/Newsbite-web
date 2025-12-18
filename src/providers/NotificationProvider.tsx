@@ -5,7 +5,7 @@ import { io } from 'socket.io-client';
 import { toast } from 'sonner';
 
 const getSocketUrl = () => {
-    const url = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+    const url = process.env.NEXT_PUBLIC_API_URL || 'http://16.170.140.111/api';
     return url.endsWith('/api') ? url.slice(0, -4) : url;
 };
 

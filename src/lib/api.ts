@@ -2,7 +2,7 @@ import axios from 'axios';
 import { getCookie } from 'cookies-next';
 
 // Use environment variable or fallback to localhost
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://16.170.140.111/api';
 
 console.log('[API Config] Using Base URL:', API_URL);
 
