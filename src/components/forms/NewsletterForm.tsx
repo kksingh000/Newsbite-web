@@ -2,46 +2,98 @@
 
 import { useState } from "react"
 import type React from "react"
+import { motion, AnimatePresence } from "framer-motion"
+import { Send, CheckCircle2, Sparkles } from "lucide-react"
 
 export const NewsletterForm = () => {
     const [email, setEmail] = useState("")
     const [isSubmitted, setIsSubmitted] = useState(false)
+    const [isLoading, setIsLoading] = useState(false)
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault()
         if (email) {
-            console.log("Subscribing email:", email)
-            setIsSubmitted(true)
-            setTimeout(() => setIsSubmitted(false), 3000)
-            setEmail("")
+            setIsLoading(true)
+            setTimeout(() => {
+                console.log("Subscribing email:", email)
+                setIsSubmitted(true)
+                setIsLoading(false)
+                setTimeout(() => setIsSubmitted(false), 4000)
+                setEmail("")
+            }, 1000)
         }
     }
 
     return (
-        <div className="mb-16 max-w-2xl mx-auto text-center">
-            <h3 className="text-3xl md:text-4xl font-bold mb-4 font-heading text-foreground">Stay Updated</h3>
-            <p className="text-muted-foreground mb-8 text-lg font-sans">
-                Get the latest trending stories, news, and cultural moments delivered straight to your inbox every week.
-            </p>
+        <div className="relative mb-24 max-w-4xl mx-auto">
+            <div className="absolute inset-0 bg-gradient-to-r from-accent/5 via-primary/5 to-accent/5 blur-3xl rounded-[3rem] -z-10" />
 
-            <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3">
-                <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="Enter your email address"
-                    className="flex-1 bg-input border border-input rounded-lg px-5 py-3 text-foreground placeholder-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary transition-colors"
-                    required
-                />
-                <button
-                    type="submit"
-                    className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-8 py-3 rounded-lg transition-colors whitespace-nowrap font-sans"
-                >
-                    Subscribe
-                </button>
-            </form>
+            <div className="bg-card/50 backdrop-blur-xl border border-border/50 rounded-[3rem] p-8 md:p-12 shadow-2xl shadow-accent/5 overflow-hidden relative">
+                <div className="absolute top-0 right-0 p-8 opacity-10 pointer-events-none">
+                    <Sparkles size={120} className="text-accent" />
+                </div>
 
-            {isSubmitted && <p className="text-green-600 mt-3 font-medium">✓ Thanks for subscribing!</p>}
+                <div className="max-w-2xl">
+                    <div className="flex items-center gap-2 mb-4">
+                        <div className="w-8 h-1 bg-accent rounded-full" />
+                        <span className="text-[10px] font-black uppercase tracking-[0.3em] text-accent">Pulse Updates</span>
+                    </div>
+
+                    <h3 className="text-4xl md:text-5xl font-heading font-black mb-4 tracking-tighter text-foreground leading-tight">
+                        Stay ahead of the <span className="text-accent">cultural curve.</span>
+                    </h3>
+
+                    <p className="text-muted-foreground mb-10 text-lg font-medium leading-relaxed">
+                        Get the latest trending stories, investigative deep-dives, and verified moments delivered to your inbox weekly.
+                    </p>
+
+                    <form onSubmit={handleSubmit} className="relative group">
+                        <div className="flex flex-col sm:flex-row gap-4">
+                            <div className="relative flex-1">
+                                <input
+                                    type="email"
+                                    value={email}
+                                    onChange={(e) => setEmail(e.target.value)}
+                                    placeholder="Enter your email address"
+                                    className="w-full bg-background/50 border border-border/50 rounded-2xl px-6 py-4 text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition-all duration-300 font-bold"
+                                    required
+                                />
+                            </div>
+
+                            <button
+                                type="submit"
+                                disabled={isLoading || isSubmitted}
+                                className="bg-accent text-accent-foreground hover:bg-accent/90 disabled:opacity-50 font-black uppercase tracking-widest text-xs px-10 py-4 rounded-2xl transition-all duration-300 flex items-center justify-center gap-3 shadow-xl shadow-accent/20 active:scale-95"
+                            >
+                                {isLoading ? (
+                                    <div className="w-4 h-4 border-2 border-background border-t-transparent animate-spin rounded-full" />
+                                ) : isSubmitted ? (
+                                    <CheckCircle2 size={18} />
+                                ) : (
+                                    <>
+                                        Subscribe
+                                        <Send size={16} />
+                                    </>
+                                )}
+                            </button>
+                        </div>
+
+                        <AnimatePresence>
+                            {isSubmitted && (
+                                <motion.div
+                                    initial={{ opacity: 0, y: 10 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    exit={{ opacity: 0 }}
+                                    className="absolute -bottom-8 left-0 text-accent font-black uppercase tracking-widest text-[10px] flex items-center gap-2"
+                                >
+                                    <CheckCircle2 size={12} />
+                                    Synchronization complete. Welcome aboard.
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
+                    </form>
+                </div>
+            </div>
         </div>
     )
 }

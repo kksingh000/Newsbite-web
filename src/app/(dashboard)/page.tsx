@@ -7,7 +7,18 @@ import Link from "next/link";
 import { articlesService } from "@/services/articles.service";
 
 export default async function Home() {
-    const { articles, categories, featuredArticles } = await articlesService.getDashboardData();
+    let articles: Article[] = [];
+    let categories: string[] = [];
+    let featuredArticles: Article[] = [];
+
+    try {
+        const data = await articlesService.getDashboardData();
+        articles = data.articles;
+        categories = data.categories as any;
+        featuredArticles = data.featuredArticles;
+    } catch (error) {
+        console.error("Failed to fetch dashboard data:", error);
+    }
 
     return (
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 bg-background text-foreground pb-20">

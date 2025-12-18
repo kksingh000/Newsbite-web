@@ -23,6 +23,7 @@ const navItems = [
   { name: "Categories", href: "/admin/categories", icon: Layers },
   { name: "Polls", href: "/admin/polls", icon: Vote },
   { name: "Insights", href: "/admin/insights", icon: TrendingUp },
+  { name: "Profiles", href: "/admin/profile", icon: FileText },
 ];
 
 export function AdminSidebar() {
@@ -62,8 +63,8 @@ export function AdminSidebar() {
                 key={item.name}
                 href={item.href}
                 className={`flex items-center justify-between px-4 py-3.5 rounded-2xl text-sm font-bold transition-all group ${isActive
-                    ? "bg-primary text-primary-foreground shadow-xl shadow-primary/20"
-                    : "text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                  ? "bg-primary text-primary-foreground shadow-xl shadow-primary/20"
+                  : "text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
                   }`}
               >
                 <div className="flex items-center gap-4">
@@ -81,8 +82,8 @@ export function AdminSidebar() {
           <Link
             href="/admin/settings"
             className={`flex items-center gap-4 px-4 py-3.5 rounded-2xl text-sm font-bold transition-all ${pathname === "/admin/settings"
-                ? "bg-primary text-primary-foreground shadow-xl shadow-primary/20"
-                : "text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+              ? "bg-primary text-primary-foreground shadow-xl shadow-primary/20"
+              : "text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
               }`}
           >
             <Settings className="w-5 h-5 text-accent" />

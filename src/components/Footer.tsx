@@ -1,5 +1,5 @@
 import { NewsletterForm } from "@/components/forms/NewsletterForm";
-import { MessageCircle, Twitter, Instagram, Youtube, RedoDot as Reddit } from "lucide-react";
+import { MessageCircle, Twitter, Instagram, Youtube, RedoDot as Reddit, Hexagon } from "lucide-react";
 import Link from "next/link";
 
 export const Footer = () => {
@@ -8,91 +8,127 @@ export const Footer = () => {
       icon: MessageCircle,
       href: "https://whatsapp.com/channel/0029VbAFleF84OmGwXijc91T",
       label: "WhatsApp",
-      color: "hover:text-green-600",
+      style: "hover:bg-[#25D366] hover:text-white",
     },
-    { icon: Twitter, href: "https://x.com/newsbite_in", label: "X", color: "hover:text-blue-500" },
+    { icon: Twitter, href: "https://x.com/newsbite_in", label: "X", style: "hover:bg-black hover:text-white" },
     {
       icon: Instagram,
       href: "https://www.instagram.com/newsbite_in",
       label: "Instagram",
-      color: "hover:text-pink-600",
+      style: "hover:bg-gradient-to-tr hover:from-[#f9ce34] hover:via-[#ee2a7b] hover:to-[#6228d7] hover:text-white",
     },
-    { icon: Youtube, href: "https://www.youtube.com/@newsbite_in", label: "YouTube", color: "hover:text-red-600" },
-    { icon: Reddit, href: "https://www.reddit.com/user/newsbite_in/", label: "Reddit", color: "hover:text-orange-600" },
+    { icon: Youtube, href: "https://www.youtube.com/@newsbite_in", label: "YouTube", style: "hover:bg-[#FF0000] hover:text-white" },
+    { icon: Reddit, href: "https://www.reddit.com/user/newsbite_in/", label: "Reddit", style: "hover:bg-[#FF4500] hover:text-white" },
   ]
 
+  const navGroups = [
+    {
+      title: "Newsroom",
+      links: [
+        { label: "Entertainment", href: "/news?category=entertainment" },
+        { label: "Technology", href: "/news?category=technology" },
+        { label: "Business", href: "/news?category=business" },
+        { label: "Culture", href: "/news?category=culture" }
+      ]
+    },
+    {
+      title: "Ecosystem",
+      links: [
+        { label: "Our Story", href: "/our-story" },
+        { label: "The Team", href: "/team" },
+        { label: "Careers", href: "/careers" },
+        { label: "Media Kit", href: "/media" }
+      ]
+    },
+    {
+      title: "Security",
+      links: [
+        { label: "Privacy Core", href: "/privacy-policy" },
+        { label: "Terms of Use", href: "/terms-of-service" },
+        { label: "Digital Safety", href: "/cookie-policy" },
+        { label: "Sitemap", href: "/sitemap" }
+      ]
+    }
+  ];
+
   return (
-    <footer className="bg-background text-foreground border-t border-border">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16">
-        {/* Newsletter Section */}
+    <footer className="bg-background text-foreground border-t border-border/50 pt-24 pb-12 selection:bg-accent selection:text-accent-foreground">
+      <div className="mx-auto max-w-7xl px-6 lg:px-8">
+
+        {/* Top Section: Newsletter */}
         <NewsletterForm />
 
-        {/* Main Content Sections */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
-          <div>
-            <h4 className="font-bold text-lg mb-6 text-foreground">Categories</h4>
-            <ul className="space-y-3">
-              <li><a href="#" className="text-muted-foreground hover:text-primary transition-colors">Entertainment</a></li>
-              <li><a href="#" className="text-muted-foreground hover:text-primary transition-colors">Technology</a></li>
-              <li><a href="#" className="text-muted-foreground hover:text-primary transition-colors">Business</a></li>
-              <li><a href="#" className="text-muted-foreground hover:text-primary transition-colors">Culture</a></li>
-            </ul>
-          </div>
+        {/* Global Structural Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-6 gap-16 mb-24">
 
-          <div>
-            <h4 className="font-bold text-lg mb-6 text-foreground">Company</h4>
-            <ul className="space-y-3">
-              <li><Link href="/our-story" className="text-muted-foreground hover:text-primary transition-colors">About Us</Link></li>
-              <li><Link href="/team" className="text-muted-foreground hover:text-primary transition-colors">Team</Link></li>
-              <li><Link href="/careers" className="text-muted-foreground hover:text-primary transition-colors">Careers</Link></li>
-              <li><Link href="/contact" className="text-muted-foreground hover:text-primary transition-colors">Contact</Link></li>
-            </ul>
-          </div>
+          {/* Brand Column */}
+          <div className="lg:col-span-2 space-y-8">
+            <Link href="/" className="flex items-center gap-3 group">
+              <div className="w-12 h-12 rounded-2xl bg-accent flex items-center justify-center text-accent-foreground group-hover:rotate-12 transition-transform duration-500 shadow-lg shadow-accent/20">
+                <Hexagon size={24} fill="currentColor" opacity={0.2} />
+              </div>
+              <div>
+                <span className="text-2xl font-black tracking-tighter uppercase tracking-[0.1em]">NewsBite</span>
+                <span className="block text-[8px] font-black uppercase tracking-[0.4em] text-accent mt-[-4px]">Intelligence Engine</span>
+              </div>
+            </Link>
 
-          <div>
-            <h4 className="font-bold text-lg mb-6 text-foreground">Legal</h4>
-            <ul className="space-y-3">
-              <li><Link href="/privacy-policy" className="text-muted-foreground hover:text-primary transition-colors">Privacy Policy</Link></li>
-              <li><Link href="/terms-of-service" className="text-muted-foreground hover:text-primary transition-colors">Terms of Service</Link></li>
-              <li><Link href="/cookie-policy" className="text-muted-foreground hover:text-primary transition-colors">Cookie Policy</Link></li>
-              <li><Link href="/sitemap" className="text-muted-foreground hover:text-primary transition-colors">Sitemap</Link></li>
-            </ul>
-          </div>
+            <p className="text-muted-foreground text-sm font-medium leading-relaxed max-w-xs">
+              Revolutionizing news consumption with verified updates, interactive sentiment analysis, and premium editorial deep-dives.
+            </p>
 
-          <div>
-            <h4 className="font-bold text-lg mb-6 text-foreground">Follow Us</h4>
-            <div className="flex flex-wrap gap-4">
-              {socialLinks.map(({ icon: Icon, href, label, color }) => (
+            <div className="flex flex-wrap gap-3">
+              {socialLinks.map(({ icon: Icon, href, label, style }) => (
                 <a
                   key={label}
                   href={href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={label}
-                  className={`w-12 h-12 rounded-full bg-muted flex items-center justify-center text-muted-foreground transition-all duration-300 ${color} hover:bg-muted/80`}
+                  className={`w-11 h-11 rounded-2xl bg-muted/40 border border-border/50 flex items-center justify-center text-muted-foreground transition-all duration-500 ${style} hover:shadow-xl hover:-translate-y-1`}
                   title={label}
                 >
-                  <Icon className="w-6 h-6" />
+                  <Icon className="w-5 h-5" />
                 </a>
               ))}
             </div>
           </div>
+
+          {/* Navigation Links */}
+          <div className="lg:col-span-4 grid grid-cols-2 md:grid-cols-3 gap-12">
+            {navGroups.map((group) => (
+              <div key={group.title} className="space-y-6">
+                <h4 className="text-[10px] font-black uppercase tracking-[0.3em] text-foreground border-l-2 border-accent pl-4">{group.title}</h4>
+                <ul className="space-y-4">
+                  {group.links.map((link) => (
+                    <li key={link.label}>
+                      <Link
+                        href={link.href}
+                        className="text-sm font-bold text-muted-foreground hover:text-accent transition-colors flex items-center gap-2 group"
+                      >
+                        <div className="w-1.5 h-1.5 rounded-full bg-accent/20 group-hover:bg-accent transition-colors" />
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+
         </div>
 
-        {/* Divider */}
-        <div className="border-t border-border mb-8"></div>
-
-        {/* Footer Bottom */}
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 text-center md:text-left">
-          <div>
-            <p className="text-muted-foreground">
-              © {new Date().getFullYear()} <span className="font-bold text-primary">NewsBite</span>. All rights reserved.
-            </p>
+        {/* Final Lineage */}
+        <div className="pt-12 border-t border-border/10 flex flex-col md:flex-row items-center justify-between gap-8">
+          <div className="flex flex-wrap justify-center md:justify-start gap-8 order-2 md:order-1">
+            {["Advertise", "Contact Support", "RSS Flux", "Status"].map((link) => (
+              <a key={link} href="#" className="text-[10px] font-black uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors">{link}</a>
+            ))}
           </div>
-          <div className="flex flex-col md:flex-row gap-6 text-sm text-muted-foreground justify-center md:justify-end">
-            <a href="#" className="hover:text-foreground transition-colors">Advertise with us</a>
-            <a href="#" className="hover:text-foreground transition-colors">Report an issue</a>
-            <a href="#" className="hover:text-foreground transition-colors">RSS Feed</a>
+
+          <div className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60 order-1 md:order-2 flex items-center gap-4">
+            <span>© {new Date().getFullYear()} NewsBite Digital</span>
+            <div className="w-1 h-1 rounded-full bg-border" />
+            <span className="text-accent underline decoration-accent/20">Version 2.0.4-PRO</span>
           </div>
         </div>
       </div>
