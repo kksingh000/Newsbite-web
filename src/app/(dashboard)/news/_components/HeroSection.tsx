@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import { api } from '@/lib/api';
 import Image from 'next/image';
 import { ChevronLeft, ChevronRight, ArrowRight, Clock, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -26,8 +27,8 @@ export default function HeroSection() {
 
   const fetchNews = useCallback(async () => {
     try {
-      const response = await fetch('/api/news');
-      const json = await response.json();
+      const response = await api.get('/news');
+      const json = response.data;
       const data = Array.isArray(json) ? json : (json.data || []);
 
       const publishedNews = data

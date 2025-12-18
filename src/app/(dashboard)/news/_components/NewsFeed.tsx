@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { api } from '@/lib/api';
 import NewsCard from './NewsCard';
 import { Button } from '@/components/ui/button';
 import { RefreshCw, LayoutGrid, List } from 'lucide-react';
@@ -36,9 +37,8 @@ const NewsFeed: React.FC<NewsFeedProps> = ({ filters }) => {
       setError(null);
 
       try {
-        const response = await fetch('/api/news');
-        if (!response.ok) throw new Error(`Failed to fetch news`);
-        const responseData = await response.json();
+        const response = await api.get('/news');
+        const responseData = response.data;
         const data: News[] = Array.isArray(responseData) ? responseData : (responseData.data || []);
 
         const formattedNews = data

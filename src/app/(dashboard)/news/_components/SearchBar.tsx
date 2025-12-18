@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import { api } from '@/lib/api';
 import { Search, X } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -49,9 +50,8 @@ export default function SearchBar() {
 
       setIsLoading(true);
       try {
-        const response = await fetch(`/api/news/search?q=${encodeURIComponent(debouncedQuery)}`);
-        if (!response.ok) throw new Error('Search failed');
-        const data = await response.json();
+        const response = await api.get(`/news/search?q=${encodeURIComponent(debouncedQuery)}`);
+        const data = response.data;
         setResults(data);
       } catch (error) {
         console.error('Search error:', error);

@@ -4,7 +4,12 @@ import { useEffect } from 'react';
 import { io } from 'socket.io-client';
 import { toast } from 'sonner';
 
-const SOCKET_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+const getSocketUrl = () => {
+    const url = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+    return url.endsWith('/api') ? url.slice(0, -4) : url;
+};
+
+const SOCKET_URL = getSocketUrl();
 
 export function NotificationProvider({ children }: { children: React.ReactNode }) {
     useEffect(() => {
