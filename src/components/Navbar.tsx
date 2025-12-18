@@ -92,9 +92,11 @@ const Navbar: React.FC<NavbarProps> = ({ categories }) => {
                   <DropdownMenuItem onClick={() => router.push("/profile")} className="rounded-lg">
                     My Profile
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => router.push("/dashboar")} className="rounded-lg">
-                    Admin Panel
-                  </DropdownMenuItem>
+                  {user?.role === 'ADMIN' && (
+                    <DropdownMenuItem onClick={() => router.push("/admin")} className="rounded-lg font-bold text-accent">
+                      Admin Panel
+                    </DropdownMenuItem>
+                  )}
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={handleSignOut} className="text-destructive font-semibold rounded-lg focus:bg-destructive focus:text-destructive-foreground">
                     Sign out

@@ -3,6 +3,7 @@
 import { Search, Bell, User, Settings as SettingsIcon } from "lucide-react";
 import { ModeToggle } from "@/components/mode-toggle";
 import { useAuthContext } from "@/providers/AuthProvider";
+import { useRouter } from "next/navigation";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,6 +17,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 export default function Header() {
   const { user } = useAuthContext();
+  const router = useRouter();
 
   return (
     <header className="h-20 bg-background/80 backdrop-blur-md border-b border-border/50 px-8 flex items-center justify-between sticky top-0 z-40">
@@ -34,12 +36,46 @@ export default function Header() {
       {/* Right Actions - Icons & Profile */}
       <div className="flex items-center gap-6">
         <div className="flex items-center gap-2">
-          <Button variant="ghost" size="icon" className="relative h-11 w-11 rounded-2xl hover:bg-muted text-muted-foreground hover:text-foreground">
-            <Bell size={20} />
-            <span className="absolute top-2 right-2 w-2 h-2 bg-accent rounded-full border-2 border-background shadow-lg shadow-accent/20" />
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className="relative h-11 w-11 rounded-2xl hover:bg-muted text-muted-foreground hover:text-foreground">
+                <Bell size={20} />
+                <span className="absolute top-2 right-2 w-2 h-2 bg-accent rounded-full border-2 border-background shadow-lg shadow-accent/20" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-80 mt-2 p-2 rounded-2xl border-border/50 shadow-2xl">
+              <DropdownMenuLabel className="px-4 py-3 flex justify-between items-center">
+                <span className="text-xs font-black uppercase tracking-widest text-muted-foreground">Notifications</span>
+                <span className="text-[10px] font-bold text-accent bg-accent/10 px-2 py-0.5 rounded-full">3 New</span>
+              </DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <div className="max-h-[300px] overflow-y-auto">
+                {[
+                  { title: "New article pending review", time: "5m ago", type: "article" },
+                  { title: "New category 'Health' added", time: "1h ago", type: "system" },
+                  { title: "Server usage spike detected", time: "2h ago", type: "alert" }
+                ].map((n, i) => (
+                  <DropdownMenuItem key={i} className="rounded-xl p-4 cursor-pointer focus:bg-muted/50 border-b border-border/10 last:border-0">
+                    <div className="flex flex-col gap-1">
+                      <p className="text-sm font-bold">{n.title}</p>
+                      <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider">{n.time}</p>
+                    </div>
+                  </DropdownMenuItem>
+                ))}
+              </div>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem className="rounded-xl justify-center py-3 text-xs font-black uppercase tracking-widest text-accent hover:text-accent/80">
+                View All Notifications
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
 
-          <Button variant="ghost" size="icon" className="h-11 w-11 rounded-2xl hover:bg-muted text-muted-foreground hover:text-foreground hidden sm:flex">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-11 w-11 rounded-2xl hover:bg-muted text-muted-foreground hover:text-foreground hidden sm:flex"
+            onClick={() => router.push("/admin/settings")}
+          >
             <SettingsIcon size={20} />
           </Button>
 

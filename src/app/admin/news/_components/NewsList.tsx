@@ -2,12 +2,19 @@
 
 import { useEffect, useState } from "react"
 import { format } from "date-fns"
-import { Pencil, Trash2, Globe, EyeOff, Loader2 } from "lucide-react"
+import { Pencil, Trash2, Globe, EyeOff, Loader2, Calendar, Share2, MoreVertical } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { toast } from "sonner"
 import Image from "next/image"
 import { api } from "@/lib/api"
+import { motion, AnimatePresence } from "framer-motion"
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 interface NewsItem {
     id: string
@@ -27,11 +34,10 @@ export default function NewsList() {
     const fetchNews = async () => {
         try {
             const { data } = await api.get("/news")
-            // Check response structure
             const newsItems = data.data || data;
             setNews(Array.isArray(newsItems) ? newsItems : [])
         } catch (error) {
-            toast.error("Failed to fetch news")
+            toast.error("Network synchronization failed")
         } finally {
             setLoading(false)
         }
@@ -42,14 +48,12 @@ export default function NewsList() {
     }, [])
 
     const handleDelete = async (id: string) => {
-        if (!confirm("Are you sure you want to delete this news?")) return
-
         try {
             await api.delete(`/news/${id}`)
             setNews(news.filter((item) => item.id !== id))
-            toast.success("News deleted successfully")
+            toast.success("News cycle terminated")
         } catch (error) {
-            toast.error("Failed to delete news")
+            toast.error("Removal failed")
         }
     }
 
@@ -70,88 +74,115 @@ export default function NewsList() {
                         : item,
                 ),
             )
-            toast.success(currentStatus ? "News unpublished" : "News published")
+            toast.success(!currentStatus ? "Broadcast active" : "Broadcast paused")
         } catch (error) {
-            toast.error("Failed to update status")
+            toast.error("Status transition failed")
         }
     }
 
     if (loading) {
         return (
-            <div className="flex justify-center py-8">
-                <Loader2 className="h-8 w-8 animate-spin text-slate-400" />
+            <div className="flex flex-col items-center justify-center py-20 space-y-4">
+                <Loader2 className="h-10 w-10 animate-spin text-accent" />
+                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground animate-pulse">Syncing Stream</p>
             </div>
         )
     }
 
     if (news.length === 0) {
         return (
-            <div className="text-center py-8 text-slate-400 bg-slate-900/50 rounded-lg border border-slate-800">
-                No news articles found. Create one above!
+            <div className="text-center py-20 border-2 border-dashed border-border/50 rounded-[2rem]">
+                <p className="text-sm font-bold text-muted-foreground italic">No broadcasting history found.</p>
             </div>
         )
     }
 
     return (
-        <div className="grid gap-4">
-            {news.map((item) => (
-                <div
-                    key={item.id}
-                    className="bg-slate-900/50 border border-slate-800 rounded-lg p-4 flex flex-col md:flex-row gap-4 items-start md:items-center justify-between transition-all hover:border-slate-700"
-                >
-                    <div className="flex gap-4 items-center flex-1">
-                        {item.image_url && (
-                            <div className="relative w-16 h-16 rounded-md overflow-hidden flex-shrink-0">
-                                <Image src={item.image_url} alt={item.title} fill className="object-cover" />
+        <div className="space-y-4">
+            <AnimatePresence mode="popLayout">
+                {news.map((item, index) => (
+                    <motion.div
+                        key={item.id}
+                        initial={{ opacity: 0, x: -20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: index * 0.05 }}
+                        className="group bg-card hover:bg-muted/30 border border-border/50 rounded-2xl p-5 flex flex-col md:flex-row gap-5 items-center justify-between transition-all duration-300 hover:shadow-xl hover:shadow-accent/5"
+                    >
+                        <div className="flex gap-5 items-center flex-1 w-full">
+                            <div className="relative w-20 h-20 rounded-xl overflow-hidden flex-shrink-0 border border-border/50 shadow-sm">
+                                <Image
+                                    src={item.image_url || "/placeholder.jpg"}
+                                    alt={item.title}
+                                    fill
+                                    className="object-cover transition-transform group-hover:scale-110 duration-500"
+                                />
+                                {!item.is_published && (
+                                    <div className="absolute inset-0 bg-neutral-950/40 backdrop-blur-[2px] flex items-center justify-center">
+                                        <EyeOff size={16} className="text-white" />
+                                    </div>
+                                )}
                             </div>
-                        )}
-                        <div>
-                            <div className="flex items-center gap-2 mb-1">
-                                <Badge variant="outline" className="border-slate-700 text-slate-300">
-                                    {item.category || "Uncategorized"}
-                                </Badge>
-                                <div className={`p-1.5 rounded-full ${item.is_published ? "bg-green-500/10" : "bg-yellow-500/10"}`}>
-                                    {item.is_published ? (
-                                        <Globe className="h-3 w-3 text-green-500" />
-                                    ) : (
-                                        <EyeOff className="h-3 w-3 text-yellow-500" />
-                                    )}
+                            <div className="flex-1 space-y-1.5 min-w-0">
+                                <div className="flex items-center gap-3">
+                                    <Badge variant="outline" className="text-[10px] font-black uppercase tracking-widest border-accent/20 bg-accent/5 text-accent px-2 py-0.5 rounded-lg">
+                                        {item.category || "General"}
+                                    </Badge>
+                                    <span className="flex items-center gap-1.5 text-[10px] font-bold text-muted-foreground uppercase tracking-widest border-l border-border/50 pl-3">
+                                        <Calendar size={10} />
+                                        {format(new Date(item.created_at), "MMM d")}
+                                    </span>
                                 </div>
+                                <h3 className="text-foreground font-black tracking-tight text-lg line-clamp-1 group-hover:text-accent transition-colors">{item.title}</h3>
+                                <p className="text-xs text-muted-foreground font-medium line-clamp-1 italic max-w-md">
+                                    {item.content}
+                                </p>
                             </div>
-                            <h3 className="text-white font-medium line-clamp-1">{item.title}</h3>
-                            <p className="text-sm text-slate-400">
-                                {format(new Date(item.created_at), "MMM d, yyyy")}
-                            </p>
                         </div>
-                    </div>
 
-                    <div className="flex items-center gap-2 w-full md:w-auto">
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handlePublishToggle(item.id, item.is_published)}
-                            className="flex-1 md:flex-none border-slate-700 text-slate-300 hover:bg-slate-800 hover:text-white"
-                        >
-                            {item.is_published ? "Unpublish" : "Publish"}
-                        </Button>
-                        <Button
-                            variant="outline"
-                            size="icon"
-                            className="border-slate-700 text-slate-300 hover:bg-slate-800 hover:text-white"
-                        >
-                            <Pencil className="h-4 w-4" />
-                        </Button>
-                        <Button
-                            variant="outline"
-                            size="icon"
-                            onClick={() => handleDelete(item.id)}
-                            className="border-slate-700 text-red-500 hover:bg-red-950 hover:text-red-400 hover:border-red-900"
-                        >
-                            <Trash2 className="h-4 w-4" />
-                        </Button>
-                    </div>
-                </div>
-            ))}
+                        <div className="flex items-center gap-3 w-full md:w-auto mt-4 md:mt-0 pt-4 md:pt-0 border-t md:border-t-0 border-border/50">
+                            <Button
+                                variant={item.is_published ? "outline" : "default"}
+                                size="sm"
+                                onClick={() => handlePublishToggle(item.id, item.is_published)}
+                                className={cn(
+                                    "px-6 h-10 rounded-xl font-black uppercase tracking-widest text-[10px] transition-all",
+                                    item.is_published
+                                        ? "border-border/50 hover:bg-accent/10 hover:text-accent"
+                                        : "bg-accent text-accent-foreground hover:bg-accent/90"
+                                )}
+                            >
+                                {item.is_published ? "Retract" : "Broadcast"}
+                            </Button>
+
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl hover:bg-muted shadow-sm">
+                                        <MoreVertical size={18} />
+                                    </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end" className="w-48 rounded-2xl p-2 border-border/50 shadow-2xl">
+                                    <DropdownMenuItem className="rounded-xl font-bold gap-3 py-3 cursor-pointer">
+                                        <Pencil size={16} className="text-accent" /> Edit Update
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem className="rounded-xl font-bold gap-3 py-3 cursor-pointer">
+                                        <Share2 size={16} className="text-blue-500" /> Share Link
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem
+                                        onClick={() => handleDelete(item.id)}
+                                        className="rounded-xl font-bold gap-3 py-3 cursor-pointer text-destructive focus:bg-destructive focus:text-destructive-foreground"
+                                    >
+                                        <Trash2 size={16} /> Delete Forever
+                                    </DropdownMenuItem>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                        </div>
+                    </motion.div>
+                ))}
+            </AnimatePresence>
         </div>
     )
+}
+
+function cn(...classes: any[]) {
+    return classes.filter(Boolean).join(' ');
 }

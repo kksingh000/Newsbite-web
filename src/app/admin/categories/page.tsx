@@ -3,7 +3,24 @@
 import { useState, useEffect } from "react"
 import CategoryForm from "./_components/CategoryForm"
 import CategoryList from "./_components/CategoryList"
-import { Newspaper, TrendingUp, Database, Clock } from "lucide-react"
+import { motion } from 'framer-motion';
+import {
+  Layers,
+  Database,
+  Clock,
+  Activity,
+  Plus,
+  RefreshCw,
+  Hash
+} from "lucide-react"
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 
 interface CategoryMetrics {
   totalCategories: number
@@ -24,18 +41,14 @@ export default function CategoriesPage() {
   const fetchMetrics = async () => {
     try {
       const response = await fetch("/api/categories")
-      if (!response.ok) {
-        throw new Error("Failed to fetch categories")
-      }
+      if (!response.ok) throw new Error("Synchronization failure")
 
       const categories = await response.json()
-      const now = new Date()
-
       setMetrics({
         totalCategories: categories.length,
         lastUpdated:
           categories.length > 0
-            ? new Date(Math.max(...categories.map((c: any) => new Date(c.created_at).getTime()))).toLocaleString()
+            ? new Date(Math.max(...categories.map((c: any) => new Date(c.created_at).getTime()))).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
             : "Never",
         activeCategories: categories.length,
       })
@@ -55,96 +68,98 @@ export default function CategoriesPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Header Section */}
-        <div className="mb-10">
-          <div className="flex items-center gap-3 mb-3">
-            <div className="p-2.5 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-lg">
-              <Newspaper className="h-6 w-6 text-white" />
-            </div>
-            <h1 className="text-4xl font-bold text-white font-medium">Categories</h1>
-          </div>
-          <p className="text-slate-400 text-base ml-11">
-            Manage your news categories and organize your content inventory
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="space-y-10 selection:bg-accent selection:text-accent-foreground pb-20"
+    >
+      {/* Header Area */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div className="space-y-1">
+          <h1 className="text-4xl font-heading font-black tracking-tighter text-foreground text-foreground">Taxonomy Lab</h1>
+          <p className="text-sm font-medium text-muted-foreground uppercase tracking-widest flex items-center gap-2">
+            <Layers size={14} className="text-accent" />
+            Category Architecture & Classification
           </p>
         </div>
 
-        {/* Metrics Section */}
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 mb-8">
-          {/* Total Categories Card */}
-          <div className="bg-slate-800/50 backdrop-blur border border-slate-700/50 rounded-xl p-6 hover:border-slate-600/50 transition-all duration-300">
-            <div className="flex items-start justify-between">
-              <div>
-                <p className="text-slate-400 text-sm font-medium mb-2">Total Categories</p>
-                <p className="text-4xl font-bold text-white">
-                  {isLoading ? (
-                    <span className="inline-block w-12 h-10 bg-slate-700 rounded animate-pulse"></span>
-                  ) : (
-                    metrics.totalCategories
-                  )}
-                </p>
-                <p className="text-slate-500 text-xs mt-2">Active content categories</p>
-              </div>
-              <div className="p-3 bg-gradient-to-br from-blue-500/20 to-cyan-500/20 rounded-lg">
-                <Database className="h-6 w-6 text-blue-400" />
-              </div>
-            </div>
-          </div>
-
-          {/* Last Updated Card */}
-          <div className="bg-slate-800/50 backdrop-blur border border-slate-700/50 rounded-xl p-6 hover:border-slate-600/50 transition-all duration-300">
-            <div className="flex items-start justify-between">
-              <div>
-                <p className="text-slate-400 text-sm font-medium mb-2">Last Updated</p>
-                <p className="text-lg font-semibold text-white truncate">
-                  {isLoading ? (
-                    <span className="inline-block w-32 h-7 bg-slate-700 rounded animate-pulse"></span>
-                  ) : (
-                    metrics.lastUpdated
-                  )}
-                </p>
-                <p className="text-slate-500 text-xs mt-2">Most recent change</p>
-              </div>
-              <div className="p-3 bg-gradient-to-br from-purple-500/20 to-pink-500/20 rounded-lg">
-                <Clock className="h-6 w-6 text-purple-400" />
-              </div>
-            </div>
-          </div>
-
-          {/* Active Categories Card */}
-          <div className="bg-slate-800/50 backdrop-blur border border-slate-700/50 rounded-xl p-6 hover:border-slate-600/50 transition-all duration-300">
-            <div className="flex items-start justify-between">
-              <div>
-                <p className="text-slate-400 text-sm font-medium mb-2">Active Categories</p>
-                <p className="text-4xl font-bold text-white">
-                  {isLoading ? (
-                    <span className="inline-block w-12 h-10 bg-slate-700 rounded animate-pulse"></span>
-                  ) : (
-                    metrics.activeCategories
-                  )}
-                </p>
-                <p className="text-slate-500 text-xs mt-2">Ready to use</p>
-              </div>
-              <div className="p-3 bg-gradient-to-br from-green-500/20 to-emerald-500/20 rounded-lg">
-                <TrendingUp className="h-6 w-6 text-green-400" />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {error && (
-          <div className="mb-8 p-4 bg-red-500/10 border border-red-500/30 rounded-lg backdrop-blur">
-            <p className="text-sm text-red-400">{error}</p>
-          </div>
-        )}
-
-        {/* Main Content */}
-        <div className="space-y-6">
-          <CategoryForm onCategoryAdded={handleCategoryAdded} />
-          <CategoryList key={refreshKey} />
+        <div className="flex items-center gap-3">
+          <Button variant="ghost" size="icon" onClick={() => setRefreshKey(k => k + 1)} className="h-12 w-12 rounded-2xl border border-border/50">
+            <RefreshCw size={18} className={isLoading ? "animate-spin" : ""} />
+          </Button>
+          <Button className="h-12 px-6 rounded-2xl bg-accent text-accent-foreground hover:bg-accent/90 font-black uppercase tracking-widest text-xs gap-3 shadow-xl shadow-accent/20">
+            <Plus size={18} />
+            New Category
+          </Button>
         </div>
       </div>
-    </div>
+
+      {/* Metrics Row */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {[
+          { label: 'Total Index', value: metrics.totalCategories, icon: Hash, desc: 'Root classifications', color: 'text-blue-500' },
+          { label: 'Last Sync', value: metrics.lastUpdated, icon: Clock, desc: 'Last structure change', color: 'text-purple-500' },
+          { label: 'Operational', value: metrics.activeCategories, icon: Activity, desc: 'Live in news stream', color: 'text-green-500' }
+        ].map((m, i) => (
+          <Card key={i} className="rounded-[2rem] border-border/50 bg-card/50 backdrop-blur-md overflow-hidden relative group hover:border-accent/30 transition-all duration-500 shadow-sm">
+            <CardContent className="p-8 flex items-center justify-between">
+              <div className="space-y-1">
+                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">{m.label}</p>
+                <h3 className="text-3xl font-black tracking-tighter text-foreground">
+                  {isLoading ? <span className="inline-block w-12 h-8 bg-muted animate-pulse rounded-lg" /> : m.value}
+                </h3>
+                <p className="text-[10px] font-bold text-muted-foreground italic uppercase tracking-wider opacity-60">{m.desc}</p>
+              </div>
+              <div className={cn("p-4 rounded-2xl bg-muted/50 transition-colors group-hover:bg-accent/10 group-hover:text-accent", m.color)}>
+                <m.icon size={24} />
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      {error && (
+        <div className="p-4 rounded-2xl bg-destructive/10 border border-destructive/20 text-destructive flex items-center gap-3 font-bold text-sm">
+          {error}
+        </div>
+      )}
+
+      {/* Main Structural Grid */}
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-10 items-start">
+        <div className="xl:col-span-1">
+          <Card className="rounded-[2.5rem] border-border/50 overflow-hidden shadow-2xl shadow-accent/5 bg-card/50 backdrop-blur-md sticky top-24">
+            <CardHeader className="p-8 border-b border-border/50 bg-muted/20">
+              <CardTitle className="text-2xl font-black tracking-tighter">Define Category</CardTitle>
+              <CardDescription className="text-xs font-bold uppercase tracking-widest text-muted-foreground/60">
+                Expand the global news taxonomy
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="p-8">
+              <CategoryForm onCategoryAdded={handleCategoryAdded} />
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="xl:col-span-2">
+          <Card className="rounded-[2.5rem] border-border/50 overflow-hidden shadow-2xl shadow-accent/5 bg-card/50 backdrop-blur-md">
+            <CardHeader className="p-8 border-b border-border/10">
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-xl font-black tracking-tighter uppercase tracking-widest text-xs text-muted-foreground">Classified Categories</CardTitle>
+                <Badge className="bg-accent/10 text-accent font-black uppercase tracking-[0.1em]">Verified</Badge>
+              </div>
+            </CardHeader>
+            <CardContent className="p-0">
+              <div className="p-6">
+                <CategoryList key={refreshKey} />
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </motion.div>
   )
+}
+
+function cn(...classes: any[]) {
+  return classes.filter(Boolean).join(' ');
 }
