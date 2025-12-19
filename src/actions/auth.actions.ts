@@ -21,7 +21,7 @@ export async function loginAction(credentials: any) {
 
         const cookieStore = await cookies();
         cookieStore.set('token', data.token, {
-            httpOnly: true,
+            httpOnly: false,
             secure: process.env.NODE_ENV === 'production' && process.env.NEXT_PUBLIC_API_URL?.startsWith('https'),
             sameSite: 'lax',
             path: '/',
@@ -50,7 +50,7 @@ export async function signupAction(userData: any) {
 
         const cookieStore = await cookies();
         cookieStore.set('token', data.token, {
-            httpOnly: true,
+            httpOnly: false,
             secure: process.env.NODE_ENV === 'production' && process.env.NEXT_PUBLIC_API_URL?.startsWith('https'),
             sameSite: 'lax',
             path: '/',
