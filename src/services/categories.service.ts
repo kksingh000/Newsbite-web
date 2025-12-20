@@ -3,12 +3,23 @@ import { Category } from '@/types/category'; // Corrected type name
 
 export const categoriesService = {
     async getAllCategories() {
-        const response = await api.get<{ data: Category[] }>('/categories');
-        return response.data.data;
+        try {
+            const response = await api.get<{ data: Category[] }>('/categories');
+            return response.data.data;
+        } catch (error) {
+            console.error('Failed to fetch categories:', error);
+            return [];
+        }
     },
 
     async createCategory(data: { name: string; color?: string }) {
-        const response = await api.post<{ data: Category }>('/categories', data);
-        return response.data.data;
-    }
+        try {
+            const response = await api.post<{ data: Category }>('/categories', data);
+            return response.data.data;
+        }
+        catch (error) {
+            console.error('Failed to create category:', error);
+            throw error;
+        }
+    }   
 };
