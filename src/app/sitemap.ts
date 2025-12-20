@@ -26,6 +26,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Fetch latest 100 articles for sitemap
     // Note: In a real large scale app, we might need pagination or split sitemaps
     let articleUrls: MetadataRoute.Sitemap = [];
+
+    // TEMPORARY FIX: Disable API call during build to prevent 504 Timeout
+    // Once the backend is fully accessible via the public domain within the build environment, 
+    // we can uncomment this.
+    /*
     try {
         const articles = await articlesService.getArticles({ page: 1, limit: 100, status: 'publish' });
         articleUrls = (articles || []).map((article: any) => ({
@@ -37,6 +42,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     } catch (error) {
         console.error('Failed to generate article sitemap:', error);
     }
+    */
 
     return [...staticPages, ...articleUrls];
 }
