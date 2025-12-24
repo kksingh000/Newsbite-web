@@ -9,14 +9,33 @@ import { Input } from "@/components/ui/input"
 import { useAuthContext } from "@/providers/AuthProvider"
 import { motion } from "framer-motion"
 import { ArrowLeft, Mail, Lock, AlertCircle, CheckCircle2 } from "lucide-react"
+import { useGoogleLogin } from '@react-oauth/google';
 
 export default function LoginPage() {
     const router = useRouter()
-    const { login, isLoading } = useAuthContext();
+    const { login, googleLogin, isLoading } = useAuthContext();
     const [email, setEmail] = useState("")
     const [password, setPassword] = useState("")
     const [error, setError] = useState("")
     const [success, setSuccess] = useState(false)
+
+    const handleGoogleSignIn = useGoogleLogin({
+        onSuccess: async (tokenResponse) => {
+            try {
+                await googleLogin(tokenResponse.access_token);
+                setSuccess(true);
+                setTimeout(() => {
+                    window.location.href = "/"
+                }, 1000)
+            } catch (err: any) {
+                console.error("Google login error:", err);
+                setError(err.message || "Google authentication failed");
+            }
+        },
+        onError: () => {
+            setError("Google login failed");
+        }
+    });
 
     const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault()
@@ -181,6 +200,33 @@ export default function LoginPage() {
                                         </div>
                                     ) : "Sign Into Account"}
                                 </Button>
+
+                                <div className="relative py-2">
+                                    <div className="absolute inset-0 flex items-center">
+                                        <span className="w-full border-t border-border/40" />
+                                    </div>
+                                    <div className="relative flex justify-center text-xs uppercase">
+                                        <span className="bg-background px-2 text-muted-foreground font-black tracking-widest text-[10px]">
+                                            Or continue with
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <button
+                                    type="button"
+                                    onClick={() => handleGoogleSignIn()}
+                                    disabled={isLoading}
+                                    className="w-full h-14 bg-card border border-border text-foreground hover:bg-accent/5 hover:text-accent hover:border-accent font-black uppercase tracking-widest text-xs rounded-2xl transition-all flex items-center justify-center gap-3 group"
+                                >
+                                    <Image
+                                        src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/google/google-original.svg"
+                                        alt="Google"
+                                        width={20}
+                                        height={20}
+                                        className="grayscale group-hover:grayscale-0 transition-all opacity-70 group-hover:opacity-100"
+                                    />
+                                    Google
+                                </button>
                             </div>
                         </form>
 

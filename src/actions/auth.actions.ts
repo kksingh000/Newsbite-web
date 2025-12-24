@@ -34,6 +34,35 @@ export async function loginAction(credentials: any) {
     }
 }
 
+export async function googleLoginAction(idToken: string) {
+    try {
+        const res = await fetch(`${API_URL}/auth/google`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ idToken }),
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+            throw new Error(data.message || data.error || 'Google Login failed');
+        }
+
+        const cookieStore = await cookies();
+        cookieStore.set('token', data.token, {
+            httpOnly: false,
+            secure: process.env.NODE_ENV === 'production' && process.env.NEXT_PUBLIC_API_URL?.startsWith('https'),
+            sameSite: 'lax',
+            path: '/',
+            maxAge: 60 * 60 * 24 * 7, // 7 days
+        });
+
+        return { success: true, user: data.user };
+    } catch (error: any) {
+        return { success: false, error: error.message };
+    }
+}
+
 export async function signupAction(userData: any) {
     try {
         const res = await fetch(`${API_URL}/auth/signup`, {

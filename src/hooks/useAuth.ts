@@ -1,6 +1,6 @@
 import useSWR from 'swr';
 import { useRouter } from 'next/navigation';
-import { loginAction, signupAction, logoutAction, getUserAction } from '@/actions/auth.actions';
+import { loginAction, signupAction, logoutAction, getUserAction, googleLoginAction } from '@/actions/auth.actions';
 import { User } from '@/types/user';
 
 export function useAuth() {
@@ -15,6 +15,15 @@ export function useAuth() {
 
     const login = async (credentials: any) => {
         const res = await loginAction(credentials);
+        if (res.success) {
+            await mutate(res.user);
+            return res.user;
+        }
+        throw new Error(res.error);
+    };
+
+    const googleLogin = async (idToken: string) => {
+        const res = await googleLoginAction(idToken);
         if (res.success) {
             await mutate(res.user);
             return res.user;
@@ -41,6 +50,7 @@ export function useAuth() {
         isLoggedIn,
         isLoading,
         login,
+        googleLogin,
         register,
         logout
     };

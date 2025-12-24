@@ -9,6 +9,7 @@ interface AuthContextType {
     isLoggedIn: boolean;
     isLoading: boolean;
     login: (credentials: any) => Promise<any>; // Replace 'any' with strict LoginType
+    googleLogin: (token: string) => Promise<any>;
     register: (data: any) => Promise<any>;    // Replace 'any' with strict RegisterType
     logout: () => Promise<void>;
 }

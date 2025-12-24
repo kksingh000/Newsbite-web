@@ -6,6 +6,7 @@ import { NotificationProvider } from '@/providers/NotificationProvider';
 import { ThemeProvider } from '@/components/theme-provider';
 import { SplashScreen } from '@/components/common/SplashScreen';
 import { AnimatePresence } from 'framer-motion';
+import { GoogleOAuthProvider } from '@react-oauth/google';
 
 export function AppProviders({ children }: { children: React.ReactNode }) {
     const [isLoading, setIsLoading] = useState(true);
@@ -20,24 +21,26 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
     }, []);
 
     return (
-        <ThemeProvider
-            attribute="class"
-            defaultTheme="system"
-            enableSystem
-            disableTransitionOnChange
-        >
-            <AuthProvider>
-                <NotificationProvider>
-                    <AnimatePresence mode="wait">
-                        {isLoading && <SplashScreen key="splash" />}
-                    </AnimatePresence>
-                    {!isLoading && (
-                        <div className="animate-in fade-in duration-1000">
-                            {children}
-                        </div>
-                    )}
-                </NotificationProvider>
-            </AuthProvider>
-        </ThemeProvider>
+        <GoogleOAuthProvider clientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || ''}>
+            <ThemeProvider
+                attribute="class"
+                defaultTheme="system"
+                enableSystem
+                disableTransitionOnChange
+            >
+                <AuthProvider>
+                    <NotificationProvider>
+                        <AnimatePresence mode="wait">
+                            {isLoading && <SplashScreen key="splash" />}
+                        </AnimatePresence>
+                        {!isLoading && (
+                            <div className="animate-in fade-in duration-1000">
+                                {children}
+                            </div>
+                        )}
+                    </NotificationProvider>
+                </AuthProvider>
+            </ThemeProvider>
+        </GoogleOAuthProvider>
     );
 }
