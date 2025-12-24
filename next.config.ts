@@ -14,6 +14,7 @@ const nextConfig: NextConfig = {
       { protocol: 'https', hostname: 'via.placeholder.com' },
       { protocol: 'https', hostname: 'www.pexels.com' },
       { protocol: 'https', hostname: 'i.pinimg.com' },
+      { protocol: 'https', hostname: 'ui-avatars.com' },
 
       { protocol: 'https', hostname: 'cdn.codeflare.in' },
       { protocol: 'https', hostname: 'amazonaws.com' },

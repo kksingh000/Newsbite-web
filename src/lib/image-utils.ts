@@ -17,5 +17,10 @@ export function getImageUrl(url: string | null | undefined): string {
         }
     }
 
+    // Fix broken default avatar
+    if (url && url.includes('example.com/default-avatar')) {
+        return 'https://ui-avatars.com/api/?name=Newsbite+User&background=random';
+    }
+
     return url;
 }

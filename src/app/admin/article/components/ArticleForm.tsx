@@ -35,7 +35,7 @@ const ArticleForm: React.FC = () => {
     meta_description: '',
     keywords: '',
     author_name: 'Unknown',
-    author_avatar: 'https://example.com/default-avatar.jpg',
+    author_avatar: 'https://ui-avatars.com/api/?name=Newsbite+User&background=random',
     date: new Date().toISOString().split('T')[0],
     read_time: '1 min read',
     category: '',
@@ -87,7 +87,7 @@ const ArticleForm: React.FC = () => {
         setFormData((prev) => ({
           ...prev,
           author_name: profile.display_name || profile.name || profile.email || 'Unknown',
-          author_avatar: profile.avatar_url || 'https://example.com/default-avatar.jpg',
+          author_avatar: profile.avatar_url || 'https://ui-avatars.com/api/?name=Newsbite+User&background=random',
         }));
 
       } catch (err) {
@@ -116,7 +116,7 @@ const ArticleForm: React.FC = () => {
           meta_description: article.meta_description || '',
           keywords: article.keywords || '',
           author_name: article.author_name || 'Unknown',
-          author_avatar: article.author_avatar || 'https://example.com/default-avatar.jpg',
+          author_avatar: article.author_avatar || 'https://ui-avatars.com/api/?name=Newsbite+User&background=random',
           date: article.date ? new Date(article.date).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
           read_time: article.read_time || '1 min read',
           category: article.category || '',

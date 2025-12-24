@@ -83,7 +83,7 @@ const ArticleCard: React.FC<ArticleCardProps> = ({ article, className = "" }) =>
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-full overflow-hidden border border-border bg-muted">
               <Image
-                src={article.author_avatar}
+                src={getImageUrl(article.author_avatar)}
                 alt={article.author_name}
                 width={32}
                 height={32}
