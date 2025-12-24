@@ -1,10 +1,19 @@
 import axios from 'axios';
 import { getCookie } from 'cookies-next';
 
-// Use environment variable or fallback to localhost
-const API_URL = process.env.NEXT_PUBLIC_API_URL || '/api';
+const getBaseUrl = () => {
+    // 1. Browser Client: Use relative path to avoid CORS. 
+    // This allows the browser to request the current domain, which Nginx proxies to the backend.
+    if (typeof window !== 'undefined') {
+        return '/api';
+    }
 
-console.log('[API Config] Using Base URL:', API_URL);
+    // 2. Server Side: Needs a full URL because it's not running in a browser.
+    // Use the Env variable or default to localhost.
+    return process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
+};
+
+const API_URL = getBaseUrl();
 
 export const api = axios.create({
     baseURL: API_URL,

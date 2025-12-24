@@ -4,18 +4,14 @@ import { useEffect } from 'react';
 import { io } from 'socket.io-client';
 import { toast } from 'sonner';
 
-const getSocketUrl = () => {
-    const url = process.env.NEXT_PUBLIC_API_URL || 'http://16.170.140.111/api';
-    return url.endsWith('/api') ? url.slice(0, -4) : url;
-};
-
-const SOCKET_URL = getSocketUrl();
-
 export function NotificationProvider({ children }: { children: React.ReactNode }) {
     useEffect(() => {
         // Initialize Socket.io connection
-        const socket = io(SOCKET_URL, {
+        // Connect to current origin but use /api/path to go through Nginx
+        const socket = io({
+            path: '/api/socket.io',
             withCredentials: true,
+            transports: ['polling'],
         });
 
         socket.on('connect', () => {
