@@ -131,9 +131,11 @@ const NewsCard: React.FC<NewsCardProps> = ({ article, className }) => {
         </div>
 
         <div className="absolute bottom-4 right-4 translate-y-12 group-hover:translate-y-0 opacity-0 group-hover:opacity-100 transition-all duration-500">
-          <div className="bg-accent p-2.5 rounded-xl shadow-xl shadow-accent/30 text-accent-foreground">
-            <ArrowUpRight size={20} />
-          </div>
+          <Link href={`/news/${article.id}`}>
+            <div className="bg-accent p-2.5 rounded-xl shadow-xl shadow-accent/30 text-accent-foreground">
+              <ArrowUpRight size={20} />
+            </div>
+          </Link>
         </div>
       </div>
 
