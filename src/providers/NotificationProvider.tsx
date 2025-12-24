@@ -9,7 +9,7 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
         // Initialize Socket.io connection
         // Connect to current origin but use /api/path to go through Nginx
         const socket = io({
-            path: '/api/socket.io',
+            path: '/socket.io',
             withCredentials: true,
             transports: ["websocket", "polling"]
         });
