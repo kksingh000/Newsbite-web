@@ -30,6 +30,8 @@ const nextConfig: NextConfig = {
 
       { protocol: 'http', hostname: '13.61.183.220' },
       { protocol: 'http', hostname: '16.170.140.111' },
+      { protocol: 'https', hostname: 'newsbite.in' },
+      { protocol: 'https', hostname: 'www.newsbite.in' },
     ],
   },
   async rewrites() {
