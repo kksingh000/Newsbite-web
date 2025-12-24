@@ -31,7 +31,7 @@ export interface Article {
   image_url: string;
   image_alt_text?: string;
   slug: string;
-  status: "draft" | "publish" | "scheduled";
+  status: "draft" | "published" | "scheduled" | "archived";
   // Add any other optional fields if needed
   [key: string]: any; // This allows for additional properties if your articles vary
 }

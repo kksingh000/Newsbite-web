@@ -4,9 +4,49 @@ import { Article } from '@/types/article';
 export const articlesService = {
     async getArticles(params?: any) {
         try {
-            const queryString = params ? '?' + new URLSearchParams(params as Record<string, string>).toString() : '';
-            const response = await api.get<{ data: Article[], pagination: any }>(`/articles${queryString}`);
-            return response.data.data;
+            const queryParams = new URLSearchParams(params as Record<string, string>);
+            const queryString = params ? '?' + queryParams.toString() : '';
+
+            // 1. Fetch Articles
+            let articles: Article[] = [];
+            try {
+                const response = await api.get<{ data: Article[], pagination: any }>(`/articles${queryString}`);
+                articles = response.data.data;
+            } catch (err) {
+                console.warn('Failed to fetch articles, checking news fallback...');
+            }
+
+            // 2. Fetch News and merge if no articles or for "all" search
+            if (articles.length === 0 || !params?.category) {
+                try {
+                    const newsResponse = await api.get<{ data: any[] }>(`/news${queryString}`);
+                    const newsList = newsResponse.data.data || [];
+
+                    const mappedNews = newsList.map((n: any) => ({
+                        id: n.id,
+                        title: n.title,
+                        subtitle: n.content ? n.content.substring(0, 150) + '...' : '',
+                        content: n.content || '',
+                        category: n.category || 'General',
+                        image_url: n.image_url || 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?q=80&w=2070&auto=format&fit=crop',
+                        date: n.published_at || n.created_at,
+                        read_time: '3 min read',
+                        author_name: 'Newsbite Team',
+                        author_avatar: 'https://cdn-icons-png.flaticon.com/512/2991/2991148.png',
+                        slug: n.id,
+                        status: 'published' as const,
+                        tags: [],
+                    }));
+
+                    articles = [...articles, ...mappedNews].sort((a, b) =>
+                        new Date(b.date).getTime() - new Date(a.date).getTime()
+                    );
+                } catch (newsErr) {
+                    // console.error('Failed to fetch news fallback:', newsErr);
+                }
+            }
+
+            return articles;
         } catch (error) {
             console.error('Failed to fetch articles:', error);
             return [];
@@ -15,11 +55,53 @@ export const articlesService = {
 
     async getArticleBySlug(slug: string) {
         try {
-            const response = await api.get<{ data: Article }>(`/articles/${slug}`);
-            return response.data.data;
+            // Check if input is a valid UUID
+            const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(slug);
+
+            if (isUUID) {
+                // 1. Try finding in Articles DB (Standard)
+                try {
+                    const response = await api.get(`/articles/${slug}`);
+                    // Handle unwrapped response from backend getById
+                    const article = (response.data as any).data || response.data;
+                    if (article && article.id) return article;
+                } catch (err) {
+                    // Ignore, proceed to fallback
+                }
+
+                // 2. Fallback to News DB (Mobile Content)
+                try {
+                    const response = await api.get(`/news/${slug}`);
+                    const n = (response.data as any).data || response.data;
+
+                    if (n && n.id) {
+                        return {
+                            id: n.id,
+                            title: n.title,
+                            subtitle: n.content ? n.content.substring(0, 150) + '...' : '',
+                            content: (n.content || '').replace(/\n/g, '<br/>'),
+                            category: n.category || 'General',
+                            image_url: n.image_url || 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?q=80&w=2070&auto=format&fit=crop',
+                            date: n.published_at || n.created_at || new Date().toISOString(),
+                            read_time: '3 min read',
+                            author_name: 'Newsbite Team',
+                            author_avatar: 'https://cdn-icons-png.flaticon.com/512/2991/2991148.png',
+                            slug: n.id,
+                            status: 'published',
+                            tags: [],
+                        } as unknown as Article;
+                    }
+                } catch (e) {
+                    console.error('Failed to fetch fallback news:', e);
+                }
+            } else {
+                // 3. Try fetching by text slug
+                const response = await api.get(`/articles/slug/${slug}`);
+                return (response.data as any).data || response.data;
+            }
+            return null;
         } catch (error) {
             console.error('Failed to fetch article by slug:', error);
-            // Return null or throw depending on page needs, but for build safety, usually null is safer if handled
             return null;
         }
     },

@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Calendar, Clock, ArrowUpRight } from "lucide-react";
 import { Article } from "@/types/article";
+import { getImageUrl } from "@/lib/image-utils";
 
 interface ArticleCardProps {
   article: Article;
@@ -12,7 +13,7 @@ interface ArticleCardProps {
 }
 
 const ArticleCard: React.FC<ArticleCardProps> = ({ article, className = "" }) => {
-  const [imgSrc, setImgSrc] = useState(article.image_url || '/placeholder.jpg');
+  const [imgSrc, setImgSrc] = useState(getImageUrl(article.image_url));
 
   return (
     <article

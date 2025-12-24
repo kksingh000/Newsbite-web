@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import { Metadata } from "next";
 import DOMPurify from "isomorphic-dompurify";
+import { getImageUrl } from "@/lib/image-utils";
 
 interface Props {
     params: Promise<{ id: string }>;
@@ -18,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
             title: article.title,
             description: article.subtitle || article.meta_description,
             openGraph: {
-                images: [article.image_url],
+                images: [getImageUrl(article.image_url)],
             },
         };
     } catch (e) {
@@ -50,13 +51,13 @@ export default async function ArticlePage({ params }: Props) {
                         '@type': 'NewsArticle',
                         headline: article.title,
                         description: article.subtitle || article.meta_description,
-                        image: [article.image_url],
+                        image: [getImageUrl(article.image_url)],
                         datePublished: article.published_at || article.created_at,
                         dateModified: article.updated_at || article.published_at,
                         author: {
                             '@type': 'Person',
                             name: article.author_name,
-                            image: article.author_avatar,
+                            image: getImageUrl(article.author_avatar),
                         },
                         publisher: {
                             '@type': 'Organization',
@@ -79,7 +80,7 @@ export default async function ArticlePage({ params }: Props) {
                     {article.author_avatar && (
                         <div className="relative w-10 h-10 rounded-full overflow-hidden">
                             <Image
-                                src={article.author_avatar}
+                                src={getImageUrl(article.author_avatar)}
                                 alt={article.author_name}
                                 fill
                                 className="object-cover"
@@ -94,7 +95,7 @@ export default async function ArticlePage({ params }: Props) {
 
                 <div className="relative w-full h-[400px] md:h-[500px] rounded-xl overflow-hidden mb-8">
                     <Image
-                        src={article.image_url}
+                        src={getImageUrl(article.image_url)}
                         alt={article.image_alt_text || article.title}
                         fill
                         className="object-cover"

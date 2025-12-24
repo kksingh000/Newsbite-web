@@ -4,8 +4,9 @@ import React, { useState, useEffect, ChangeEvent, FormEvent, useRef } from 'reac
 import { api } from '@/lib/api';
 import { toast } from 'sonner';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { slugify } from '@/lib/utils';
+import { slugify, cn } from '@/lib/utils';
 import RichTextEditor from './RichTextEditor';
+import { getImageUrl } from '@/lib/image-utils';
 
 interface FormData {
   title: string;
@@ -128,7 +129,7 @@ const ArticleForm: React.FC = () => {
             ? new Date(article.scheduled_date).toISOString().slice(0, 16)
             : '',
         });
-        setImagePreview(article.image_url || null);
+        setImagePreview(getImageUrl(article.image_url));
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to fetch article');
         toast.error('Error fetching article');

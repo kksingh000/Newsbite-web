@@ -7,6 +7,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Article } from "@/types/article";
+import { getImageUrl } from "@/lib/image-utils";
 
 interface HeroCarouselProps {
   articles: Article[] | undefined;
@@ -100,7 +101,7 @@ export const HeroCarousel = ({ articles = [] }: HeroCarouselProps) => {
         >
           <div className="relative h-full w-full">
             <Image
-              src={currentArticle.image_url || '/placeholder.jpg'}
+              src={getImageUrl(currentArticle.image_url)}
               alt={currentArticle.title}
               fill
               priority
@@ -148,7 +149,7 @@ export const HeroCarousel = ({ articles = [] }: HeroCarouselProps) => {
                   <div className="hidden sm:flex items-center gap-4 pl-6 border-l border-border/50">
                     <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-background shadow-lg">
                       <Image
-                        src={currentArticle.author_avatar}
+                        src={getImageUrl(currentArticle.author_avatar)}
                         alt={currentArticle.author_name}
                         width={48}
                         height={48}

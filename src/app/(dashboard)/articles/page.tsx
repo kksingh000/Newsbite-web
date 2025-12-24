@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Search } from 'lucide-react';
 import Image from 'next/image';
+import { getImageUrl } from '@/lib/image-utils';
 
 // Define Article type matching API schema
 interface Article {
@@ -240,7 +241,7 @@ export default function ArticlesPage() {
               <div className="md:flex">
                 <div className="md:w-2/5 lg:w-1/2 relative h-64 md:h-auto">
                   <Image
-                    src={articles[0].image_url || '/placeholder.jpg'}
+                    src={getImageUrl(articles[0].image_url)}
                     alt={articles[0].image_alt_text || articles[0].title}
                     fill
                     className="object-cover"
@@ -273,7 +274,7 @@ export default function ArticlesPage() {
                   </p>
                   <div className="flex items-center">
                     <Image
-                      src={articles[0].author_avatar}
+                      src={getImageUrl(articles[0].author_avatar)}
                       alt={articles[0].author_name}
                       width={40}
                       height={40}
@@ -300,7 +301,7 @@ export default function ArticlesPage() {
             >
               <div className="relative h-48">
                 <Image
-                  src={article.image_url || '/placeholder.jpg'}
+                  src={getImageUrl(article.image_url)}
                   alt={article.image_alt_text || article.title}
                   fill
                   className="object-cover group-hover:scale-105 transition-transform duration-500"
@@ -323,7 +324,7 @@ export default function ArticlesPage() {
                 <div className="flex justify-between items-center">
                   <div className="flex items-center">
                     <Image
-                      src={article.author_avatar}
+                      src={getImageUrl(article.author_avatar)}
                       alt={article.author_name}
                       width={32}
                       height={32}
