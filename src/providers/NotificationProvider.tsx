@@ -11,7 +11,7 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
         const socket = io({
             path: '/api/socket.io',
             withCredentials: true,
-            transports: ['polling'],
+            transports: ["websocket", "polling"]
         });
 
         socket.on('connect', () => {
