@@ -22,7 +22,7 @@ interface FormData {
   tags: string[];
   image_url: string;
   image_alt_text: string;
-  status: 'draft' | 'publish' | 'scheduled';
+  status: 'draft' | 'published' | 'scheduled';
   scheduled_date: string;
 }
 
@@ -287,7 +287,7 @@ const ArticleForm: React.FC = () => {
     reader.readAsDataURL(file);
   };
 
-  const handleStatusChange = (status: 'draft' | 'publish' | 'scheduled') => {
+  const handleStatusChange = (status: 'draft' | 'published' | 'scheduled') => {
     setFormData((prev) => ({
       ...prev,
       status,
@@ -367,7 +367,7 @@ const ArticleForm: React.FC = () => {
 
       setLastSaved(new Date());
       if (!e.defaultPrevented) {
-        toast.success(`Article ${formData.status === 'publish' ? 'published' : formData.status === 'scheduled' ? 'scheduled' : 'saved as draft'} successfully!`);
+        toast.success(`Article ${formData.status === 'published' ? 'published' : formData.status === 'scheduled' ? 'scheduled' : 'saved as draft'} successfully!`);
         setTimeout(() => router.push('/admin/articles'), 2000);
       }
     } catch (err: any) {
@@ -631,11 +631,11 @@ const ArticleForm: React.FC = () => {
             <label className="text-sm font-medium leading-none">Status</label>
             <select
               value={formData.status}
-              onChange={(e) => handleStatusChange(e.target.value as 'draft' | 'publish' | 'scheduled')}
+              onChange={(e) => handleStatusChange(e.target.value as 'draft' | 'published' | 'scheduled')}
               className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
               <option value="draft">Draft</option>
-              <option value="publish">Publish</option>
+              <option value="published">Published</option>
               <option value="scheduled">Scheduled</option>
             </select>
           </div>
