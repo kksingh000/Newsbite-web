@@ -10,7 +10,8 @@ import {
   Settings,
   LogOut,
   ChevronRight,
-  Megaphone
+  Megaphone,
+  Flag
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -23,6 +24,7 @@ const navItems = [
   { name: "News Items", href: "/admin/news", icon: Newspaper },
   { name: "Categories", href: "/admin/categories", icon: Layers },
   { name: "Polls", href: "/admin/polls", icon: Vote },
+  { name: "Reports", href: "/admin/reports", icon: Flag },
   { name: "Insights", href: "/admin/insights", icon: TrendingUp },
   { name: "Advertisements", href: "/admin/ads", icon: Megaphone },
   { name: "Profiles", href: "/admin/profile", icon: FileText },
