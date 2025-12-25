@@ -2,7 +2,7 @@
 
 import type React from "react"
 import { useState, useEffect } from "react"
-import { Menu, X, ChevronDown } from "lucide-react"
+import { Menu, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { ModeToggle } from "@/components/mode-toggle"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
@@ -11,6 +11,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useAuthContext } from "@/providers/AuthProvider"
 import { Category } from "@/types/category"
+import { NotificationPopover } from "@/components/NotificationPopover"
 
 interface NavbarProps {
   categories: Category[];
@@ -71,6 +72,7 @@ const Navbar: React.FC<NavbarProps> = ({ categories }) => {
           {/* Actions Section */}
           <div className="hidden lg:flex items-center gap-4">
             <ModeToggle />
+            <NotificationPopover />
             {isLoggedIn ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -114,7 +116,8 @@ const Navbar: React.FC<NavbarProps> = ({ categories }) => {
           </div>
 
           {/* Mobile Menu Button */}
-          <div className="lg:hidden flex items-center gap-3">
+          <div className="lg:hidden flex items-center gap-2">
+            <NotificationPopover />
             <ModeToggle />
             <Button
               variant="ghost"
