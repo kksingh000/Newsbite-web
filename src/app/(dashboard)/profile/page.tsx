@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { getProfileAction, updateProfileAction } from '@/actions/profile.actions';
+import Image from 'next/image';
+import { getProfileAction, updateProfileAction, uploadProfileImageAction } from '@/actions/profile.actions';
 import { logoutAction } from '@/actions/auth.actions';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -16,11 +17,17 @@ import {
     Camera,
     ShieldCheck,
     ArrowLeft,
-    CheckCircle2
+    CheckCircle2,
+    Clock,
+    UserCircle,
+    FileText
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
+import { getImageUrl } from '@/lib/utils';
+import { toast } from 'sonner';
 
 export default function ProfilePage() {
     const router = useRouter();
@@ -28,8 +35,11 @@ export default function ProfilePage() {
     const [loading, setLoading] = useState(true);
     const [editMode, setEditMode] = useState(false);
     const [displayName, setDisplayName] = useState('');
+    const [bio, setBio] = useState('');
     const [error, setError] = useState<string | null>(null);
     const [successMessage, setSuccessMessage] = useState<string | null>(null);
+    const [uploading, setUploading] = useState(false);
+    const fileInputRef = useRef<HTMLInputElement>(null);
 
     const fetchProfile = async () => {
         try {
@@ -48,7 +58,8 @@ export default function ProfilePage() {
 
             const data = res.data;
             setProfile(data);
-            setDisplayName(data.display_name || data.name || '');
+            setDisplayName(data.display_name || data.name || data.email?.split('@')[0] || '');
+            setBio(data.bio || '');
         } catch (err: any) {
             setError('Failed to load profile');
         } finally {
@@ -61,7 +72,8 @@ export default function ProfilePage() {
     }, []);
 
     const handleSave = async () => {
-        if (!displayName.trim()) {
+        const nameToSave = displayName.trim();
+        if (!nameToSave) {
             setError('Display name cannot be empty');
             return;
         }
@@ -69,7 +81,8 @@ export default function ProfilePage() {
         try {
             setLoading(true);
             const res = await updateProfileAction({
-                display_name: displayName,
+                display_name: nameToSave,
+                bio: bio,
             });
 
             if (!res.success) {
@@ -89,6 +102,58 @@ export default function ProfilePage() {
         }
     };
 
+    const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        if (file.size > 5 * 1024 * 1024) {
+            toast.error("File size too large (max 5MB)");
+            return;
+        }
+
+        try {
+            setUploading(true);
+            const formData = new FormData();
+            formData.append('file', file);
+
+            // 1. Upload the file
+            const uploadRes = await uploadProfileImageAction(formData);
+
+            if (!uploadRes.success) {
+                toast.error(uploadRes.error);
+                return;
+            }
+
+            if (!uploadRes.data || !uploadRes.data.url) {
+                toast.error("Failed to upload image: No URL returned");
+                return;
+            }
+
+            // The backend returns { url: "/api/storage/view?key=..." }
+            const imageUrl = uploadRes.data.url;
+
+            // 2. Link the new URL to the user profile
+            const updateRes = await updateProfileAction({
+                avatar_url: imageUrl
+            });
+
+            if (updateRes.success) {
+                setProfile(updateRes.data);
+                toast.success("Profile picture updated!");
+            } else {
+                toast.error("Failed to link new profile picture");
+            }
+
+        } catch (error) {
+            console.error(error);
+            toast.error("An error occurred during upload");
+        } finally {
+            setUploading(false);
+            // Reset input
+            if (fileInputRef.current) fileInputRef.current.value = '';
+        }
+    };
+
     const handleSignOut = async () => {
         await logoutAction();
         window.location.href = '/';
@@ -96,10 +161,10 @@ export default function ProfilePage() {
 
     if (loading && !profile) {
         return (
-            <div className="flex items-center justify-center min-h-screen bg-background">
+            <div className="flex items-center justify-center min-h-screen bg-background text-foreground">
                 <div className="flex flex-col items-center gap-4">
-                    <div className="w-12 h-12 rounded-2xl border-4 border-accent border-t-transparent animate-spin" />
-                    <p className="font-bold text-muted-foreground animate-pulse uppercase tracking-[0.2em] text-xs">Syncing Profile</p>
+                    <div className="w-10 h-10 rounded-xl border-4 border-accent border-t-transparent animate-spin" />
+                    <p className="font-bold text-muted-foreground uppercase tracking-widest text-[10px]">Synchronizing...</p>
                 </div>
             </div>
         );
@@ -107,8 +172,8 @@ export default function ProfilePage() {
 
     if (error && !profile) {
         return (
-            <div className="flex items-center justify-center min-h-screen bg-background p-4">
-                <div className="bg-destructive/10 border border-destructive/20 p-8 rounded-3xl max-w-md w-full text-center">
+            <div className="flex items-center justify-center min-h-screen bg-background p-4 text-foreground">
+                <div className="bg-destructive/10 border border-destructive/20 p-8 rounded-2xl max-w-md w-full text-center">
                     <p className="text-destructive font-bold mb-4">{error}</p>
                     <Button onClick={() => window.location.reload()} variant="outline">Try Again</Button>
                 </div>
@@ -119,65 +184,125 @@ export default function ProfilePage() {
     if (!profile) return null;
 
     return (
-        <div className="min-h-screen bg-background selection:bg-accent selection:text-accent-foreground">
-            {/* Header Hero Area */}
-            <div className="h-64 bg-neutral-950 relative overflow-hidden">
-                <div className="absolute inset-0 opacity-30">
-                    <div className="absolute inset-0 bg-gradient-to-b from-transparent to-background" />
-                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-accent/20 via-transparent to-transparent" />
+        <div className="min-h-screen bg-background text-foreground selection:bg-accent selection:text-accent-foreground">
+            {/* Immersive Profile Hero - Login Style Reveal */}
+            <div className="relative h-64 lg:h-80 w-full overflow-hidden bg-neutral-950">
+                {/* Background Decorative Text */}
+                <div className="absolute inset-0 flex items-center justify-center select-none pointer-events-none opacity-20 overflow-hidden">
+                    <span className="text-[20rem] font-black text-white leading-none tracking-tighter translate-y-12">
+                        IDENTITY
+                    </span>
                 </div>
 
-                <div className="absolute bottom-0 left-0 right-0 max-w-5xl mx-auto px-6 h-32 flex items-end">
-                    <div className="flex items-end gap-6 translate-y-12">
-                        <div className="relative group">
-                            <Avatar className="h-40 w-40 rounded-[2.5rem] border-[6px] border-background shadow-2xl overflow-hidden bg-muted">
-                                <AvatarImage src={profile.avatar_url} className="object-cover" />
-                                <AvatarFallback className="bg-accent/10 text-accent text-5xl font-black">
-                                    {profile.name?.[0] || profile.email?.[0]}
-                                </AvatarFallback>
-                            </Avatar>
-                            <button className="absolute bottom-2 right-2 p-3 bg-accent text-accent-foreground rounded-2xl shadow-xl hover:scale-110 active:scale-95 transition-all opacity-0 group-hover:opacity-100 transform translate-y-4 group-hover:translate-y-0">
-                                <Camera size={20} />
-                            </button>
-                        </div>
-                        <div className="mb-6 flex-1">
-                            <h1 className="text-4xl lg:text-5xl font-heading font-black tracking-tighter text-foreground">
-                                {profile.display_name || profile.name}
-                            </h1>
-                            <div className="flex items-center gap-2 text-muted-foreground font-bold text-sm tracking-wider uppercase mt-1">
-                                <ShieldCheck size={14} className="text-accent" />
-                                <span>{profile.role || 'Member'}</span>
+                {/* Cover Image with Luminosity Blending */}
+                <Image
+                    src="/newsbite-banner.jpeg"
+                    alt=""
+                    fill
+                    className="object-cover opacity-30 mix-blend-luminosity grayscale scale-105"
+                    priority
+                />
+
+                {/* Gradient Overlays */}
+                <div className="absolute inset-0 bg-gradient-to-t from-background via-black/20 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-r from-background/40 via-transparent to-background/40" />
+
+                {/* Floating Elements / Accents */}
+                <div className="absolute top-8 right-10 flex flex-col items-end">
+                    <span className="px-4 py-1.5 text-xs font-black uppercase tracking-widest rounded-full bg-accent/20 text-accent border border-accent/30 backdrop-blur-md mb-4">
+                        Exclusive Access
+                    </span>
+                    <div className="flex items-center gap-6 text-white/40 font-bold text-[10px] tracking-[0.3em] uppercase">
+                        <span>Trusted Globally</span>
+                        <div className="w-1 h-1 rounded-full bg-accent" />
+                        <span>Verified Account</span>
+                    </div>
+                </div>
+
+                {/* Brand Logo Watermark */}
+                <div className="absolute top-8 left-8 flex items-center gap-2 opacity-50 contrast-125">
+                    <div className="w-8 h-8 bg-white rounded-lg flex items-center justify-center">
+                        <span className="text-black font-heading font-black text-lg">N</span>
+                    </div>
+                    <span className="text-xl font-heading font-black tracking-tighter text-white">
+                        NEWS<span className="text-accent/80">BITE</span>
+                    </span>
+                </div>
+            </div>
+
+            {/* Profile Avatar Section - Re-aligned simplified */}
+            <div className="max-w-6xl mx-auto px-6 -translate-y-16 relative z-20">
+                <div className="flex flex-col md:flex-row items-center md:items-end gap-6">
+                    <div className="relative group">
+                        <div className="absolute -inset-1 bg-gradient-to-r from-accent to-red-600 rounded-[2.5rem] blur opacity-25" />
+                        <input
+                            type="file"
+                            ref={fileInputRef}
+                            className="hidden"
+                            accept="image/*"
+                            onChange={handleFileChange}
+                        />
+                        <Avatar className="h-40 w-40 rounded-[2.2rem] border-8 border-background shadow-xl relative bg-muted ring-1 ring-border/50">
+                            <AvatarImage src={getImageUrl(profile.avatar_url)} className="object-cover" />
+                            <AvatarFallback className="bg-accent/10 text-accent text-5xl font-black">
+                                {profile.name?.[0] || profile.email?.[0]}
+                            </AvatarFallback>
+                        </Avatar>
+                        <button
+                            onClick={() => fileInputRef.current?.click()}
+                            disabled={uploading}
+                            className="absolute bottom-2 right-2 p-3 bg-accent text-accent-foreground rounded-2xl shadow-lg hover:scale-105 active:scale-95 transition-all opacity-0 group-hover:opacity-100 transform translate-y-2 group-hover:translate-y-0 cursor-pointer disabled:opacity-50"
+                        >
+                            {uploading ? (
+                                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                            ) : (
+                                <Camera size={18} strokeWidth={2.5} />
+                            )}
+                        </button>
+                    </div>
+
+                    <div className="mb-2 text-center md:text-left">
+                        <h1 className="text-4xl font-heading font-black tracking-tighter mb-2">
+                            {profile.display_name || profile.name}
+                        </h1>
+                        <div className="flex items-center justify-center md:justify-start gap-2">
+                            <div className="px-3 py-1 rounded-full bg-accent text-accent-foreground font-black text-[9px] tracking-widest uppercase flex items-center gap-1.5 border border-white/10 shadow-lg shadow-accent/20">
+                                <ShieldCheck size={12} strokeWidth={3} />
+                                {profile.role || 'Member'}
+                            </div>
+                            <div className="px-3 py-1 rounded-full bg-muted/50 text-muted-foreground font-black text-[9px] tracking-widest uppercase border border-border/50">
+                                Verified
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <div className="max-w-5xl mx-auto px-6 pt-24 pb-20">
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
-                    {/* Left Column: Stats & Meta */}
-                    <div className="space-y-8">
-                        <div className="bg-muted/30 rounded-3xl p-8 border border-border/50">
-                            <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground mb-6">Account Meta</h3>
-                            <div className="space-y-6">
+            <main className="max-w-6xl mx-auto px-6 pb-20">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+                    {/* Account Snapshot */}
+                    <div className="space-y-6 text-left">
+                        <section className="bg-card border border-border/60 rounded-3xl p-6 shadow-sm">
+                            <h3 className="text-[10px] font-black uppercase tracking-[0.25em] text-muted-foreground mb-6">Account Meta</h3>
+                            <div className="space-y-5">
                                 <div className="flex items-center gap-4">
-                                    <div className="w-10 h-10 rounded-xl bg-background flex items-center justify-center text-accent">
+                                    <div className="w-10 h-10 rounded-xl bg-muted/50 flex items-center justify-center text-accent">
                                         <Mail size={18} />
                                     </div>
-                                    <div>
-                                        <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground leading-none mb-1">Email Address</p>
-                                        <p className="text-sm font-bold truncate max-w-[180px]">{profile.email}</p>
+                                    <div className="min-w-0">
+                                        <p className="text-[9px] font-black uppercase tracking-widest text-muted-foreground mb-0.5">Email Address</p>
+                                        <p className="text-sm font-bold truncate">{profile.email}</p>
                                     </div>
                                 </div>
                                 <div className="flex items-center gap-4">
-                                    <div className="w-10 h-10 rounded-xl bg-background flex items-center justify-center text-accent">
+                                    <div className="w-10 h-10 rounded-xl bg-muted/50 flex items-center justify-center text-accent">
                                         <Calendar size={18} />
                                     </div>
                                     <div>
-                                        <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground leading-none mb-1">Joined Date</p>
+                                        <p className="text-[9px] font-black uppercase tracking-widest text-muted-foreground mb-0.5">Joined NewsBite</p>
                                         <p className="text-sm font-bold">
                                             {new Date(profile.created_at).toLocaleDateString('en-US', {
-                                                month: 'long',
+                                                month: 'short',
                                                 day: 'numeric',
                                                 year: 'numeric'
                                             })}
@@ -185,47 +310,51 @@ export default function ProfilePage() {
                                     </div>
                                 </div>
                             </div>
-                        </div>
+                        </section>
 
                         <Button
                             variant="destructive"
                             onClick={handleSignOut}
-                            className="w-full h-14 rounded-2xl font-black uppercase tracking-widest text-xs gap-3 shadow-xl shadow-destructive/10"
+                            className="w-full h-14 rounded-2xl font-black uppercase tracking-widest text-[10px] gap-2 shadow-lg shadow-destructive/5 hover:shadow-destructive/15 transition-all text-white"
                         >
                             <LogOut size={16} />
                             Terminate Session
                         </Button>
                     </div>
 
-                    {/* Right Column: Settings & Info */}
-                    <div className="lg:col-span-2 space-y-8">
+                    {/* Personalization Console */}
+                    <div className="lg:col-span-2 space-y-6 text-left">
                         <AnimatePresence mode="wait">
                             {successMessage && (
                                 <motion.div
-                                    initial={{ opacity: 0, y: -20 }}
+                                    initial={{ opacity: 0, y: -10 }}
                                     animate={{ opacity: 1, y: 0 }}
-                                    exit={{ opacity: 0, y: -20 }}
-                                    className="p-4 rounded-2xl bg-green-500/10 border border-green-500/20 text-green-600 flex items-center gap-3 font-bold text-sm"
+                                    exit={{ opacity: 0, y: -10 }}
+                                    className="p-4 rounded-2xl bg-green-500/10 border border-green-500/20 text-green-600 flex items-center gap-3 font-bold text-xs"
                                 >
-                                    <CheckCircle2 size={18} />
+                                    <CheckCircle2 size={16} />
                                     {successMessage}
                                 </motion.div>
                             )}
                         </AnimatePresence>
 
-                        <div className="bg-card border border-border/50 rounded-[2rem] p-8 lg:p-12 shadow-sm overflow-hidden relative">
-                            <div className="flex items-center justify-between mb-12">
-                                <div className="space-y-1">
-                                    <h2 className="text-3xl font-heading font-black tracking-tighter">Profile Settings</h2>
-                                    <p className="text-sm font-medium text-muted-foreground">Manage your identity across Newsbite.</p>
+                        <section className="bg-card border border-border/60 rounded-[2rem] p-8 md:p-10 shadow-sm relative overflow-hidden group/card">
+                            <div className="absolute top-0 right-0 p-8 opacity-[0.02] group-hover/card:scale-110 transition-transform duration-1000">
+                                <UserCircle size={160} />
+                            </div>
+
+                            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-10 gap-4 relative z-10">
+                                <div>
+                                    <h2 className="text-2xl font-heading font-black tracking-tighter">Profile Console</h2>
+                                    <p className="text-xs font-medium text-muted-foreground">Modify your identity within the ecosystem.</p>
                                 </div>
                                 {!editMode ? (
                                     <Button
                                         variant="outline"
                                         onClick={() => setEditMode(true)}
-                                        className="rounded-xl font-bold gap-2"
+                                        className="rounded-xl h-10 px-5 font-bold text-[11px] gap-2 uppercase tracking-widest border-2"
                                     >
-                                        <Edit2 size={16} />
+                                        <Edit2 size={14} />
                                         Edit
                                     </Button>
                                 ) : (
@@ -235,27 +364,28 @@ export default function ProfilePage() {
                                             onClick={() => {
                                                 setEditMode(false);
                                                 setDisplayName(profile.display_name || profile.name);
+                                                setBio(profile.bio || '');
                                             }}
-                                            className="rounded-xl font-bold"
+                                            className="rounded-xl h-10 w-10 p-0 border-2"
                                         >
                                             <X size={16} />
                                         </Button>
                                         <Button
                                             onClick={handleSave}
                                             disabled={loading}
-                                            className="bg-accent text-accent-foreground hover:bg-accent/90 rounded-xl font-bold gap-2"
+                                            className="bg-accent text-accent-foreground hover:bg-accent/90 rounded-xl h-10 px-6 font-bold text-[11px] gap-2 uppercase tracking-widest shadow-lg shadow-accent/10"
                                         >
-                                            <Save size={16} />
-                                            Update
+                                            {loading ? <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : <Save size={14} />}
+                                            Save
                                         </Button>
                                     </div>
                                 )}
                             </div>
 
-                            <div className="grid grid-cols-1 gap-10">
+                            <div className="space-y-8 relative z-10">
                                 <div className="space-y-3 group">
-                                    <label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground group-focus-within:text-accent transition-colors">
-                                        Display Public Name
+                                    <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground group-focus-within:text-accent transition-colors ml-1">
+                                        Identity Moniker
                                     </label>
                                     <div className="relative">
                                         <User className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-accent transition-colors" size={18} />
@@ -263,52 +393,46 @@ export default function ProfilePage() {
                                             <Input
                                                 value={displayName}
                                                 onChange={(e) => setDisplayName(e.target.value)}
-                                                className="h-14 pl-12 rounded-2xl font-bold bg-muted/50 border-none focus:ring-2 focus:ring-accent/50 transition-all"
+                                                className="h-14 pl-12 rounded-2xl font-bold bg-muted/40 border-2 border-transparent focus:border-accent/30 focus:bg-background transition-all"
+                                                placeholder="Moniker"
                                             />
                                         ) : (
-                                            <div className="h-14 pl-12 pr-4 bg-muted/30 rounded-2xl flex items-center font-bold text-foreground/80">
+                                            <div className="h-14 pl-12 pr-4 bg-muted/20 rounded-2xl flex items-center font-bold text-foreground overflow-hidden whitespace-nowrap text-ellipsis border-2 border-transparent">
                                                 {profile.display_name || profile.name}
                                             </div>
                                         )}
                                     </div>
                                 </div>
 
-                                <div className="space-y-3 opacity-50 cursor-not-allowed">
-                                    <label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">
-                                        Bio & Description
-                                    </label>
-                                    <div className="min-h-[120px] p-6 bg-muted/30 rounded-2xl font-medium text-sm leading-relaxed text-muted-foreground italic">
-                                        Biography editing is coming soon to Newsbite.
+                                <div className="space-y-3 group text-left">
+                                    <div className="flex items-center justify-between ml-1">
+                                        <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground group-focus-within:text-accent transition-colors">
+                                            Biography Narrative
+                                        </label>
+                                    </div>
+                                    <div className="relative">
+                                        {editMode ? (
+                                            <>
+                                                <FileText className="absolute left-4 top-4 text-muted-foreground group-focus-within:text-accent transition-colors" size={18} />
+                                                <Textarea
+                                                    value={bio}
+                                                    onChange={(e: any) => setBio(e.target.value)}
+                                                    className="min-h-[120px] pl-12 pt-4 rounded-2xl font-medium text-sm leading-relaxed bg-muted/40 border-2 border-transparent focus:border-accent/30 focus:bg-background transition-all resize-none"
+                                                    placeholder="Tell your story..."
+                                                />
+                                            </>
+                                        ) : (
+                                            <div className="min-h-[100px] p-6 bg-muted/10 rounded-2xl font-medium text-xs leading-relaxed text-muted-foreground/80 border-2 border-dashed border-border/40">
+                                                {profile.bio || <span className="text-muted-foreground/50 italic">No biography provided yet.</span>}
+                                            </div>
+                                        )}
                                     </div>
                                 </div>
                             </div>
-                        </div>
-
-                        {/* Quick Navigation / Features */}
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div className="p-6 rounded-3xl bg-muted/20 border border-border/50 hover:border-accent/30 transition-all group cursor-pointer" onClick={() => router.push('/bookmark')}>
-                                <h4 className="font-heading font-black text-lg mb-2 group-hover:text-accent transition-colors">Saved Stories</h4>
-                                <p className="text-xs font-medium text-muted-foreground">Access all the articles you've bookmarked for later.</p>
-                            </div>
-                            <div className="p-6 rounded-3xl bg-muted/20 border border-border/50 hover:border-accent/30 transition-all group cursor-pointer" onClick={() => router.push('/')}>
-                                <h4 className="font-heading font-black text-lg mb-2 group-hover:text-accent transition-colors">Back to Stream</h4>
-                                <p className="text-xs font-medium text-muted-foreground">Return to the latest news and trending articles.</p>
-                            </div>
-                        </div>
+                        </section>
                     </div>
                 </div>
-            </div>
-
-            <div className="p-8 text-center">
-                <Button
-                    variant="ghost"
-                    onClick={() => router.push('/')}
-                    className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground gap-3 hover:text-foreground"
-                >
-                    <ArrowLeft size={14} />
-                    Exit Profile
-                </Button>
-            </div>
+            </main>
         </div>
     );
 }

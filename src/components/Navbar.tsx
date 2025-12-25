@@ -12,6 +12,7 @@ import { useRouter } from "next/navigation"
 import { useAuthContext } from "@/providers/AuthProvider"
 import { Category } from "@/types/category"
 import { NotificationPopover } from "@/components/NotificationPopover"
+import { getImageUrl } from "@/lib/utils"
 
 interface NavbarProps {
   categories: Category[];
@@ -78,7 +79,7 @@ const Navbar: React.FC<NavbarProps> = ({ categories }) => {
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" className="relative h-10 w-10 rounded-full p-0 overflow-hidden border-2 border-transparent hover:border-accent/30 transition-all">
                     <Avatar className="h-full w-full">
-                      <AvatarImage src={user?.avatar_url} />
+                      <AvatarImage src={getImageUrl(user?.avatar_url)} />
                       <AvatarFallback className="bg-accent/10 text-accent font-bold">
                         {user?.name?.[0] || user?.email?.[0] || "U"}
                       </AvatarFallback>

@@ -3,6 +3,7 @@
 import { Search, Bell, User, Settings as SettingsIcon } from "lucide-react";
 import { ModeToggle } from "@/components/mode-toggle";
 import { useAuthContext } from "@/providers/AuthProvider";
+import { getImageUrl } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import {
   DropdownMenu,
@@ -88,7 +89,7 @@ export default function Header() {
             <Button variant="ghost" className="p-1 rounded-2xl hover:bg-muted transition-all">
               <div className="flex items-center gap-3">
                 <Avatar className="h-10 w-10 rounded-xl border-2 border-background shadow-lg">
-                  <AvatarImage src={user?.avatar_url} />
+                  <AvatarImage src={getImageUrl(user?.avatar_url)} />
                   <AvatarFallback className="bg-accent/10 text-accent font-black">
                     {user?.name?.[0] || user?.email?.[0] || "A"}
                   </AvatarFallback>
