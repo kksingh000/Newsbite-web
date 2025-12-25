@@ -3,6 +3,7 @@ import { Montserrat, Inter, Fredoka } from 'next/font/google';
 import type { Metadata } from 'next';
 import Script from 'next/script';
 import { Toaster } from 'sonner';
+import { Analytics } from '@vercel/analytics/next';
 
 import { NotificationProvider } from '@/components/providers/NotificationProvider';
 
@@ -129,6 +130,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <NotificationProvider>
           {children}
           <Toaster />
+          <Analytics />
         </NotificationProvider>
       </body>
     </html>
