@@ -9,7 +9,8 @@ import {
   TrendingUp,
   Settings,
   LogOut,
-  ChevronRight
+  ChevronRight,
+  Megaphone
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -23,6 +24,7 @@ const navItems = [
   { name: "Categories", href: "/admin/categories", icon: Layers },
   { name: "Polls", href: "/admin/polls", icon: Vote },
   { name: "Insights", href: "/admin/insights", icon: TrendingUp },
+  { name: "Advertisements", href: "/admin/ads", icon: Megaphone },
   { name: "Profiles", href: "/admin/profile", icon: FileText },
 ];
 
