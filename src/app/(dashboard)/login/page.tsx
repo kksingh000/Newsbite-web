@@ -34,7 +34,12 @@ export default function LoginPage() {
         },
         onError: () => {
             setError("Google login failed");
-        }
+        },
+        onNonOAuthError: (nonOAuthError) => {
+            console.warn("Non-OAuth Error (Popup check):", nonOAuthError);
+            setError("Login popup closed or blocked. Please try again.");
+        },
+        flow: 'implicit', // Explicitly state flow
     });
 
     const handleLogin = async (e: React.FormEvent) => {
