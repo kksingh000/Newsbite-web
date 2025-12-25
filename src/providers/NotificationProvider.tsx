@@ -47,6 +47,11 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
                 const msg = await messaging();
                 if (!msg) return;
 
+                if (window.location.hostname !== 'localhost' && !window.isSecureContext) {
+                    console.warn("Notifications require a secure context (HTTPS) or localhost. Current context is insecure.");
+                    // We don't return here to allow testing if browser allows it, but it's a likely cause of failure.
+                }
+
                 const permission = await Notification.requestPermission();
                 if (permission === 'granted') {
                     const token = await getToken(msg, {
