@@ -76,13 +76,13 @@ export default function NewsForm() {
       })
 
       toast.success("News created successfully!")
-      setTitle("")
-      setContent("")
-      setCategory("")
-      setIsPublished(false)
-      setPublishedAt("")
-      setImageUrl("")
-      setImageFile(null)
+      // setTitle("")
+      // setContent("")
+      // setCategory("")
+      // setIsPublished(false)
+      // setPublishedAt("")
+      // setImageUrl("")
+      // setImageFile(null)
     } catch (err: any) {
       toast.error(err.response?.data?.error || "Failed to create news")
     } finally {

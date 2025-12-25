@@ -115,6 +115,7 @@ export default function NewsList() {
                                     alt={item.title}
                                     fill
                                     className="object-cover transition-transform group-hover:scale-110 duration-500"
+                                    unoptimized
                                 />
                                 {!item.is_published && (
                                     <div className="absolute inset-0 bg-neutral-950/40 backdrop-blur-[2px] flex items-center justify-center">
