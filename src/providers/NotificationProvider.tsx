@@ -1,121 +1,73 @@
 'use client';
 
-import { useEffect } from 'react';
-import { io } from 'socket.io-client';
+import { useEffect, createContext, useContext, useState } from 'react';
+import { io, Socket } from 'socket.io-client';
 import { toast } from 'sonner';
-import { getToken, onMessage } from 'firebase/messaging';
-import { messaging } from '@/lib/firebase';
-import { useAuthContext } from '@/providers/AuthProvider';
-import { registerPushTokenAction } from '@/actions/notification.actions';
+import { useRouter } from 'next/navigation';
+
+// Create Socket Context
+const SocketContext = createContext<Socket | null>(null);
+
+export const useSocket = () => useContext(SocketContext);
 
 export function NotificationProvider({ children }: { children: React.ReactNode }) {
-    const { user } = useAuthContext();
+    const router = useRouter();
+    const [socket, setSocket] = useState<Socket | null>(null);
 
     useEffect(() => {
-        // Initialize Socket.io connection (existing logic)
+        // Initialize Socket.io connection
         const URL = process.env.NEXT_PUBLIC_API_URL?.replace('/api', '') || 'http://localhost:3001';
-        const socket = io(URL, {
+        const newSocket = io(URL, {
             path: '/socket.io',
             withCredentials: true,
             transports: ["websocket", "polling"]
         });
 
-        socket.on('connect', () => {
-            console.log('Connected to notification service:', socket.id);
+        setSocket(newSocket);
+
+        newSocket.on('connect', () => {
+            console.log('Connected to notification service:', newSocket.id);
         });
 
-        socket.on('notification', (data: { title: string; body: string; data?: any }) => {
+        newSocket.on('notification', (data: any) => {
             console.log('Received socket notification:', data);
-            toast(data.title, {
-                description: data.body,
+
+            // Normalize payload: sometimes data is nested in data.data or sent flat
+            const payload = data.data || data;
+            const notificationTitle = data.title || payload.title;
+            const notificationBody = data.body || payload.body;
+
+            toast(notificationTitle, {
+                description: notificationBody,
                 action: {
                     label: 'View',
-                    onClick: () => handleNotificationClick(data),
+                    onClick: () => handleNotificationClick(payload),
                 },
             });
         });
 
         return () => {
-            socket.disconnect();
+            newSocket.disconnect();
         };
     }, []);
 
-    // FCM Integration
-    useEffect(() => {
-        const initFCM = async () => {
-            try {
-                const msg = await messaging();
-                if (!msg) return;
+    const handleNotificationClick = (payload: any) => {
+        console.log('Navigating for:', payload);
+        const refId = payload.reference_id || payload.id;
+        const type = payload.type;
 
-                if (window.location.hostname !== 'localhost' && !window.isSecureContext) {
-                    console.warn("Notifications require a secure context (HTTPS) or localhost. Current context is insecure.");
-                    // We don't return here to allow testing if browser allows it, but it's a likely cause of failure.
-                }
-
-                const permission = await Notification.requestPermission();
-                if (permission === 'granted') {
-                    const token = await getToken(msg, {
-                        vapidKey: process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY
-                    });
-
-                    if (token) {
-                        console.log('FCM Token:', token);
-                        if (user) {
-                            await registerToken(token);
-                        }
-                    } else {
-                        console.log('No registration token available. Request permission to generate one.');
-                    }
-
-                    onMessage(msg, (payload) => {
-                        console.log('Received foreground message', payload);
-                        toast(payload.notification?.title || 'New Notification', {
-                            description: payload.notification?.body,
-                            action: {
-                                label: 'View',
-                                onClick: () => {
-                                    // payload.data contains extra data
-                                    if (payload.data) handleNotificationClick({
-                                        title: payload.notification?.title || '',
-                                        body: payload.notification?.body || '',
-                                        data: payload.data
-                                    });
-                                }
-                            }
-                        });
-                    });
-                }
-            } catch (error) {
-                console.error('FCM init error:', error);
+        if (refId) {
+            if (type === 'article') {
+                router.push(`/articles/${refId}`);
+            } else if (type === 'news') {
+                router.push(`/news/${refId}`);
             }
-        };
-
-        if (typeof window !== 'undefined') {
-            initFCM();
-        }
-    }, [user]);
-
-    const registerToken = async (token: string) => {
-        try {
-            const result = await registerPushTokenAction(token, 'web');
-            if (!result.success) {
-                console.error('Failed to register push token:', result.error);
-            } else {
-                console.log('Push token registered successfully');
-            }
-        } catch (error) {
-            console.error('Failed to register push token:', error);
         }
     };
 
-    const handleNotificationClick = (data: { title: string; body: string; data?: any }) => {
-        console.log('Notification clicked:', data);
-        if (data.data?.type === 'article' && data.data?.id) {
-            window.location.href = `/articles/${data.data.id}`;
-        } else if (data.data?.type === 'news' && data.data?.id) {
-            window.location.href = `/news/${data.data.id}`;
-        }
-    };
-
-    return <>{children}</>;
+    return (
+        <SocketContext.Provider value={socket}>
+            {children}
+        </SocketContext.Provider>
+    );
 }

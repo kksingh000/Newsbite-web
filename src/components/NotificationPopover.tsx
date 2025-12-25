@@ -11,19 +11,43 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { notificationService, NotificationItem } from "@/services/notification.service"
 import { useRouter } from "next/navigation"
+import { useSocket } from "@/providers/NotificationProvider"
 
 export function NotificationPopover() {
     const [notifications, setNotifications] = useState<NotificationItem[]>([])
     const [isOpen, setIsOpen] = useState(false)
     const [unreadCount, setUnreadCount] = useState(0)
     const router = useRouter()
+    const socket = useSocket()
 
     useEffect(() => {
         fetchNotifications()
-        // Poll every minute
+        // Poll every minute as backup
         const interval = setInterval(fetchNotifications, 60000)
-        return () => clearInterval(interval)
-    }, [])
+
+        if (socket) {
+            socket.on('notification', (newItem: any) => {
+                // Ensure data shape matches NotificationItem
+                const notif: NotificationItem = {
+                    id: newItem.id || Date.now().toString(),
+                    title: newItem.title,
+                    body: newItem.body,
+                    type: newItem.type || 'system',
+                    reference_id: newItem.reference_id,
+                    is_read: false,
+                    created_at: new Date().toISOString()
+                }
+
+                setNotifications(prev => [notif, ...prev])
+                setUnreadCount(prev => prev + 1)
+            })
+        }
+
+        return () => {
+            if (socket) socket.off('notification')
+            clearInterval(interval)
+        }
+    }, [socket])
 
     const fetchNotifications = async () => {
         try {
