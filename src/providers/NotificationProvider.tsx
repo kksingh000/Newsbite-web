@@ -16,8 +16,21 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
 
     useEffect(() => {
         // Initialize Socket.io connection
-        const URL = process.env.NEXT_PUBLIC_API_URL?.replace('/api', '') || 'http://localhost:3001';
-        const newSocket = io(URL, {
+        let socketUrl = 'http://localhost:3001';
+        if (process.env.NEXT_PUBLIC_API_URL) {
+            try {
+                if (process.env.NEXT_PUBLIC_API_URL.startsWith('http')) {
+                    const url = new URL(process.env.NEXT_PUBLIC_API_URL);
+                    socketUrl = url.origin;
+                } else {
+                    socketUrl = process.env.NEXT_PUBLIC_API_URL.replace('/api', '');
+                }
+            } catch (e) {
+                console.error("Invalid API URL", e);
+            }
+        }
+
+        const newSocket = io(socketUrl, {
             path: '/socket.io',
             withCredentials: true,
             transports: ["websocket", "polling"]
