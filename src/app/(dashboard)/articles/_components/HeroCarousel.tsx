@@ -105,6 +105,7 @@ export const HeroCarousel = ({ articles = [] }: HeroCarouselProps) => {
               alt={currentArticle.title}
               fill
               priority
+              sizes="100vw"
               className="object-cover"
             />
             {/* Multi-layered gradient for better contrast */}

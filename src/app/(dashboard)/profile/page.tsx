@@ -159,17 +159,10 @@ export default function ProfilePage() {
         window.location.href = '/';
     };
 
-    if (loading && !profile) {
-        return (
-            <div className="flex items-center justify-center min-h-screen bg-background text-foreground">
-                <div className="flex flex-col items-center gap-4">
-                    <div className="w-10 h-10 rounded-xl border-4 border-accent border-t-transparent animate-spin" />
-                    <p className="font-bold text-muted-foreground uppercase tracking-widest text-[10px]">Synchronizing...</p>
-                </div>
-            </div>
-        );
-    }
+    // We no longer return early here to ensure the priority hero image is always in the DOM
+    const dataLoading = loading && !profile;
 
+    // We'll show an error state if needed, but still try to render the shell
     if (error && !profile) {
         return (
             <div className="flex items-center justify-center min-h-screen bg-background p-4 text-foreground">
@@ -180,8 +173,6 @@ export default function ProfilePage() {
             </div>
         );
     }
-
-    if (!profile) return null;
 
     return (
         <div className="min-h-screen bg-background text-foreground selection:bg-accent selection:text-accent-foreground">
@@ -201,6 +192,7 @@ export default function ProfilePage() {
                     fill
                     className="object-cover opacity-30 mix-blend-luminosity grayscale scale-105"
                     priority
+                    sizes="100vw"
                 />
 
                 {/* Gradient Overlays */}
@@ -243,14 +235,14 @@ export default function ProfilePage() {
                             onChange={handleFileChange}
                         />
                         <Avatar className="h-40 w-40 rounded-[2.2rem] border-8 border-background shadow-xl relative bg-muted ring-1 ring-border/50">
-                            <AvatarImage src={getImageUrl(profile.avatar_url)} className="object-cover" />
+                            {profile?.avatar_url && <AvatarImage src={getImageUrl(profile.avatar_url)} className="object-cover" />}
                             <AvatarFallback className="bg-accent/10 text-accent text-5xl font-black">
-                                {profile.name?.[0] || profile.email?.[0]}
+                                {profile?.name?.[0] || profile?.email?.[0] || <UserCircle size={60} />}
                             </AvatarFallback>
                         </Avatar>
                         <button
                             onClick={() => fileInputRef.current?.click()}
-                            disabled={uploading}
+                            disabled={uploading || dataLoading}
                             className="absolute bottom-2 right-2 p-3 bg-accent text-accent-foreground rounded-2xl shadow-lg hover:scale-105 active:scale-95 transition-all opacity-0 group-hover:opacity-100 transform translate-y-2 group-hover:translate-y-0 cursor-pointer disabled:opacity-50"
                         >
                             {uploading ? (
@@ -262,13 +254,17 @@ export default function ProfilePage() {
                     </div>
 
                     <div className="mb-2 text-center md:text-left">
-                        <h1 className="text-4xl font-heading font-black tracking-tighter mb-2">
-                            {profile.display_name || profile.name}
-                        </h1>
+                        {dataLoading ? (
+                            <div className="h-10 w-48 bg-muted animate-pulse rounded-lg mb-2" />
+                        ) : (
+                            <h1 className="text-4xl font-heading font-black tracking-tighter mb-2">
+                                {profile?.display_name || profile?.name}
+                            </h1>
+                        )}
                         <div className="flex items-center justify-center md:justify-start gap-2">
                             <div className="px-3 py-1 rounded-full bg-accent text-accent-foreground font-black text-[9px] tracking-widest uppercase flex items-center gap-1.5 border border-white/10 shadow-lg shadow-accent/20">
                                 <ShieldCheck size={12} strokeWidth={3} />
-                                {profile.role || 'Member'}
+                                {profile?.role || 'Member'}
                             </div>
                             <div className="px-3 py-1 rounded-full bg-muted/50 text-muted-foreground font-black text-[9px] tracking-widest uppercase border border-border/50">
                                 Verified
@@ -291,7 +287,7 @@ export default function ProfilePage() {
                                     </div>
                                     <div className="min-w-0">
                                         <p className="text-[9px] font-black uppercase tracking-widest text-muted-foreground mb-0.5">Email Address</p>
-                                        <p className="text-sm font-bold truncate">{profile.email}</p>
+                                        <p className="text-sm font-bold truncate">{profile?.email || '••••••••@••••.com'}</p>
                                     </div>
                                 </div>
                                 <div className="flex items-center gap-4">
@@ -301,11 +297,11 @@ export default function ProfilePage() {
                                     <div>
                                         <p className="text-[9px] font-black uppercase tracking-widest text-muted-foreground mb-0.5">Joined NewsBite</p>
                                         <p className="text-sm font-bold">
-                                            {new Date(profile.created_at).toLocaleDateString('en-US', {
+                                            {profile?.created_at ? new Date(profile.created_at).toLocaleDateString('en-US', {
                                                 month: 'short',
                                                 day: 'numeric',
                                                 year: 'numeric'
-                                            })}
+                                            }) : '••• ••, ••••'}
                                         </p>
                                     </div>
                                 </div>
@@ -363,8 +359,8 @@ export default function ProfilePage() {
                                             variant="ghost"
                                             onClick={() => {
                                                 setEditMode(false);
-                                                setDisplayName(profile.display_name || profile.name);
-                                                setBio(profile.bio || '');
+                                                setDisplayName(profile?.display_name || profile?.name || '');
+                                                setBio(profile?.bio || '');
                                             }}
                                             className="rounded-xl h-10 w-10 p-0 border-2"
                                         >
@@ -398,7 +394,7 @@ export default function ProfilePage() {
                                             />
                                         ) : (
                                             <div className="h-14 pl-12 pr-4 bg-muted/20 rounded-2xl flex items-center font-bold text-foreground overflow-hidden whitespace-nowrap text-ellipsis border-2 border-transparent">
-                                                {profile.display_name || profile.name}
+                                                {profile?.display_name || profile?.name || 'Loading...'}
                                             </div>
                                         )}
                                     </div>
@@ -423,7 +419,7 @@ export default function ProfilePage() {
                                             </>
                                         ) : (
                                             <div className="min-h-[100px] p-6 bg-muted/10 rounded-2xl font-medium text-xs leading-relaxed text-muted-foreground/80 border-2 border-dashed border-border/40">
-                                                {profile.bio || <span className="text-muted-foreground/50 italic">No biography provided yet.</span>}
+                                                {profile?.bio || <span className="text-muted-foreground/50 italic">No biography provided yet.</span>}
                                             </div>
                                         )}
                                     </div>

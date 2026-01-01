@@ -33,11 +33,9 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
                         <AnimatePresence mode="wait">
                             {isLoading && <SplashScreen key="splash" />}
                         </AnimatePresence>
-                        {!isLoading && (
-                            <div className="animate-in fade-in duration-1000">
-                                {children}
-                            </div>
-                        )}
+                        <div className={isLoading ? "opacity-0 pointer-events-none" : "animate-in fade-in duration-1000"}>
+                            {children}
+                        </div>
                     </NotificationProvider>
                 </AuthProvider>
             </ThemeProvider>

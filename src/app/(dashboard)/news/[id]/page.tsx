@@ -91,6 +91,7 @@ export default async function NewsDetailPage({ params }: Props) {
                                 alt={article.author_name || 'Author'}
                                 fill
                                 className="object-cover"
+                                sizes="40px"
                             />
                         </div>
                     )}
@@ -113,6 +114,7 @@ export default async function NewsDetailPage({ params }: Props) {
                         fill
                         className="object-cover"
                         priority
+                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 1200px, 1200px"
                     />
                 </div>
             </header>

@@ -43,6 +43,8 @@ export default function SignupPage() {
                     src="/newsbite-banner-2.jpeg"
                     alt="Join Newsbite"
                     fill
+                    priority
+                    sizes="(max-width: 1024px) 100vw, 60vw"
                     className="object-cover opacity-50 mix-blend-overlay hover:scale-110 transition-transform duration-[10s]"
                 />
                 <div className="absolute inset-0 bg-gradient-to-tr from-background via-black/40 to-primary/30" />

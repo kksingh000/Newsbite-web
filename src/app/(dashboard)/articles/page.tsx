@@ -131,16 +131,8 @@ export default function ArticlesPage() {
     }
   };
 
-  if (isLoading && articles.length === 0) {
-    return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
-        <div className="flex flex-col items-center space-y-4">
-          <div className="w-16 h-16 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
-          <span className="text-gray-700 dark:text-gray-300 font-inter font-medium">Loading articles...</span>
-        </div>
-      </div>
-    );
-  }
+  // We no longer return early here to ensure the priority hero image is always in the DOM
+  const dataLoading = isLoading && articles.length === 0;
 
   if (error) {
     return (
@@ -181,6 +173,7 @@ export default function ArticlesPage() {
                 src="/newsbite-banner.jpeg"
                 alt="Blog hero image"
                 fill
+                priority
                 className="object-cover"
                 sizes="(max-width: 500px) 100vw, 1500px"
               />
@@ -231,118 +224,131 @@ export default function ArticlesPage() {
           </div>
         </div>
 
-        {/* Featured Article */}
-        {articles.length > 0 && (
-          <div className="mb-16">
-            <Link
-              href={`/articles/${articles[0].id}`}
-              className="block bg-white dark:bg-gray-800 rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-all duration-300"
-            >
-              <div className="md:flex">
-                <div className="md:w-2/5 lg:w-1/2 relative h-64 md:h-auto">
-                  <Image
-                    src={getImageUrl(articles[0].image_url)}
-                    alt={articles[0].image_alt_text || articles[0].title}
-                    fill
-                    className="object-cover"
-                    sizes="(max-width: 768px) 100vw, (max-width: 1024px) 40vw, 50vw"
-                  />
-                  <div className="absolute top-4 left-4">
-                    <span className="px-3 py-1 bg-blue-600 text-white font-medium rounded-full text-xs uppercase tracking-wider">
-                      Featured
-                    </span>
-                  </div>
-                </div>
-                <div className="p-6 md:p-8 md:w-3/5 lg:w-1/2">
-                  <div className="flex items-center mb-4">
-                    <span className="px-3 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 font-medium rounded-full text-xs">
-                      {articles[0].category}
-                    </span>
-                    <span className="ml-3 text-sm text-gray-500 dark:text-gray-400" suppressHydrationWarning>
-                      {new Date(articles[0].date).toLocaleDateString('en-US', {
-                        year: 'numeric',
-                        month: 'short',
-                        day: 'numeric',
-                      })}
-                    </span>
-                  </div>
-                  <h2 className="text-2xl md:text-3xl font-bold font-montserrat text-gray-900 dark:text-white mb-4">
-                    {articles[0].title}
-                  </h2>
-                  <p className="text-gray-600 dark:text-gray-300 font-inter mb-6 line-clamp-3">
-                    {articles[0].subtitle}
-                  </p>
-                  <div className="flex items-center">
-                    <Image
-                      src={getImageUrl(articles[0].author_avatar)}
-                      alt={articles[0].author_name}
-                      width={40}
-                      height={40}
-                      className="rounded-full"
-                    />
-                    <div className="ml-3">
-                      <p className="text-sm font-medium text-gray-900 dark:text-white">{articles[0].author_name}</p>
-                      <p className="text-xs text-gray-500 dark:text-gray-400">{articles[0].read_time} read</p>
+        {dataLoading ? (
+          <div className="space-y-12">
+            <div className="h-[400px] w-full bg-muted animate-pulse rounded-2xl" />
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {[...Array(6)].map((_, i) => (
+                <div key={i} className="h-80 bg-muted animate-pulse rounded-2xl" />
+              ))}
+            </div>
+          </div>
+        ) : (
+          <>
+            {/* Featured Article */}
+            {articles.length > 0 && (
+              <div className="mb-16">
+                <Link
+                  href={`/articles/${articles[0].id}`}
+                  className="block bg-white dark:bg-gray-800 rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-all duration-300"
+                >
+                  <div className="md:flex">
+                    <div className="md:w-2/5 lg:w-1/2 relative h-64 md:h-auto">
+                      <Image
+                        src={getImageUrl(articles[0].image_url)}
+                        alt={articles[0].image_alt_text || articles[0].title}
+                        fill
+                        className="object-cover"
+                        sizes="(max-width: 768px) 100vw, (max-width: 1024px) 40vw, 50vw"
+                      />
+                      <div className="absolute top-4 left-4">
+                        <span className="px-3 py-1 bg-blue-600 text-white font-medium rounded-full text-xs uppercase tracking-wider">
+                          Featured
+                        </span>
+                      </div>
+                    </div>
+                    <div className="p-6 md:p-8 md:w-3/5 lg:w-1/2">
+                      <div className="flex items-center mb-4">
+                        <span className="px-3 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 font-medium rounded-full text-xs">
+                          {articles[0].category}
+                        </span>
+                        <span className="ml-3 text-sm text-gray-500 dark:text-gray-400" suppressHydrationWarning>
+                          {new Date(articles[0].date).toLocaleDateString('en-US', {
+                            year: 'numeric',
+                            month: 'short',
+                            day: 'numeric',
+                          })}
+                        </span>
+                      </div>
+                      <h2 className="text-2xl md:text-3xl font-bold font-montserrat text-gray-900 dark:text-white mb-4">
+                        {articles[0].title}
+                      </h2>
+                      <p className="text-gray-600 dark:text-gray-300 font-inter mb-6 line-clamp-3">
+                        {articles[0].subtitle}
+                      </p>
+                      <div className="flex items-center">
+                        <Image
+                          src={getImageUrl(articles[0].author_avatar)}
+                          alt={articles[0].author_name}
+                          width={40}
+                          height={40}
+                          className="rounded-full"
+                        />
+                        <div className="ml-3">
+                          <p className="text-sm font-medium text-gray-900 dark:text-white">{articles[0].author_name}</p>
+                          <p className="text-xs text-gray-500 dark:text-gray-400">{articles[0].read_time} read</p>
+                        </div>
+                      </div>
                     </div>
                   </div>
-                </div>
+                </Link>
               </div>
-            </Link>
-          </div>
-        )}
+            )}
 
-        {/* Articles Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {articles.slice(1).map((article) => (
-            <Link
-              key={article.id}
-              href={`/articles/${article.id}`}
-              className="group bg-white dark:bg-gray-800 rounded-xl shadow-md overflow-hidden hover:shadow-lg transition-all duration-300"
-            >
-              <div className="relative h-48">
-                <Image
-                  src={getImageUrl(article.image_url)}
-                  alt={article.image_alt_text || article.title}
-                  fill
-                  className="object-cover group-hover:scale-105 transition-transform duration-500"
-                  sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                />
-                <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-b from-transparent to-black/40"></div>
-                <div className="absolute top-4 left-4">
-                  <span className="px-3 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 font-medium rounded-full text-xs">
-                    {article.category}
-                  </span>
-                </div>
-              </div>
-              <div className="p-6">
-                <h3 className="text-xl font-bold font-montserrat text-gray-900 dark:text-white mb-2 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-                  {article.title}
-                </h3>
-                <p className="text-gray-600 dark:text-gray-300 font-inter mb-4 line-clamp-2">
-                  {article.subtitle}
-                </p>
-                <div className="flex justify-between items-center">
-                  <div className="flex items-center">
+            {/* Articles Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {articles.slice(1).map((article) => (
+                <Link
+                  key={article.id}
+                  href={`/articles/${article.id}`}
+                  className="group bg-white dark:bg-gray-800 rounded-xl shadow-md overflow-hidden hover:shadow-lg transition-all duration-300"
+                >
+                  <div className="relative h-48">
                     <Image
-                      src={getImageUrl(article.author_avatar)}
-                      alt={article.author_name}
-                      width={32}
-                      height={32}
-                      className="rounded-full"
+                      src={getImageUrl(article.image_url)}
+                      alt={article.image_alt_text || article.title}
+                      fill
+                      className="object-cover group-hover:scale-105 transition-transform duration-500"
+                      sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                     />
-                    <span className="ml-2 text-sm text-gray-600 dark:text-gray-400">{article.author_name}</span>
+                    <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-b from-transparent to-black/40"></div>
+                    <div className="absolute top-4 left-4">
+                      <span className="px-3 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 font-medium rounded-full text-xs">
+                        {article.category}
+                      </span>
+                    </div>
                   </div>
-                  <span className="text-xs text-gray-500 dark:text-gray-400" suppressHydrationWarning>
-                    {new Date(article.date).toLocaleDateString('en-US', {
-                      month: 'short',
-                      day: 'numeric',
-                    })}
-                  </span>
-                </div>
-              </div>
-            </Link>
-          ))}
-        </div>
+                  <div className="p-6">
+                    <h3 className="text-xl font-bold font-montserrat text-gray-900 dark:text-white mb-2 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                      {article.title}
+                    </h3>
+                    <p className="text-gray-600 dark:text-gray-300 font-inter mb-4 line-clamp-2">
+                      {article.subtitle}
+                    </p>
+                    <div className="flex justify-between items-center">
+                      <div className="flex items-center">
+                        <Image
+                          src={getImageUrl(article.author_avatar)}
+                          alt={article.author_name}
+                          width={32}
+                          height={32}
+                          className="rounded-full"
+                        />
+                        <span className="ml-2 text-sm text-gray-600 dark:text-gray-400">{article.author_name}</span>
+                      </div>
+                      <span className="text-xs text-gray-500 dark:text-gray-400" suppressHydrationWarning>
+                        {new Date(article.date).toLocaleDateString('en-US', {
+                          month: 'short',
+                          day: 'numeric',
+                        })}
+                      </span>
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </>
+        )}
 
         {/* Pagination */}
         {totalPages > 1 && (

@@ -67,6 +67,8 @@ export default function LoginPage() {
                     src="/newsbite-banner.jpeg"
                     alt="Latest News"
                     fill
+                    priority
+                    sizes="(max-width: 1024px) 100vw, 60vw"
                     className="object-cover opacity-40 mix-blend-luminosity grayscale hover:grayscale-0 transition-all duration-1000 scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-tr from-background via-transparent to-primary/20" />
