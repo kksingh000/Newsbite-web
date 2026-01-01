@@ -41,19 +41,8 @@ export default async function NewsDetailPage({ params }: Props) {
         notFound();
     }
 
-    const formatDate = (dateStr: string | undefined) => {
-        if (!dateStr) return 'Date Unavailable';
-        try {
-            const date = new Date(dateStr);
-            if (isNaN(date.getTime())) return 'Date Unavailable';
-            return date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
-        } catch (e) {
-            return 'Date Unavailable';
-        }
-    };
-
     return (
-        <article className="max-w-4xl mx-auto px-4 py-8">
+        <article className="min-h-screen bg-background pb-24 overflow-x-hidden">
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{
@@ -81,60 +70,106 @@ export default async function NewsDetailPage({ params }: Props) {
                     })
                 }}
             />
-            <header className="mb-8">
-                <div className="flex items-center gap-2 mb-4">
-                    <span className="px-3 py-1 text-[10px] font-black uppercase tracking-widest rounded-full bg-accent text-accent-foreground shadow-lg">
-                        {article.category || 'News'}
-                    </span>
-                </div>
 
-                <h1 className="text-3xl md:text-5xl font-bold mb-4 font-montserrat leading-tight">{article.title}</h1>
-
-                {article.subtitle && (
-                    <p className="text-xl text-muted-foreground mb-4 font-inter">{article.subtitle}</p>
-                )}
-
-                <div className="flex items-center space-x-4 mb-6 pt-4 border-t border-border/50">
-                    {article.author_avatar && (
-                        <div className="relative w-10 h-10 rounded-full overflow-hidden border border-border">
-                            <Image
-                                src={getImageUrl(article.author_avatar)}
-                                alt={article.author_name || 'Author'}
-                                fill
-                                className="object-cover"
-                                sizes="40px"
-                            />
+            {/* Direct News Header */}
+            <header className="w-full pt-12 md:pt-20 pb-12 border-b border-border/40">
+                <div className="container mx-auto px-4 max-w-4xl">
+                    <div className="animate-in fade-in slide-in-from-top-8 duration-700 fill-mode-both">
+                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent text-white text-[10px] font-black tracking-[0.2em] uppercase mb-8">
+                            <span className="relative flex h-2 w-2">
+                                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+                                <span className="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
+                            </span>
+                            Breaking News
                         </div>
-                    )}
-                    <div>
-                        <p className="font-semibold text-foreground">{article.author_name || 'NewsBite Team'}</p>
-                        <p className="text-sm text-muted-foreground">
-                            {formatDate(article.published_at || article.created_at)}
-                        </p>
+
+                        <h1 className="text-3xl md:text-5xl lg:text-6xl font-serif font-bold tracking-tight leading-[1.1] mb-8">
+                            {article.title}
+                        </h1>
+
+                        {article.subtitle && (
+                            <p className="text-lg md:text-xl text-muted-foreground font-inter max-w-3xl leading-relaxed mb-10">
+                                {article.subtitle}
+                            </p>
+                        )}
+
+                        <div className="flex flex-wrap items-center gap-6 md:gap-10 pt-8 border-t border-border/60">
+                            <div className="flex items-center gap-3">
+                                <div className="relative w-12 h-12 rounded-full overflow-hidden border border-border">
+                                    <Image
+                                        src={getImageUrl(article.author_avatar)}
+                                        alt={article.author_name || 'NewsBite Editor'}
+                                        fill
+                                        className="object-cover"
+                                        sizes="48px"
+                                    />
+                                </div>
+                                <div className="text-left">
+                                    <p className="font-bold text-xs uppercase tracking-wider">{article.author_name || 'NewsBite Team'}</p>
+                                    <p className="text-[9px] text-muted-foreground font-mono uppercase tracking-widest">News Desk</p>
+                                </div>
+                            </div>
+
+                            <div className="flex flex-col text-left">
+                                <p className="text-[9px] text-muted-foreground font-mono uppercase tracking-widest mb-1">Published On</p>
+                                <p className="font-bold text-xs">{new Date(article.published_at || article.created_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</p>
+                            </div>
+
+                            <div className="flex flex-col text-left">
+                                <p className="text-[9px] text-muted-foreground font-mono uppercase tracking-widest mb-1">Category</p>
+                                <p className="font-bold text-xs uppercase tracking-wide">{article.category || 'Global'}</p>
+                            </div>
+
+                            <div className="flex flex-col text-left ml-auto hidden md:flex">
+                                <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-green-500/10 text-green-600 dark:text-green-400 text-[9px] font-black uppercase tracking-widest border border-green-500/20">
+                                    <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" /></svg>
+                                    Verified
+                                </span>
+                            </div>
+                        </div>
                     </div>
                 </div>
+            </header>
 
-                <div className="relative w-full aspect-[16/9] rounded-2xl overflow-hidden mb-8 shadow-2xl">
+            {/* Standard Media Anchor */}
+            <div className="container mx-auto px-4 max-w-4xl mt-12 mb-12 animate-in fade-in zoom-in-95 duration-1000 delay-300 fill-mode-both">
+                <div className="relative aspect-[16/9] rounded-xl overflow-hidden shadow-2xl border border-border/50">
                     <Image
                         src={getImageUrl(article.image_url)}
                         alt={article.title}
                         fill
                         className="object-cover"
                         priority
-                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 1200px, 1200px"
+                        sizes="(max-width: 768px) 100vw, 1000px"
                     />
                 </div>
-            </header>
+            </div>
 
-            <div
-                className="prose prose-lg dark:prose-invert max-w-none font-inter leading-relaxed"
-                dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(article.content) }}
-            />
+            {/* News Body */}
+            <div className="container mx-auto px-4 max-w-4xl">
+                <div className="animate-in fade-in slide-in-from-bottom-8 duration-700 delay-400 fill-mode-both">
+                    <div
+                        className="prose prose-zinc dark:prose-invert prose-lg max-w-none 
+                        prose-headings:font-serif prose-headings:font-bold prose-headings:tracking-tight 
+                        prose-h2:text-2xl prose-h2:mt-12 prose-h2:mb-6
+                        prose-p:leading-[1.8] prose-p:text-foreground/90 prose-p:mb-8 font-inter
+                        prose-blockquote:border-l-accent prose-blockquote:bg-accent/5 prose-blockquote:py-2 prose-blockquote:px-8 prose-blockquote:rounded-r-xl prose-blockquote:font-serif prose-blockquote:italic
+                        prose-img:rounded-xl prose-img:shadow-lg"
+                        dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(article.content) }}
+                    />
 
-            <div className="mt-12 pt-8 border-t border-border/50">
-                <p className="text-sm text-muted-foreground italic">
-                    Categories: {article.category || 'General'}
-                </p>
+                    {/* Report Footer */}
+                    <div className="mt-16 pt-10 border-t border-border/40 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                        <div className="text-xs text-muted-foreground font-inter">
+                            Source: <span className="text-foreground font-bold">NewsBite Global News Service</span>.
+                            All rights reserved © {new Date().getFullYear()}.
+                        </div>
+                        <div className="flex items-center gap-4">
+                            <span className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground">End of Story</span>
+                            <div className="h-[1px] w-12 bg-border/40"></div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </article>
     );
