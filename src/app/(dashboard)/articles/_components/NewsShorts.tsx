@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Article } from "@/types/article";
 import { getImageUrl } from "@/lib/image-utils";
-import { Play, Share2, MoreVertical, Heart } from "lucide-react";
+import { Play, LinkIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface NewsShortsProps {
@@ -62,16 +62,18 @@ export function NewsShorts({ articles, className }: NewsShortsProps) {
                                     isVideo ? "bg-gradient-to-b from-black/10 via-transparent to-black/90" : "bg-zinc-950/60"
                                 )} />
 
-                                {/* UI Elements (Heart, Share, etc.) */}
-                                <div className="absolute top-4 right-4 flex flex-col gap-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 translate-x-4 group-hover:translate-x-0 z-20">
-                                    <button className="w-10 h-10 rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center hover:bg-white/20 transition-colors">
-                                        <Heart className="text-white" size={20} />
-                                    </button>
-                                    <button className="w-10 h-10 rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center hover:bg-white/20 transition-colors">
-                                        <Share2 className="text-white" size={20} />
-                                    </button>
-                                    <button className="w-10 h-10 rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center hover:bg-white/20 transition-colors">
-                                        <MoreVertical className="text-white" size={20} />
+                                {/* Share Button */}
+                                <div className="absolute top-4 right-4 z-20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 translate-x-4 group-hover:translate-x-0">
+                                    <button
+                                        onClick={(e) => {
+                                            e.preventDefault();
+                                            navigator.clipboard.writeText(`${window.location.origin}/articles/${story.id}`);
+                                            // Optional: You could trigger a toast here
+                                        }}
+                                        className="w-10 h-10 rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center hover:bg-white/20 transition-colors active:scale-95"
+                                        title="Copy Link"
+                                    >
+                                        <LinkIcon className="text-white" size={18} />
                                     </button>
                                 </div>
 
