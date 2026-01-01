@@ -35,7 +35,7 @@ export default async function Home() {
 
             {/* Hero Magazine Block */}
             <LayoutSection className="pt-32 md:pt-40 pb-12">
-                <HeroMagazine articles={featuredArticles} />
+                <HeroMagazine   articles={featuredArticles} />
             </LayoutSection>
 
             {/* News Shorts Strip */}

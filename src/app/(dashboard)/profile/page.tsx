@@ -110,7 +110,7 @@ export default function ProfilePage() {
             setSuccessMessage('Profile updated successfully!');
             setTimeout(() => setSuccessMessage(null), 3000);
         } catch (err: any) {
-            setError('Failed to update profile');
+            setError('Failed to  update profile');
         } finally {
             setLoading(false);
         }
