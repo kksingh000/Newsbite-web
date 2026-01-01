@@ -6,12 +6,11 @@ import { newsService } from '@/services/news.service';
 import { OptimizedImage } from '@/components/ui/optimized-image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
-import { Clock } from 'lucide-react';
-import { Zap } from 'lucide-react';
-import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Clock, Zap, ArrowRight, ChevronLeft, ChevronRight, Share2, Plus } from 'lucide-react';
+import Link from 'next/link';
 
 interface NewsItem {
-  id: number;
+  id: string;
   title: string;
   content: string;
   image_url: string;
@@ -26,7 +25,7 @@ export default function HeroSection() {
   const [direction, setDirection] = useState(0);
 
   const { data: rawNews = [], isLoading } = useSWR('hero-news', () => newsService.getAllNews({
-    limit: 5,
+    limit: 6,
     sort: 'published_at',
     order: 'desc'
   }));
@@ -47,8 +46,12 @@ export default function HeroSection() {
 
   if (isLoading) {
     return (
-      <div className="relative h-[500px] w-full bg-muted rounded-[2.5rem] overflow-hidden animate-pulse flex items-center justify-center">
-        <Zap className="text-muted-foreground/20 animate-bounce" size={48} />
+      <div className="relative h-[600px] w-full bg-zinc-950 rounded-[3rem] overflow-hidden flex items-center justify-center border border-white/5">
+        <div className="absolute inset-0 bg-[url('/noise.png')] opacity-[0.03] pointer-events-none" />
+        <div className="flex flex-col items-center gap-6">
+          <div className="w-16 h-16 rounded-2xl border-2 border-accent border-t-transparent animate-spin shadow-[0_0_30px_rgba(var(--accent),0.2)]" />
+          <span className="text-[10px] font-black uppercase tracking-[0.4em] text-zinc-500">Decrypting Stream</span>
+        </div>
       </div>
     );
   }
@@ -57,29 +60,28 @@ export default function HeroSection() {
 
   const variants = {
     enter: (direction: number) => ({
-      x: direction > 0 ? 1000 : -1000,
       opacity: 0,
-      scale: 1.1
+      scale: 1.1,
+      filter: "blur(10px)",
     }),
     center: {
       zIndex: 1,
-      x: 0,
       opacity: 1,
       scale: 1,
+      filter: "blur(0px)",
       transition: {
-        x: { type: "spring", stiffness: 300, damping: 30 },
-        opacity: { duration: 0.5 },
-        scale: { duration: 0.7 }
+        duration: 0.8,
+        ease: [0.16, 1, 0.3, 1],
       }
     },
     exit: (direction: number) => ({
       zIndex: 0,
-      x: direction < 0 ? 1000 : -1000,
       opacity: 0,
-      scale: 0.9,
+      scale: 0.95,
+      filter: "blur(10px)",
       transition: {
-        x: { type: "spring", stiffness: 300, damping: 30 },
-        opacity: { duration: 0.5 }
+        duration: 0.8,
+        ease: [0.16, 1, 0.3, 1],
       }
     })
   };
@@ -87,8 +89,13 @@ export default function HeroSection() {
   const current = news[currentIndex];
 
   return (
-    <div className="relative h-[500px] md:h-[600px] w-full overflow-hidden rounded-[2.5rem] group shadow-2xl border border-border/10 bg-neutral-950">
-      <AnimatePresence initial={false} custom={direction}>
+    <div className="relative h-[650px] w-full overflow-hidden rounded-[3rem] bg-zinc-950 shadow-[0_40px_100px_-20px_rgba(0,0,0,0.5)] border border-white/5 group">
+      {/* Visual Infrastructure */}
+      <div className="absolute inset-0 z-10 bg-[url('/noise.png')] opacity-[0.02] pointer-events-none" />
+      <div className="absolute inset-0 z-10 bg-gradient-to-t from-zinc-950 via-zinc-950/40 to-transparent" />
+      <div className="absolute inset-0 z-10 bg-gradient-to-r from-zinc-950 via-transparent to-transparent hidden lg:block opacity-60" />
+
+      <AnimatePresence initial={false} custom={direction} mode="wait">
         <motion.div
           key={currentIndex}
           custom={direction}
@@ -103,37 +110,35 @@ export default function HeroSection() {
               src={current.image_url}
               alt={current.title}
               fill
-              className="object-cover opacity-60"
+              className="object-cover brightness-[0.8] contrast-[1.1]"
               priority={true}
               sizes="100vw"
             />
-            {/* Multi-layered Gradients */}
-            <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent" />
-            <div className="absolute inset-0 bg-gradient-to-r from-background/80 via-transparent to-transparent hidden lg:block" />
 
-            {/* Content Container */}
-            <div className="absolute inset-0 flex flex-col justify-end p-8 md:p-16 lg:p-20">
-              <div className="max-w-4xl space-y-6">
+            {/* Content Core */}
+            <div className="absolute inset-0 z-20 flex flex-col justify-end p-8 md:p-20 lg:p-24">
+              <div className="max-w-5xl space-y-8">
                 <motion.div
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.2 }}
-                  className="flex items-center gap-3"
+                  transition={{ delay: 0.3, duration: 1, ease: [0.16, 1, 0.3, 1] }}
+                  className="flex flex-wrap items-center gap-4"
                 >
-                  <span className="px-4 py-1.5 text-[10px] font-black uppercase tracking-[0.2em] rounded-full bg-accent text-accent-foreground shadow-lg shadow-accent/20">
-                    {current.category || 'World News'}
+                  <span className="px-5 py-2 text-[10px] font-black uppercase tracking-[0.3em] rounded-full bg-accent text-white shadow-2xl">
+                    {current.category || 'Global Dispatch'}
                   </span>
-                  <span className="flex items-center gap-1.5 text-xs font-bold text-white/70 backdrop-blur-md px-3 py-1 rounded-full border border-white/10 uppercase tracking-widest">
+                  <div className="h-4 w-px bg-white/20" />
+                  <span className="flex items-center gap-2 text-[10px] font-black text-white/50 uppercase tracking-[0.2em] backdrop-blur-md px-3 py-1.5 rounded-xl bg-white/5 border border-white/10">
                     <Clock size={12} className="text-accent" />
-                    {new Date(current.published_at || current.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                    {new Date(current.published_at || current.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                   </span>
                 </motion.div>
 
                 <motion.h1
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.3 }}
-                  className="text-4xl md:text-6xl lg:text-7xl font-heading font-black text-foreground leading-[1.05] tracking-tighter"
+                  transition={{ delay: 0.4, duration: 1, ease: [0.16, 1, 0.3, 1] }}
+                  className="text-5xl md:text-7xl lg:text-8xl font-serif font-black text-white leading-[0.95] tracking-tight drop-shadow-2xl"
                 >
                   {current.title}
                 </motion.h1>
@@ -141,8 +146,8 @@ export default function HeroSection() {
                 <motion.p
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.4 }}
-                  className="text-lg md:text-xl font-medium text-muted-foreground line-clamp-2 max-w-2xl leading-relaxed"
+                  transition={{ delay: 0.5, duration: 1, ease: [0.16, 1, 0.3, 1] }}
+                  className="text-lg md:text-2xl font-medium text-zinc-400 line-clamp-2 max-w-3xl leading-relaxed font-sans"
                 >
                   {current.content}
                 </motion.p>
@@ -150,15 +155,25 @@ export default function HeroSection() {
                 <motion.div
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.5 }}
+                  transition={{ delay: 0.6, duration: 1, ease: [0.16, 1, 0.3, 1] }}
+                  className="flex flex-wrap items-center gap-6"
                 >
                   <Button
-                    onClick={() => window.location.href = `/news/${current.id}`}
-                    className="h-14 px-8 rounded-2xl bg-primary text-primary-foreground hover:bg-primary/90 font-black uppercase tracking-widest text-xs gap-3 group/btn shadow-xl shadow-primary/20"
+                    asChild
+                    className="h-16 px-10 rounded-2xl bg-white text-zinc-950 hover:bg-accent hover:text-white font-black uppercase tracking-[0.2em] text-[11px] gap-3 group/btn shadow-[0_20px_50px_rgba(0,0,0,0.3)] transition-all duration-500 border-none"
                   >
-                    Browse Story
-                    <ArrowRight size={16} className="group-hover/btn:translate-x-1 transition-transform" />
+                    <Link href={`/news/${current.id}`}>
+                      Full Investigation
+                      <Plus size={18} strokeWidth={3} className="group-hover/btn:rotate-90 transition-transform duration-500" />
+                    </Link>
                   </Button>
+
+                  <button className="flex items-center gap-3 text-white/40 hover:text-white transition-colors group/share">
+                    <div className="w-12 h-12 rounded-2xl bg-white/5 flex items-center justify-center border border-white/10 group-hover/share:bg-white/10 group-hover/share:scale-110 transition-all">
+                      <Share2 size={18} />
+                    </div>
+                    <span className="text-[10px] font-black uppercase tracking-widest hidden sm:block">Distribute Intelligence</span>
+                  </button>
                 </motion.div>
               </div>
             </div>
@@ -166,42 +181,43 @@ export default function HeroSection() {
         </motion.div>
       </AnimatePresence>
 
-      {/* Navigation Controls */}
-      <div className="absolute right-8 bottom-8 md:right-16 md:bottom-16 flex gap-4 z-10">
-        <Button
-          variant="outline"
-          size="icon"
-          onClick={() => paginate(-1)}
-          className="h-14 w-14 rounded-2xl bg-background/50 backdrop-blur-xl border-border/50 hover:bg-background hover:scale-110 active:scale-95 transition-all shadow-xl"
-        >
-          <ChevronLeft size={24} />
-        </Button>
-        <Button
-          variant="outline"
-          size="icon"
-          onClick={() => paginate(1)}
-          className="h-14 w-14 rounded-2xl bg-background/50 backdrop-blur-xl border-border/50 hover:bg-background hover:scale-110 active:scale-95 transition-all shadow-xl"
-        >
-          <ChevronRight size={24} />
-        </Button>
+      {/* Control Station */}
+      <div className="absolute right-8 md:right-16 bottom-12 md:bottom-20 flex items-center gap-6 z-30">
+        <div className="flex flex-col items-end gap-2 pr-6 border-r border-white/10">
+          <span className="text-[10px] font-black tracking-[0.2em] text-white/40 uppercase">Channel {currentIndex + 1} of {news.length}</span>
+          <div className="flex gap-1.5">
+            {news.map((_, i) => (
+              <button
+                key={i}
+                onClick={() => {
+                  setDirection(i > currentIndex ? 1 : -1);
+                  setCurrentIndex(i);
+                }}
+                className={`h-0.5 transition-all duration-500 rounded-full ${i === currentIndex ? "bg-accent w-8" : "bg-white/10 w-4 hover:bg-white/30"}`}
+              />
+            ))}
+          </div>
+        </div>
+
+        <div className="flex gap-2">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => paginate(-1)}
+            className="h-14 w-14 rounded-2xl bg-white/5 backdrop-blur-2xl border border-white/5 hover:bg-white/10 hover:border-white/20 transition-all group/nav"
+          >
+            <ChevronLeft size={24} className="text-white group-hover/nav:-translate-x-1 transition-transform" />
+          </Button>
+          <button
+            onClick={() => paginate(1)}
+            className="h-14 w-14 rounded-2xl bg-accent flex items-center justify-center shadow-[0_10px_30px_rgba(var(--accent),0.3)] hover:scale-110 active:scale-95 transition-all group/nav"
+          >
+            <ChevronRight size={24} className="text-white group-hover/nav:translate-x-1 transition-transform" />
+          </button>
+        </div>
       </div>
 
-      {/* Modern Indicators */}
-      <div className="absolute left-1/2 -translate-x-1/2 md:left-16 md:translate-x-0 bottom-8 flex gap-2.5 z-10 px-4 py-2 bg-background/20 backdrop-blur-md rounded-full border border-white/5">
-        {news.map((_, index) => (
-          <button
-            key={index}
-            onClick={() => {
-              setDirection(index > currentIndex ? 1 : -1);
-              setCurrentIndex(index);
-            }}
-            className={`h-1.5 transition-all duration-300 rounded-full ${index === currentIndex
-              ? "bg-accent w-10 shadow-lg shadow-accent/40"
-              : "bg-white/40 w-4 hover:bg-white/60"
-              }`}
-          />
-        ))}
-      </div>
+      <div className="absolute inset-0 pointer-events-none shadow-[inset_0_0_200px_rgba(0,0,0,0.6)] z-20" />
     </div>
   );
 }

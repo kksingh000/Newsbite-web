@@ -1,5 +1,5 @@
 import './globals.css';
-import { Montserrat, Inter, Fredoka } from 'next/font/google';
+import { Montserrat, Inter, Playfair_Display } from 'next/font/google';
 import type { Metadata } from 'next';
 import Script from 'next/script';
 import { Toaster } from 'sonner';
@@ -10,22 +10,22 @@ import { AppProviders } from '@/providers/AppProviders';
 
 // ✅ Fonts
 const montserrat = Montserrat({
-  weight: '700',
+  weight: ['400', '700', '900'],
   variable: '--font-montserrat',
   subsets: ['latin'],
   display: 'swap',
 });
 
 const inter = Inter({
-  weight: ['400', '500'],
+  weight: ['400', '500', '700'],
   variable: '--font-inter',
   subsets: ['latin'],
   display: 'swap',
 });
 
-const fredokaOne = Fredoka({
-  weight: '400',
-  variable: '--font-fredoka',
+const playfair = Playfair_Display({
+  weight: ['400', '700', '900'],
+  variable: '--font-serif',
   subsets: ['latin'],
   display: 'swap',
 });
@@ -128,7 +128,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
 
       <body
-        className={`${montserrat.variable} ${inter.variable} ${fredokaOne.variable} antialiased bg-background text-foreground font-sans`}
+        className={`${montserrat.variable} ${inter.variable} ${playfair.variable} antialiased bg-background text-foreground font-sans`}
         suppressHydrationWarning
       >
         <AppProviders>

@@ -3,10 +3,11 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Calendar, Clock, ArrowUpRight } from "lucide-react";
+import { Calendar, Clock, ArrowUpRight, Plus } from "lucide-react";
 import { Article } from "@/types/article";
 import { getImageUrl } from "@/lib/image-utils";
 import { OptimizedImage } from "@/components/ui/optimized-image";
+import { motion } from "framer-motion";
 
 interface ArticleCardProps {
   article: Article;
@@ -15,92 +16,99 @@ interface ArticleCardProps {
 
 const ArticleCard: React.FC<ArticleCardProps> = ({ article, className = "" }) => {
   return (
-    <article
-      className={`group relative bg-card text-card-foreground rounded-3xl overflow-hidden border border-border/50 hover:border-accent/30 hover:shadow-2xl hover:shadow-accent/5 transition-all duration-500 flex flex-col h-full ${className}`}
+    <motion.article
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      className={`group relative flex flex-col h-full bg-card border-none transition-all duration-700 ${className}`}
     >
-      {/* Image Container */}
-      <div className="relative aspect-[16/10] overflow-hidden">
-        <Link href={`/articles/${article.id}`} className="block h-full">
+      {/* Visual Header */}
+      <div className="relative aspect-[4/3] overflow-hidden rounded-[2rem] luxury-shadow">
+        <Link href={`/articles/${article.id}`} className="block h-full group/image">
           <OptimizedImage
             src={article.image_url}
             alt={article.title}
-            className="object-cover transition-transform duration-700 group-hover:scale-110"
+            className="object-cover transition-transform duration-[1.5s] ease-out group-hover/image:scale-110 group-hover/image:rotate-1"
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
           />
-          {/* Overlay on hover */}
-          <div className="absolute inset-0 bg-primary/0 group-hover:bg-primary/10 transition-colors duration-500" />
-        </Link>
 
-        {/* Category Tag Overlay */}
-        <div className="absolute top-4 left-4">
-          <span className="px-3 py-1 text-[10px] font-black uppercase tracking-widest rounded-full bg-background/80 backdrop-blur-md text-foreground border border-white/20 shadow-lg capitalize">
-            {article.category}
-          </span>
-        </div>
+          {/* Advanced Gradient Mask */}
+          <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/80 via-transparent to-transparent opacity-0 group-hover/image:opacity-100 transition-opacity duration-700" />
 
-        {/* Action Button Overlay */}
-        <div className="absolute bottom-4 right-4 translate-y-12 group-hover:translate-y-0 opacity-0 group-hover:opacity-100 transition-all duration-500">
-          <Link href={`/articles/${article.id}`}>
-            <div className="bg-accent p-2 rounded-xl shadow-xl shadow-accent/30 text-accent-foreground">
-              <ArrowUpRight size={20} />
+          {/* Floating Category */}
+          <div className="absolute top-6 left-6 z-20">
+            <span className="px-5 py-2 text-[9px] font-black uppercase tracking-[0.2em] rounded-full bg-white/90 dark:bg-zinc-950/90 backdrop-blur-xl text-foreground border border-white/20 shadow-2xl">
+              {article.category}
+            </span>
+          </div>
+
+          {/* Interaction Trigger */}
+          <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover/image:opacity-100 transition-all duration-700 transform scale-90 group-hover/image:scale-100">
+            <div className="w-14 h-14 bg-accent text-white rounded-full flex items-center justify-center shadow-[0_0_40px_rgba(var(--accent),0.5)]">
+              <Plus size={24} strokeWidth={3} className="group-hover/image:rotate-90 transition-transform duration-500" />
             </div>
-          </Link>
-        </div>
+          </div>
+        </Link>
       </div>
 
-      {/* Content Section */}
-      <div className="p-6 flex flex-col flex-grow">
-        <div className="flex items-center gap-4 mb-4 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-          <div className="flex items-center gap-1.5">
+      {/* Editorial Content */}
+      <div className="flex flex-col flex-grow pt-8 px-2">
+        {/* Meta Line */}
+        <div className="flex items-center gap-4 mb-4 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60">
+          <div className="flex items-center gap-2">
             <Calendar size={12} className="text-accent" />
             <span suppressHydrationWarning>
               {new Date(article.date).toLocaleDateString('en-US', {
-                month: 'short',
-                day: 'numeric',
-                year: 'numeric'
+                month: 'short', day: 'numeric'
               })}
             </span>
           </div>
-          <div className="flex items-center gap-1.5">
+          <div className="w-1 h-1 rounded-full bg-border" />
+          <div className="flex items-center gap-2">
             <Clock size={12} className="text-accent" />
             <span>{article.read_time}</span>
           </div>
         </div>
 
+        {/* Headline */}
         <Link href={`/articles/${article.id}`} className="group/title">
-          <h3 className="text-xl lg:text-2xl font-heading font-black mb-3 line-clamp-2 leading-tight group-hover/title:text-accent transition-colors duration-300">
+          <h3 className="text-2xl lg:text-3xl font-serif font-black mb-4 line-clamp-2 leading-[1.1] tracking-tight group-hover/title:text-accent transition-colors duration-500">
             {article.title}
           </h3>
         </Link>
 
-        <p className="text-sm font-medium text-muted-foreground mb-6 line-clamp-2 leading-relaxed flex-grow">
+        {/* Narrative Excerpt */}
+        <p className="text-sm font-medium text-muted-foreground/80 mb-8 line-clamp-2 leading-relaxed flex-grow font-sans">
           {article.subtitle}
         </p>
 
-        {/* Footer info */}
-        <div className="pt-6 mt-auto border-t border-border/50 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-full overflow-hidden border border-border bg-muted">
+        {/* Signature Line */}
+        <div className="flex items-center justify-between pt-6 border-t border-border/40">
+          <div className="flex items-center gap-3 group/author cursor-pointer">
+            <div className="w-9 h-9 rounded-full overflow-hidden border border-border/50 group-hover/author:border-accent group-hover/author:scale-105 transition-all duration-500 shadow-sm">
               <Image
                 src={getImageUrl(article.author_avatar)}
                 alt={article.author_name}
-                width={32}
-                height={32}
+                width={36}
+                height={36}
                 className="object-cover"
               />
             </div>
-            <span className="text-xs font-bold text-foreground/80">{article.author_name}</span>
+            <div className="flex flex-col">
+              <span className="text-[10px] font-black text-foreground/80 group-hover/author:text-accent transition-colors">{article.author_name}</span>
+              <span className="text-[8px] font-bold text-muted-foreground/40 uppercase tracking-widest leading-none">Senior Editor</span>
+            </div>
           </div>
 
           <Link
             href={`/articles/${article.id}`}
-            className="text-xs font-black uppercase tracking-widest text-accent hover:text-accent/80 transition-colors"
+            className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center text-secondary-foreground hover:bg-accent hover:text-white transition-all duration-500 shadow-sm"
           >
-            Read Story
+            <ArrowUpRight size={18} />
           </Link>
         </div>
       </div>
-    </article>
+    </motion.article>
   );
 };
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from 'react';
-import { ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ArrowRight, Zap, Clock, User as UserIcon } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -40,47 +40,47 @@ export const HeroCarousel = ({ articles = [] }: HeroCarouselProps) => {
 
   useEffect(() => {
     if (articles.length > 0) {
-      const interval = setInterval(goToNext, 6000);
+      const interval = setInterval(goToNext, 8000); // Slower for premium feel
       return () => clearInterval(interval);
     }
   }, [articles.length, goToNext]);
 
   if (articles.length === 0) {
     return (
-      <div className="w-full h-[60vh] flex items-center justify-center bg-muted rounded-3xl overflow-hidden border border-border/50">
-        <div className="text-muted-foreground font-semibold flex flex-col items-center gap-2">
-          <div className="w-12 h-12 rounded-full border-2 border-dashed border-muted-foreground/30 animate-spin" />
-          Preparing latest stories...
+      <div className="w-full h-[70vh] flex items-center justify-center bg-zinc-950 rounded-[2.5rem] overflow-hidden border border-white/5 shadow-2xl relative">
+        <div className="absolute inset-0 bg-[url('/noise.png')] opacity-[0.03] pointer-events-none" />
+        <div className="text-zinc-500 font-black uppercase tracking-[0.3em] flex flex-col items-center gap-6 text-[10px]">
+          <div className="w-16 h-16 rounded-2xl border-2 border-accent border-t-transparent animate-spin shadow-[0_0_20px_rgba(var(--accent),0.3)]" />
+          Synchronizing Stories
         </div>
       </div>
     );
   }
 
-  const variants = {
+  const slideVariants = {
     enter: (direction: number) => ({
-      x: direction > 0 ? 1000 : -1000,
       opacity: 0,
-      scale: 1.1
+      scale: 1.1,
+      filter: "blur(10px)",
     }),
     center: {
       zIndex: 1,
-      x: 0,
       opacity: 1,
       scale: 1,
+      filter: "blur(0px)",
       transition: {
-        x: { type: "spring", stiffness: 300, damping: 30 },
-        opacity: { duration: 0.4 },
-        scale: { duration: 0.6 }
+        duration: 0.8,
+        ease: [0.16, 1, 0.3, 1],
       }
     },
     exit: (direction: number) => ({
       zIndex: 0,
-      x: direction < 0 ? 1000 : -1000,
       opacity: 0,
-      scale: 0.9,
+      scale: 0.95,
+      filter: "blur(10px)",
       transition: {
-        x: { type: "spring", stiffness: 300, damping: 30 },
-        opacity: { duration: 0.4 }
+        duration: 0.8,
+        ease: [0.16, 1, 0.3, 1],
       }
     })
   };
@@ -88,121 +88,141 @@ export const HeroCarousel = ({ articles = [] }: HeroCarouselProps) => {
   const currentArticle = articles[currentIndex];
 
   return (
-    <div className="relative w-full h-[75vh] min-h-[500px] overflow-hidden rounded-3xl group shadow-2xl">
-      <AnimatePresence initial={false} custom={direction}>
+    <div className="relative w-full h-[85vh] min-h-[650px] overflow-hidden rounded-[3rem] group shadow-[0_40px_100px_-20px_rgba(0,0,0,0.4)] bg-zinc-950">
+      {/* Texture & Overlay Layers */}
+      <div className="absolute inset-0 z-10 bg-[url('/noise.png')] opacity-[0.02] pointer-events-none" />
+      <div className="absolute inset-0 z-10 bg-gradient-to-t from-zinc-950 via-zinc-950/40 to-transparent opacity-90" />
+      <div className="absolute inset-0 z-10 bg-gradient-to-r from-zinc-950 via-transparent to-transparent opacity-60 hidden lg:block" />
+
+      <AnimatePresence initial={false} custom={direction} mode="wait">
         <motion.div
           key={currentIndex}
           custom={direction}
-          variants={variants}
+          variants={slideVariants}
           initial="enter"
           animate="center"
           exit="exit"
           className="absolute inset-0"
         >
-          <div className="relative h-full w-full">
-            <Image
-              src={getImageUrl(currentArticle.image_url)}
-              alt={currentArticle.title}
-              fill
-              priority
-              sizes="100vw"
-              className="object-cover"
-            />
-            {/* Multi-layered gradient for better contrast */}
-            <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent" />
-            <div className="absolute inset-0 bg-gradient-to-r from-background/60 via-transparent to-transparent hidden lg:block" />
+          <div className="relative h-full w-full overflow-hidden">
+            <motion.div
+              animate={{ scale: [1, 1.05] }}
+              transition={{ duration: 8, ease: "linear" }}
+              className="absolute inset-0"
+            >
+              <Image
+                src={getImageUrl(currentArticle.image_url)}
+                alt={currentArticle.title}
+                fill
+                priority
+                sizes="100vw"
+                className="object-cover brightness-[0.85] contrast-[1.1]"
+              />
+            </motion.div>
 
-            <div className="absolute bottom-0 left-0 p-8 md:p-16 lg:p-20 w-full lg:w-3/4">
-              <motion.div
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3, duration: 0.6 }}
-              >
-                <div className="flex items-center gap-3 mb-6">
-                  <span className="px-4 py-1.5 text-xs font-black uppercase tracking-widest rounded-full bg-accent text-accent-foreground shadow-lg shadow-accent/30">
-                    {currentArticle.category}
-                  </span>
-                  <span className="text-sm font-semibold text-white/80 backdrop-blur-md px-3 py-1 rounded-full border border-white/20">
-                    {currentArticle.read_time} read
-                  </span>
-                </div>
-
-                <h2 className="text-4xl md:text-5xl lg:text-7xl font-heading font-black text-foreground mb-6 leading-[1.1] tracking-tighter">
-                  {currentArticle.title}
-                </h2>
-
-                <p className="text-lg md:text-xl font-medium text-muted-foreground mb-10 line-clamp-2 max-w-2xl leading-relaxed">
-                  {currentArticle.subtitle}
-                </p>
-
-                <div className="flex items-center gap-4">
-                  <Button
-                    asChild
-                    size="lg"
-                    className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-2xl px-8 py-7 text-lg font-bold shadow-xl shadow-primary/20 group/btn transition-all hover:scale-105 active:scale-95"
-                  >
-                    <Link href={`/articles/${currentArticle.id}`} className="flex items-center gap-2">
-                      Read Full Story
-                      <ArrowRight className="group-hover/btn:translate-x-1 transition-transform" />
-                    </Link>
-                  </Button>
-
-                  <div className="hidden sm:flex items-center gap-4 pl-6 border-l border-border/50">
-                    <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-background shadow-lg">
-                      <Image
-                        src={getImageUrl(currentArticle.author_avatar)}
-                        alt={currentArticle.author_name}
-                        width={48}
-                        height={48}
-                        className="object-cover"
-                      />
+            {/* CONTENT LAYER */}
+            <div className="absolute inset-0 z-20 flex flex-col justify-end p-8 md:p-20 lg:p-24">
+              <div className="max-w-[1400px] mx-auto w-full">
+                <motion.div
+                  initial={{ opacity: 0, y: 40 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.4, duration: 1, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  <div className="flex flex-wrap items-center gap-4 mb-8">
+                    <div className="px-5 py-2 text-[10px] font-black uppercase tracking-[0.3em] rounded-full bg-accent text-white shadow-[0_10px_30px_rgba(var(--accent),0.4)] flex items-center gap-2">
+                      <Zap size={10} fill="currentColor" />
+                      Breaking Section
                     </div>
-                    <div>
-                      <p className="text-sm font-bold text-foreground">{currentArticle.author_name}</p>
-                      <p className="text-xs text-muted-foreground font-medium">Verified Journalist</p>
+                    <div className="h-4 w-px bg-white/20" />
+                    <span className="text-[10px] font-black uppercase tracking-[0.2em] text-white/50">
+                      {currentArticle.category}
+                    </span>
+                    <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/5 backdrop-blur-md border border-white/10 text-[10px] font-bold text-white/70">
+                      <Clock size={12} className="text-accent" />
+                      {currentArticle.read_time} read
                     </div>
                   </div>
-                </div>
-              </motion.div>
+
+                  <h2 className="text-5xl md:text-7xl lg:text-8xl font-serif font-black text-white mb-8 leading-[0.95] tracking-tight max-w-5xl drop-shadow-2xl">
+                    {currentArticle.title}
+                  </h2>
+
+                  <p className="text-lg md:text-2xl font-medium text-zinc-400 mb-12 line-clamp-2 max-w-3xl leading-relaxed font-sans">
+                    {currentArticle.subtitle}
+                  </p>
+
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center gap-8">
+                    <Button
+                      asChild
+                      className="bg-white text-zinc-950 hover:bg-accent hover:text-white rounded-2xl px-10 py-8 text-xs font-black uppercase tracking-[0.2em] shadow-2xl transition-all duration-500 hover:scale-105 active:scale-95 group/btn border-none"
+                    >
+                      <Link href={`/articles/${currentArticle.id}`} className="flex items-center gap-3">
+                        Read Investigation
+                        <ArrowRight className="group-hover/btn:translate-x-2 transition-transform duration-500" />
+                      </Link>
+                    </Button>
+
+                    <div className="flex items-center gap-5 group/author cursor-pointer">
+                      <div className="relative">
+                        <div className="absolute -inset-1 bg-accent/20 rounded-full blur group-hover/author:opacity-100 transition-opacity opacity-0" />
+                        <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-white/10 shadow-2xl relative">
+                          <Image
+                            src={getImageUrl(currentArticle.author_avatar)}
+                            alt={currentArticle.author_name}
+                            width={56}
+                            height={56}
+                            className="object-cover group-hover/author:scale-110 transition-transform duration-700"
+                          />
+                        </div>
+                      </div>
+                      <div className="flex flex-col">
+                        <p className="text-sm font-black text-white group-hover/author:text-accent transition-colors">{currentArticle.author_name}</p>
+                        <p className="text-[9px] font-black uppercase tracking-widest text-white/30">Verified Reporter</p>
+                      </div>
+                    </div>
+                  </div>
+                </motion.div>
+              </div>
             </div>
           </div>
         </motion.div>
       </AnimatePresence>
 
-      {/* Navigation - Better visibility & hover states */}
-      <div className="absolute right-8 bottom-8 lg:bottom-20 flex gap-3 z-10">
-        <Button
-          variant="outline"
-          size="icon"
-          onClick={goToPrevious}
-          className="h-14 w-14 rounded-2xl bg-background/50 backdrop-blur-xl border-border/50 hover:bg-background hover:scale-110 active:scale-90 transition-all shadow-xl"
-        >
-          <ChevronLeft size={24} />
-        </Button>
-        <Button
-          variant="outline"
-          size="icon"
-          onClick={goToNext}
-          className="h-14 w-14 rounded-2xl bg-background/50 backdrop-blur-xl border-border/50 hover:bg-background hover:scale-110 active:scale-90 transition-all shadow-xl"
-        >
-          <ChevronRight size={24} />
-        </Button>
+      {/* CONTROLS: THE COMMAND STATION */}
+      <div className="absolute right-8 md:right-16 bottom-12 md:bottom-20 flex items-center gap-6 z-30">
+        <div className="flex flex-col items-end gap-2 pr-6 border-r border-white/10">
+          <span className="text-[10px] font-black tracking-[0.2em] text-white/40 uppercase">Journal {currentIndex + 1} of {articles.length}</span>
+          <div className="flex gap-1.5">
+            {articles.map((_, i) => (
+              <button
+                key={i}
+                onClick={() => goToSlide(i)}
+                className={`h-0.5 transition-all duration-500 rounded-full ${i === currentIndex ? "bg-accent w-8" : "bg-white/10 w-4 hover:bg-white/30"}`}
+              />
+            ))}
+          </div>
+        </div>
+
+        <div className="flex gap-2">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={goToPrevious}
+            className="h-14 w-14 rounded-2xl bg-white/5 backdrop-blur-2xl border border-white/5 hover:bg-white/10 hover:border-white/20 transition-all group/nav"
+          >
+            <ChevronLeft size={24} className="text-white group-hover/nav:-translate-x-1 transition-transform" />
+          </Button>
+          <button
+            onClick={goToNext}
+            className="h-14 w-14 rounded-2xl bg-accent flex items-center justify-center shadow-[0_10px_30px_rgba(var(--accent),0.3)] hover:scale-110 active:scale-95 transition-all group/nav"
+          >
+            <ChevronRight size={24} className="text-white group-hover/nav:translate-x-1 transition-transform" />
+          </button>
+        </div>
       </div>
 
-      {/* Modern Indicators */}
-      <div className="absolute left-1/2 -translate-x-1/2 lg:left-auto lg:translate-x-0 lg:right-auto lg:left-20 bottom-4 lg:bottom-8 flex gap-2 z-10 px-4 py-2 bg-background/20 backdrop-blur-md rounded-full border border-white/10">
-        {articles.map((_, index) => (
-          <button
-            key={index}
-            onClick={() => goToSlide(index)}
-            className={`h-1.5 transition-all duration-300 rounded-full ${index === currentIndex
-              ? "bg-accent w-10 shadow-lg shadow-accent/40"
-              : "bg-white/40 w-4 hover:bg-white/60"
-              }`}
-            aria-label={`Story ${index + 1}`}
-          />
-        ))}
-      </div>
+      {/* Viewport Vignette */}
+      <div className="absolute inset-0 pointer-events-none shadow-[inset_0_0_200px_rgba(0,0,0,0.6)] z-20" />
     </div>
   );
 };
