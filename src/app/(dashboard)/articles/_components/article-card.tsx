@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Calendar, Clock, ArrowUpRight } from "lucide-react";
 import { Article } from "@/types/article";
 import { getImageUrl } from "@/lib/image-utils";
+import { OptimizedImage } from "@/components/ui/optimized-image";
 
 interface ArticleCardProps {
   article: Article;
@@ -13,8 +14,6 @@ interface ArticleCardProps {
 }
 
 const ArticleCard: React.FC<ArticleCardProps> = ({ article, className = "" }) => {
-  const [imgSrc, setImgSrc] = useState(getImageUrl(article.image_url));
-
   return (
     <article
       className={`group relative bg-card text-card-foreground rounded-3xl overflow-hidden border border-border/50 hover:border-accent/30 hover:shadow-2xl hover:shadow-accent/5 transition-all duration-500 flex flex-col h-full ${className}`}
@@ -22,11 +21,9 @@ const ArticleCard: React.FC<ArticleCardProps> = ({ article, className = "" }) =>
       {/* Image Container */}
       <div className="relative aspect-[16/10] overflow-hidden">
         <Link href={`/articles/${article.id}`} className="block h-full">
-          <Image
-            src={imgSrc}
+          <OptimizedImage
+            src={article.image_url}
             alt={article.title}
-            fill
-            onError={() => setImgSrc('/placeholder.jpg')}
             className="object-cover transition-transform duration-700 group-hover:scale-110"
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
           />
@@ -36,7 +33,7 @@ const ArticleCard: React.FC<ArticleCardProps> = ({ article, className = "" }) =>
 
         {/* Category Tag Overlay */}
         <div className="absolute top-4 left-4">
-          <span className="px-3 py-1 text-[10px] font-black uppercase tracking-widest rounded-full bg-background/80 backdrop-blur-md text-foreground border border-white/20 shadow-lg">
+          <span className="px-3 py-1 text-[10px] font-black uppercase tracking-widest rounded-full bg-background/80 backdrop-blur-md text-foreground border border-white/20 shadow-lg capitalize">
             {article.category}
           </span>
         </div>

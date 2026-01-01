@@ -4,10 +4,9 @@ import Link from 'next/link';
 import { BookmarkIcon, Share2, Clock, User, ArrowUpRight, MessageSquare, Twitter, Facebook, Linkedin } from 'lucide-react';
 import { useTextSize } from '@/context/TextSizeContext';
 import { useBookmarks } from '@/context/BookmarkContext';
-import Image from 'next/image';
+import { OptimizedImage } from '@/components/ui/optimized-image';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
-import { getImageUrl } from '@/lib/image-utils';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -71,7 +70,6 @@ const NewsCard: React.FC<NewsCardProps> = ({ article, className }) => {
   };
 
   const bookmarked = isBookmarked(article.id);
-  const imageSrc = getImageUrl(article.image_url) || '/placeholder.jpg';
 
   return (
     <article
@@ -82,10 +80,9 @@ const NewsCard: React.FC<NewsCardProps> = ({ article, className }) => {
     >
       {/* Image Section */}
       <div className="relative aspect-[16/10] overflow-hidden">
-        <Image
-          src={imageSrc}
+        <OptimizedImage
+          src={article.image_url}
           alt={article.title}
-          fill
           className="object-cover transition-transform duration-700 group-hover:scale-110"
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
         />

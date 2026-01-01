@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { api } from '@/lib/api';
+import useSWR from 'swr';
+import { newsService } from '@/services/news.service';
 import NewsCard from './NewsCard';
 import { Button } from '@/components/ui/button';
 import { RefreshCw, LayoutGrid, List } from 'lucide-react';
@@ -27,54 +27,25 @@ interface NewsFeedProps {
 }
 
 const NewsFeed: React.FC<NewsFeedProps> = ({ filters }) => {
-  const [newsItems, setNewsItems] = useState<News[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const { data: newsData, error, isLoading } = useSWR(
+    ['news-feed', filters.category],
+    () => newsService.getAllNews({
+      category: filters.category === 'All' ? undefined : filters.category,
+      limit: 20
+    })
+  );
 
-  useEffect(() => {
-    const fetchNews = async () => {
-      setIsLoading(true);
-      setError(null);
-
-      try {
-        const response = await api.get('/news');
-        const responseData = response.data;
-        const data: News[] = Array.isArray(responseData) ? responseData : (responseData.data || []);
-
-        const formattedNews = data
-          .filter((item) => item.is_published)
-          .map((item) => ({
-            ...item,
-            timeAgo: new Date(item.published_at || item.created_at).toLocaleDateString('en-US', {
-              month: 'short',
-              day: 'numeric',
-              year: 'numeric',
-            })
-          }));
-
-        let filteredNews = formattedNews;
-
-        if (filters.category && filters.category !== 'All') {
-          filteredNews = filteredNews.filter((item) =>
-            item.category?.toLowerCase() === filters.category.toLowerCase()
-          );
-        }
-
-        // Sort by date descending
-        filteredNews.sort((a, b) =>
-          new Date(b.published_at || b.created_at).getTime() -
-          new Date(a.published_at || a.created_at).getTime()
-        );
-
-        setNewsItems(filteredNews);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to load news');
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    fetchNews();
-  }, [filters]);
+  const newsItems: News[] = (newsData || [])
+    .filter((item) => item.is_published)
+    .map((item) => ({
+      ...item,
+      category: typeof item.category === 'object' ? (item.category as any)?.name : item.category, // Handle both cases safer
+      timeAgo: new Date(item.published_at || item.created_at).toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      })
+    })) as News[]; // Cast safely
 
   if (isLoading) {
     return (

@@ -4,10 +4,20 @@ import { api } from '@/lib/api';
 import { News } from '@/types/news';
 
 export const newsService = {
-    async getAllNews() {
+    async getAllNews(params?: any) {
         try {
-            const response = await api.get<{ data: News[] }>('/news');
-            return response.data.data;
+            const queryParams = new URLSearchParams();
+            if (params) {
+                Object.entries(params).forEach(([key, value]) => {
+                    if (value !== undefined && value !== null && value !== '') {
+                        queryParams.append(key, String(value));
+                    }
+                });
+            }
+            const queryString = queryParams.toString() ? `?${queryParams.toString()}` : '';
+
+            const response = await api.get<{ data: News[], pagination?: any }>(`/news${queryString}`);
+            return Array.isArray(response.data) ? response.data : (response.data.data || []);
         } catch (error) {
             console.error('Failed to fetch news:', error);
             return [];

@@ -2,7 +2,7 @@ import useSWR from 'swr';
 import { articlesService } from '@/services/articles.service';
 
 export function useArticles() {
-    const { data, error, isLoading } = useSWR('/articles', articlesService.getArticles);
+    const { data, error, isLoading } = useSWR('/articles', () => articlesService.getArticles({}));
 
     return {
         articles: data,

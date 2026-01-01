@@ -53,6 +53,11 @@ api.interceptors.response.use(
         }
 
         // Handle global errors here
+        // Check custom config property 'suppressError'
+        if ((config as any)?.suppressError) {
+            return Promise.reject(error);
+        }
+
         console.error('[API Error]', error.response?.data || error.message);
         return Promise.reject(error);
     }

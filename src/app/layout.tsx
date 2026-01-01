@@ -13,18 +13,21 @@ const montserrat = Montserrat({
   weight: '700',
   variable: '--font-montserrat',
   subsets: ['latin'],
+  display: 'swap',
 });
 
 const inter = Inter({
   weight: ['400', '500'],
   variable: '--font-inter',
   subsets: ['latin'],
+  display: 'swap',
 });
 
 const fredokaOne = Fredoka({
   weight: '400',
   variable: '--font-fredoka',
   subsets: ['latin'],
+  display: 'swap',
 });
 
 // ✅ Metadata (SEO Optimized)

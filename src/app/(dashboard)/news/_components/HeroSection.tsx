@@ -1,12 +1,14 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { api } from '@/lib/api';
-import Image from 'next/image';
-import { ChevronLeft, ChevronRight, ArrowRight, Clock, Zap } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import useSWR from 'swr';
+import { newsService } from '@/services/news.service';
+import { OptimizedImage } from '@/components/ui/optimized-image';
 import { motion, AnimatePresence } from 'framer-motion';
-import { getImageUrl } from '@/lib/image-utils';
+import { Button } from '@/components/ui/button';
+import { Clock } from 'lucide-react';
+import { Zap } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface NewsItem {
   id: number;
@@ -20,34 +22,16 @@ interface NewsItem {
 }
 
 export default function HeroSection() {
-  const [news, setNews] = useState<NewsItem[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [direction, setDirection] = useState(0);
-  const [isLoading, setIsLoading] = useState(true);
 
-  const fetchNews = useCallback(async () => {
-    try {
-      const response = await api.get('/news');
-      const json = response.data;
-      const data = Array.isArray(json) ? json : (json.data || []);
+  const { data: rawNews = [], isLoading } = useSWR('hero-news', () => newsService.getAllNews({
+    limit: 5,
+    sort: 'published_at',
+    order: 'desc'
+  }));
 
-      const publishedNews = data
-        .filter((item: NewsItem) => item.is_published)
-        .sort((a: NewsItem, b: NewsItem) =>
-          new Date(b.published_at || b.created_at).getTime() -
-          new Date(a.published_at || a.created_at).getTime()
-        );
-      setNews(publishedNews.slice(0, 5));
-    } catch (error) {
-      console.error('Error fetching news:', error);
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    fetchNews();
-  }, [fetchNews]);
+  const news: NewsItem[] = rawNews.filter((item: any) => item.is_published);
 
   const paginate = useCallback((newDirection: number) => {
     setDirection(newDirection);
@@ -115,12 +99,13 @@ export default function HeroSection() {
           className="absolute inset-0"
         >
           <div className="relative h-full w-full">
-            <Image
-              src={getImageUrl(current.image_url)}
+            <OptimizedImage
+              src={current.image_url}
               alt={current.title}
               fill
               className="object-cover opacity-60"
-              priority
+              priority={true}
+              sizes="100vw"
             />
             {/* Multi-layered Gradients */}
             <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent" />

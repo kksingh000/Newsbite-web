@@ -7,21 +7,30 @@ export const articlesService = {
             const queryParams = new URLSearchParams(params as Record<string, string>);
             const queryString = params ? '?' + queryParams.toString() : '';
 
-            // 1. Fetch Articles
+            // Parallel execution for better performance
+            const fetchArticles = api.get<{ data: Article[], pagination: any }>(`/articles${queryString}`);
+
+            // Only fetch news if no category is selected (All view) or if specifically requested
+            const shouldFetchNews = !params?.category;
+            const fetchNews = shouldFetchNews
+                ? api.get<{ data: any[] }>(`/news${queryString}`)
+                : Promise.resolve(null);
+
+            const [articlesResult, newsResult] = await Promise.allSettled([fetchArticles, fetchNews]);
+
             let articles: Article[] = [];
-            try {
-                const response = await api.get<{ data: Article[], pagination: any }>(`/articles${queryString}`);
-                articles = response.data.data;
-            } catch (err) {
-                console.warn('Failed to fetch articles, checking news fallback...');
+
+            // Process Articles Result
+            if (articlesResult.status === 'fulfilled') {
+                articles = articlesResult.value.data.data;
+            } else {
+                console.warn('Failed to fetch articles');
             }
 
-            // 2. Fetch News and merge if no articles or for "all" search
-            if (articles.length === 0 || !params?.category) {
+            // Process News Result and Merge
+            if (shouldFetchNews && newsResult.status === 'fulfilled' && newsResult.value) {
                 try {
-                    const newsResponse = await api.get<{ data: any[] }>(`/news${queryString}`);
-                    const newsList = newsResponse.data.data || [];
-
+                    const newsList = newsResult.value.data.data || [];
                     const mappedNews = newsList.map((n: any) => ({
                         id: n.id,
                         title: n.title,
@@ -41,8 +50,8 @@ export const articlesService = {
                     articles = [...articles, ...mappedNews].sort((a, b) =>
                         new Date(b.date).getTime() - new Date(a.date).getTime()
                     );
-                } catch (newsErr) {
-                    // console.error('Failed to fetch news fallback:', newsErr);
+                } catch (e) {
+                    console.error('Error mapping news data', e);
                 }
             }
 
@@ -61,7 +70,7 @@ export const articlesService = {
             if (isUUID) {
                 // 1. Try finding in Articles DB (Standard)
                 try {
-                    const response = await api.get(`/articles/${slug}`);
+                    const response = await api.get(`/articles/${slug}`, { suppressError: true } as any);
                     // Handle unwrapped response from backend getById
                     const article = (response.data as any).data || response.data;
                     if (article && article.id) return article;
