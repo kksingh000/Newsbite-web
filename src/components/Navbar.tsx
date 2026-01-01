@@ -2,7 +2,7 @@
 
 import type React from "react"
 import { useState, useEffect } from "react"
-import { Menu, X, Bell, User as UserIcon, Shield, Search, Globe, TrendingUp } from "lucide-react"
+import { Menu, X, Bell, User as UserIcon, Shield, Search, Globe, TrendingUp, FileText } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { ModeToggle } from "@/components/mode-toggle"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
@@ -84,14 +84,14 @@ const Navbar: React.FC<NavbarProps> = ({ categories }) => {
             </div>
           </div>
           <div className="flex items-center gap-6">
-            <div className="flex items-center gap-2 text-[10px] font-bold text-zinc-500 hover:text-white transition-colors cursor-pointer">
+            <Link href="/articles" className="flex items-center gap-2 text-[10px] font-bold text-zinc-500 hover:text-white transition-colors cursor-pointer">
+              <FileText size={12} />
+              <span>Articles</span>
+            </Link>
+            <Link href="/news" className="flex items-center gap-2 text-[10px] font-bold text-zinc-500 hover:text-white transition-colors cursor-pointer">
               <Globe size={12} />
-              <span>International Edition</span>
-            </div>
-            <div className="flex items-center gap-2 text-[10px] font-bold text-zinc-500 hover:text-white transition-colors cursor-pointer">
-              <TrendingUp size={12} />
-              <span>Trending Now</span>
-            </div>
+              <span>News</span>
+            </Link>
           </div>
         </div>
       </div>
