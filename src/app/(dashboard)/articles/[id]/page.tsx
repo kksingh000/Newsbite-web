@@ -2,7 +2,6 @@ import { articlesService } from "@/services/articles.service";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import { Metadata } from "next";
-import DOMPurify from "isomorphic-dompurify";
 import { getImageUrl } from "@/lib/image-utils";
 import Link from "next/link";
 

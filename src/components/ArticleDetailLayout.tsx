@@ -1,7 +1,6 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import DOMPurify from "isomorphic-dompurify";
 import { getImageUrl } from "@/lib/image-utils";
 import { LayoutSection } from "@/components/LayoutSection";
 import { ShareButtons } from "@/components/ShareButtons";
@@ -224,7 +223,7 @@ export function ArticleDetailLayout({ data, meta }: ArticleDetailLayoutProps) {
                             prose-img:rounded-sm prose-img:shadow-2xl prose-img:border prose-img:border-border/40
                             selection:bg-accent/20 selection:text-accent"
                             dangerouslySetInnerHTML={{
-                                __html: DOMPurify.sanitize(data.content),
+                                __html: data.content,
                             }}
                         />
 
