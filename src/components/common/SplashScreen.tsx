@@ -17,105 +17,134 @@ export const SplashScreen = () => {
             initial={{ opacity: 1 }}
             exit={{
                 opacity: 0,
-                scale: 1.05,
-                transition: { duration: 0.5, ease: "easeInOut" }
+                transition: { duration: 0.8, ease: [0.43, 0.13, 0.23, 0.96] }
             }}
-            className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-background overflow-hidden"
+            className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-zinc-950 overflow-hidden"
         >
-            {/* Background Decorative Blobs */}
-            <div className="absolute inset-0 -z-10 overflow-hidden pointer-events-none">
-                <motion.div
-                    animate={{
-                        scale: [1, 1.1, 1],
-                        opacity: [0.1, 0.15, 0.1]
+            {/* --- BACKGROUND LAYER: GRID & DATA --- */}
+            <div className="absolute inset-0 z-0">
+                {/* Subtle Information Grid */}
+                <div
+                    className="absolute inset-0 opacity-[0.03]"
+                    style={{
+                        backgroundImage: `linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px)`,
+                        backgroundSize: '40px 40px'
                     }}
-                    transition={{ repeat: Infinity, duration: 10, ease: "easeInOut" }}
-                    className="absolute -top-40 -left-40 w-[500px] h-[500px] bg-accent/20 rounded-full blur-[120px]"
                 />
+
+                {/* Moving Scanline Pulse */}
                 <motion.div
-                    animate={{
-                        scale: [1, 1.1, 1],
-                        opacity: [0.05, 0.1, 0.05]
-                    }}
-                    transition={{ repeat: Infinity, duration: 12, ease: "easeInOut", delay: 1 }}
-                    className="absolute -bottom-40 -right-40 w-[600px] h-[600px] bg-muted/30 rounded-full blur-[140px]"
+                    animate={{ y: ['-100%', '200%'] }}
+                    transition={{ duration: 4, repeat: Infinity, ease: "linear" }}
+                    className="absolute inset-x-0 h-40 bg-gradient-to-b from-transparent via-accent/10 to-transparent z-10 pointer-events-none"
                 />
+
+                {/* Subtle Product Connection: Headline Stream */}
+                <div className="absolute inset-0 overflow-hidden opacity-[0.02] flex flex-col justify-around pointer-events-none">
+                    {[1, 2, 3].map((i) => (
+                        <motion.div
+                            key={i}
+                            initial={{ x: i % 2 === 0 ? '100%' : '-100%' }}
+                            animate={{ x: i % 2 === 0 ? '-100%' : '100%' }}
+                            transition={{ duration: 25 + (i * 5), repeat: Infinity, ease: "linear" }}
+                            className="text-4xl md:text-6xl font-black whitespace-nowrap text-white uppercase tracking-tighter"
+                        >
+                            VERIFIED NEWS • DEEP INVESTIGATIONS • GLOBAL INSIGHTS • REAL TIME ALERTS •
+                        </motion.div>
+                    ))}
+                </div>
             </div>
 
-            <div className="flex flex-col items-center relative z-10">
-                {/* Logo Box */}
-                <div className="relative mb-8">
-                    {/* Pulsing Rings */}
-                    {[1, 2].map((i) => (
+            {/* --- LOGO LAYER: THE HEARTBEAT --- */}
+            <div className="relative z-20 flex flex-col items-center">
+                <div className="relative mb-10">
+                    {/* Synchronized Pulse Waves */}
+                    {[0.6, 1.2, 1.8].map((delay, i) => (
                         <motion.div
                             key={i}
                             initial={{ scale: 0.8, opacity: 0 }}
-                            animate={{ scale: 2.2, opacity: 0 }}
+                            animate={{ scale: 2.8, opacity: 0 }}
                             transition={{
                                 repeat: Infinity,
-                                duration: 1.5,
+                                duration: 2.4,
                                 ease: "easeOut",
-                                delay: i * 0.5
+                                delay
                             }}
-                            className="absolute inset-0 border-2 border-accent/40 rounded-[2.5rem]"
+                            className="absolute inset-0 border border-accent/30 rounded-[2.5rem]"
                         />
                     ))}
 
+                    {/* Logo Body */}
                     <motion.div
-                        initial={{ scale: 0.2, opacity: 0 }}
-                        animate={{ scale: 1, opacity: 1 }}
+                        initial={{ scale: 0.8, opacity: 0, y: 20 }}
+                        animate={{ scale: 1, opacity: 1, y: 0 }}
                         transition={{
                             type: "spring",
-                            stiffness: 100,
-                            damping: 10,
-                            duration: 0.6
+                            stiffness: 150,
+                            damping: 15,
+                            duration: 0.8
                         }}
-                        className="w-28 h-28 bg-accent rounded-[2rem] flex items-center justify-center shadow-[0_10px_30px_rgba(235,33,46,0.4)] relative z-10"
+                        className="w-24 h-24 md:w-28 md:h-28 bg-gradient-to-br from-accent to-red-700 rounded-[2rem] flex items-center justify-center shadow-[0_20px_50px_rgba(235,33,46,0.3)] relative group ring-1 ring-white/10"
                     >
-                        <span className="text-white font-heading font-black text-6xl select-none">N</span>
+                        <span className="text-white font-heading font-black text-6xl md:text-7xl select-none drop-shadow-2xl">N</span>
+
+                        {/* Internal Logo Glow */}
+                        <div className="absolute inset-0 bg-white/10 rounded-[2rem] animate-pulse" />
                     </motion.div>
                 </div>
 
-                {/* Text Animation */}
-                <div className="flex flex-col items-center gap-3">
+                {/* --- BRANDING LAYER --- */}
+                <div className="flex flex-col items-center text-center space-y-4">
                     <motion.div
-                        initial={{ y: 20, opacity: 0 }}
-                        animate={{ y: 0, opacity: 1 }}
-                        transition={{ delay: 0.3, duration: 0.5 }}
-                        className="text-center"
+                        initial={{ opacity: 0, filter: "blur(10px)" }}
+                        animate={{ opacity: 1, filter: "blur(0px)" }}
+                        transition={{ delay: 0.4, duration: 0.8 }}
                     >
-                        <h1 className="text-4xl md:text-5xl font-heading font-black tracking-tighter text-foreground select-none">
-                            NEWS<span className="text-accent">BITE</span>
+                        <h1 className="text-4xl md:text-6xl font-heading font-black tracking-tighter text-white select-none">
+                            NEWS<span className="text-accent inline-block">BITE</span>
                         </h1>
                     </motion.div>
 
                     <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        transition={{ delay: 0.6, duration: 0.5 }}
-                        className="border-y border-border/60 py-1.5 px-3"
+                        initial={{ scaleX: 0, opacity: 0 }}
+                        animate={{ scaleX: 1, opacity: 1 }}
+                        transition={{ delay: 0.6, duration: 1, ease: "circOut" }}
+                        className="flex items-center gap-4"
                     >
-                        <p className="text-[10px] md:text-[11px] font-bold uppercase tracking-[0.4em] text-muted-foreground whitespace-nowrap select-none">
-                            The pulse of the nation
-                        </p>
+                        <div className="h-[1px] w-8 md:w-12 bg-gradient-to-r from-transparent to-accent" />
+                        <span className="text-[9px] md:text-[11px] font-black uppercase tracking-[0.5em] text-zinc-400 whitespace-nowrap">
+                            The Pulse of the nation
+                        </span>
+                        <div className="h-[1px] w-8 md:w-12 bg-gradient-to-l from-transparent to-accent" />
                     </motion.div>
                 </div>
             </div>
 
-            {/* Bottom Progress  */}
-            <div className="absolute bottom-20 flex flex-col items-center gap-3">
-                <div className="w-48 h-[2px] bg-muted/40 rounded-full overflow-hidden">
+            {/* --- LOADING LAYER: MINIMAL & PRO --- */}
+            <div className="absolute bottom-20 z-20 flex flex-col items-center gap-4">
+                <div className="w-40 md:w-56 h-[1.5px] bg-white/[0.05] rounded-full overflow-hidden relative">
                     <motion.div
                         initial={{ x: "-100%" }}
-                        animate={{ x: "0%" }}
+                        animate={{ x: "100%" }}
                         transition={{
-                            duration: 1.2,
+                            duration: 1.8,
+                            repeat: Infinity,
                             ease: "easeInOut",
                         }}
-                        className="w-full h-full bg-accent"
+                        className="absolute inset-0 w-1/2 h-full bg-gradient-to-r from-transparent via-accent to-transparent"
                     />
                 </div>
+                <motion.span
+                    animate={{ opacity: [0.3, 0.6, 0.3] }}
+                    transition={{ duration: 2, repeat: Infinity }}
+                    className="text-[8px] font-black uppercase tracking-[0.2em] text-zinc-500"
+                >
+                    NOTHING BLUFF • NOTHING BIASED
+                </motion.span>
             </div>
+
+            {/* Viewport Vignette for depth */}
+            <div className="absolute inset-0 pointer-events-none shadow-[inset_0_0_150px_rgba(0,0,0,0.8)] z-30" />
         </motion.div>
     );
 };

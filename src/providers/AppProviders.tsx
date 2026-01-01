@@ -15,7 +15,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
         // Simulate a minimum loading time for the splash screen
         const timer = setTimeout(() => {
             setIsLoading(false);
-        }, 1200);
+        }, 2000);
 
         return () => clearTimeout(timer);
     }, []);
