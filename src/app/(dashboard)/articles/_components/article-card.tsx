@@ -8,6 +8,7 @@ import { Article } from "@/types/article";
 import { getImageUrl } from "@/lib/image-utils";
 import { OptimizedImage } from "@/components/ui/optimized-image";
 import { motion } from "framer-motion";
+import { cn } from "@/lib/utils";
 
 interface ArticleCardProps {
   article: Article;
@@ -20,10 +21,13 @@ const ArticleCard: React.FC<ArticleCardProps> = ({ article, className = "" }) =>
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
-      className={`group relative flex flex-col h-full bg-card border-none transition-all duration-700 ${className}`}
+      className={cn(
+        "group relative flex flex-col h-full bg-card rounded-[2.5rem] luxury-shadow p-5 transition-all duration-700",
+        className
+      )}
     >
       {/* Visual Header */}
-      <div className="relative aspect-[4/3] overflow-hidden rounded-[2rem] luxury-shadow">
+      <div className="relative aspect-[4/3] overflow-hidden rounded-[2rem] bg-zinc-900/5 mb-8">
         <Link href={`/articles/${article.id}`} className="block h-full group/image">
           <OptimizedImage
             src={article.image_url}
@@ -46,7 +50,7 @@ const ArticleCard: React.FC<ArticleCardProps> = ({ article, className = "" }) =>
       </div>
 
       {/* Editorial Content */}
-      <div className="flex flex-col flex-grow pt-8 px-2">
+      <div className="flex flex-col flex-grow pt-2 px-2">
         {/* Meta Line */}
         <div className="flex items-center gap-4 mb-4 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60">
           <div className="flex items-center gap-2">

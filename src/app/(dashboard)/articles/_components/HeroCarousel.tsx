@@ -88,7 +88,7 @@ export const HeroCarousel = ({ articles = [] }: HeroCarouselProps) => {
   const currentArticle = articles[currentIndex];
 
   return (
-    <div className="relative w-full h-[85vh] min-h-[650px] overflow-hidden rounded-[3rem] group shadow-[0_40px_100px_-20px_rgba(0,0,0,0.4)] bg-zinc-950">
+    <div className="relative w-full h-[85vh] min-h-[650px] overflow-hidden rounded-[3rem] group shadow-[0_40px_100px_-20px_rgba(0,0,0,0.4)] bg-zinc-950" style={{ transform: 'translateZ(0)' }}>
       {/* Texture & Overlay Layers */}
       <div className="absolute inset-0 z-10 bg-[url('/noise.png')] opacity-[0.02] pointer-events-none" />
       <div className="absolute inset-0 z-10 bg-gradient-to-t from-zinc-950 via-zinc-950/40 to-transparent opacity-90" />
@@ -131,7 +131,7 @@ export const HeroCarousel = ({ articles = [] }: HeroCarouselProps) => {
                   <div className="flex flex-wrap items-center gap-4 mb-8">
                     <div className="px-5 py-2 text-[10px] font-black uppercase tracking-[0.3em] rounded-full bg-accent text-white shadow-[0_10px_30px_rgba(var(--accent),0.4)] flex items-center gap-2">
                       <Zap size={10} fill="currentColor" />
-                      Breaking Section
+                      Trending Now
                     </div>
                     <div className="h-4 w-px bg-white/20" />
                     <span className="text-[10px] font-black uppercase tracking-[0.2em] text-white/50">
@@ -177,7 +177,7 @@ export const HeroCarousel = ({ articles = [] }: HeroCarouselProps) => {
                       </div>
                       <div className="flex flex-col">
                         <p className="text-sm font-black text-white group-hover/author:text-accent transition-colors">{currentArticle.author_name}</p>
-                        <p className="text-[9px] font-black uppercase tracking-widest text-white/30">Verified Reporter</p>
+                        <p className="text-[9px] font-black uppercase tracking-widest text-white/30">Staff Reporter</p>
                       </div>
                     </div>
                   </div>
@@ -191,7 +191,7 @@ export const HeroCarousel = ({ articles = [] }: HeroCarouselProps) => {
       {/* CONTROLS: THE COMMAND STATION */}
       <div className="absolute right-8 md:right-16 bottom-12 md:bottom-20 flex items-center gap-6 z-30">
         <div className="flex flex-col items-end gap-2 pr-6 border-r border-white/10">
-          <span className="text-[10px] font-black tracking-[0.2em] text-white/40 uppercase">Journal {currentIndex + 1} of {articles.length}</span>
+          <span className="text-[10px] font-black tracking-[0.2em] text-white/40 uppercase">Article {currentIndex + 1} of {articles.length}</span>
           <div className="flex gap-1.5">
             {articles.map((_, i) => (
               <button

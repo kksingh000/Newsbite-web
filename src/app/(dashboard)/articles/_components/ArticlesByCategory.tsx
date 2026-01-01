@@ -54,7 +54,6 @@ export function ArticlesByCategory({
           <ArticleCard
             key={`${category}-${article.id}`}
             article={article as Article}
-            className="bg-card rounded-xl shadow-md p-4 max-w-sm mx-auto transition-opacity duration-300 hover:shadow-lg"
           />
         ))}
       </div>

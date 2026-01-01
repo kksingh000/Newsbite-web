@@ -78,12 +78,12 @@ const NewsCard: React.FC<NewsCardProps> = ({ article, className }) => {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       className={cn(
-        "group relative bg-card border-none flex flex-col h-full transition-all duration-700",
+        "group relative bg-card rounded-[2.5rem] luxury-shadow p-5 flex flex-col h-full transition-all duration-700",
         className
       )}
     >
-      {/* Cinematic Visual Shell */}
-      <div className="relative aspect-[1.1] overflow-hidden rounded-[2.5rem] luxury-shadow mb-6">
+      {/* Visual Header */}
+      <div className="relative aspect-[4/3] overflow-hidden rounded-[2rem] bg-zinc-900/5 mb-8">
         <OptimizedImage
           src={article.image_url}
           alt={article.title}
@@ -96,7 +96,7 @@ const NewsCard: React.FC<NewsCardProps> = ({ article, className }) => {
 
         {/* News Badge */}
         <div className="absolute top-8 left-8 z-20">
-          <span className="px-4 py-2 text-[9px] font-black uppercase tracking-[0.3em] rounded-full bg-accent text-white shadow-2xl">
+          <span className="px-5 py-2 text-[9px] font-black uppercase tracking-[0.2em] rounded-full bg-white/90 dark:bg-zinc-950/90 backdrop-blur-xl text-foreground border border-white/20 shadow-2xl">
             {article.category || 'Global News'}
           </span>
         </div>
@@ -104,7 +104,7 @@ const NewsCard: React.FC<NewsCardProps> = ({ article, className }) => {
       </div>
 
       {/* Narrative Shell */}
-      <div className="flex flex-col flex-grow px-2">
+      <div className="flex flex-col flex-grow pt-2 px-2">
         <div className="flex items-center gap-4 mb-4 text-[9px] font-black uppercase tracking-[0.2em] text-muted-foreground/60">
           <div className="flex items-center gap-2">
             <Clock size={14} className="text-accent" />
