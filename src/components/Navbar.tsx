@@ -146,7 +146,7 @@ const Navbar: React.FC<NavbarProps> = ({ categories }) => {
                       <Avatar className="h-9 w-9 border border-border shadow-sm">
                         <AvatarImage src={getImageUrl(user?.avatar_url)} className="object-cover" />
                         <AvatarFallback className="bg-accent/10 text-accent font-black text-[10px]">
-                          {user?.name?.[0] || user?.email?.[0] || "U"}
+                          {(user?.display_name || user?.name || user?.email)?.[0]?.toUpperCase() || "U"}
                         </AvatarFallback>
                       </Avatar>
                     </button>
@@ -156,11 +156,11 @@ const Navbar: React.FC<NavbarProps> = ({ categories }) => {
                       <Avatar className="h-10 w-10 border border-border">
                         <AvatarImage src={getImageUrl(user?.avatar_url)} />
                         <AvatarFallback className="bg-accent/10 text-accent font-black">
-                          {user?.name?.[0] || "U"}
+                          {(user?.display_name || user?.name)?.[0]?.toUpperCase() || "U"}
                         </AvatarFallback>
                       </Avatar>
                       <div className="min-w-0">
-                        <p className="text-sm font-black truncate">{user?.name || 'User'}</p>
+                        <p className="text-sm font-black truncate">{user?.display_name || user?.name || 'User'}</p>
                         <p className="text-[10px] text-muted-foreground truncate font-bold uppercase tracking-wider">{user?.role}</p>
                       </div>
                     </div>

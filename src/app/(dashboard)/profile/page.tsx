@@ -28,6 +28,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { getImageUrl } from '@/lib/utils';
 import { toast } from 'sonner';
+import { useAuthContext } from '@/providers/AuthProvider';
 
 interface UserProfile {
     id: string;
@@ -51,6 +52,7 @@ export default function ProfilePage() {
     const [successMessage, setSuccessMessage] = useState<string | null>(null);
     const [uploading, setUploading] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const { mutate: mutateAuth } = useAuthContext();
 
     const fetchProfile = async () => {
         try {
@@ -102,6 +104,7 @@ export default function ProfilePage() {
             }
 
             setProfile(res.data);
+            await mutateAuth(); // Sync with global auth state
             setEditMode(false);
             setError(null);
             setSuccessMessage('Profile updated successfully!');
@@ -150,6 +153,7 @@ export default function ProfilePage() {
 
             if (updateRes.success) {
                 setProfile(updateRes.data);
+                await mutateAuth(); // Sync with global auth state
                 toast.success("Profile picture updated!");
             } else {
                 toast.error("Failed to link new profile picture");

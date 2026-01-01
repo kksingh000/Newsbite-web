@@ -12,6 +12,7 @@ interface AuthContextType {
     googleLogin: (token: string) => Promise<any>;
     register: (data: any) => Promise<any>;    // Replace 'any' with strict RegisterType
     logout: () => Promise<void>;
+    mutate: (data?: any, shouldRevalidate?: boolean) => Promise<any>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);

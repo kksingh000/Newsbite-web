@@ -52,6 +52,7 @@ export function useAuth() {
         login,
         googleLogin,
         register,
-        logout
+        logout,
+        mutate
     };
 }
