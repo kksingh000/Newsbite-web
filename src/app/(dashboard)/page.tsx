@@ -47,25 +47,25 @@ export default async function Home() {
                         <div className="space-y-4">
                             <div className="flex items-center gap-3">
                                 <div className="flex -space-x-2">
-                                   {[1, 2, 3].map(i => (
-                                     <div key={i} className="w-6 h-6 rounded-full border-2 border-background bg-accent/20 flex items-center justify-center overflow-hidden">
-                                        <div className="w-full h-full bg-accent opacity-40 animate-pulse" />
-                                     </div>
-                                   ))}
+                                    {[1, 2, 3].map(i => (
+                                        <div key={i} className="w-6 h-6 rounded-full border-2 border-background bg-accent/20 flex items-center justify-center overflow-hidden">
+                                            <div className="w-full h-full bg-accent opacity-40 animate-pulse" />
+                                        </div>
+                                    ))}
                                 </div>
                                 <span className="text-[10px] font-black uppercase tracking-[0.3em] text-accent flex items-center gap-2">
-                                   <Sparkles size={12} fill="currentColor" />
-                                   Top Selects
+                                    <Sparkles size={12} fill="currentColor" />
+                                    Top Selects
                                 </span>
                             </div>
                             <h2 className="text-5xl md:text-7xl font-serif font-black tracking-tight leading-[0.95]">
-                                Global <span className="text-accent underline decoration-accent/20 decoration-8 underline-offset-[12px]">Intelligence</span>
+                                Global <span className="text-accent underline decoration-accent/20 decoration-8 underline-offset-[12px]">News</span>
                             </h2>
                             <p className="text-muted-foreground font-medium max-w-2xl text-lg leading-relaxed">
                                 Deciphering the world's most critical narratives. High-fidelity journalism for those who demand precision.
                             </p>
                         </div>
-                        
+
                         <Button
                             asChild
                             className="bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 hover:bg-accent hover:text-white rounded-2xl px-10 py-8 text-[11px] font-black uppercase tracking-[0.2em] shadow-2xl transition-all duration-500 group/btn"
@@ -80,18 +80,18 @@ export default async function Home() {
                     {articles.length > 0 ? (
                         <div className="space-y-24">
                             <ArticleGrid articles={articles.slice(0, 3)} />
-                            
+
                             {/* Mid-Page Interstitial Divider */}
                             <div className="relative py-12">
                                 <div className="absolute inset-x-0 top-1/2 h-px bg-gradient-to-r from-transparent via-border to-transparent" />
                                 <div className="relative flex justify-center">
                                     <div className="px-6 py-2 rounded-full bg-background border border-border/60 flex items-center gap-3 text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground">
-                                       <TrendingUp size={14} className="text-accent" />
-                                       Market Momentum
+                                        <TrendingUp size={14} className="text-accent" />
+                                        Market Momentum
                                     </div>
                                 </div>
                             </div>
-                            
+
                             {articles.length > 3 && (
                                 <ArticleGrid articles={articles.slice(3, 9)} className="lg:grid-cols-3" />
                             )}
@@ -99,25 +99,25 @@ export default async function Home() {
                     ) : (
                         <div className="text-center py-32 bg-zinc-900/5 rounded-[3rem] border border-dashed border-border/50">
                             <div className="w-20 h-20 bg-accent/10 rounded-3xl flex items-center justify-center mx-auto mb-6">
-                               <TrendingUp size={32} className="text-accent opacity-50" />
+                                <TrendingUp size={32} className="text-accent opacity-50" />
                             </div>
-                            <p className="text-zinc-500 font-black uppercase tracking-[0.2em] text-sm">Synchronizing Intelligence Streams</p>
+                            <p className="text-zinc-500 font-black uppercase tracking-[0.2em] text-sm">Loading Latest Updates...</p>
                         </div>
                     )}
                 </section>
 
-                {/* Categorized Nexus Dispatch */}
+                {/* Articles by Category */}
                 {categories.length > 0 && (
                     <div className="space-y-40 pb-40">
                         {categories.map((category) => (
                             <div key={category} className="group/cat relative">
                                 {/* Side Tag */}
                                 <div className="absolute -left-12 lg:-left-20 top-0 h-full hidden xl:flex flex-col items-center">
-                                   <div className="h-20 w-px bg-accent/40" />
-                                   <span className="[writing-mode:vertical-lr] rotate-180 py-6 text-[10px] font-black uppercase tracking-[0.5em] text-accent/50 group-hover/cat:text-accent transition-colors">
-                                      {category}
-                                   </span>
-                                   <div className="flex-grow w-px bg-border/40" />
+                                    <div className="h-20 w-px bg-accent/40" />
+                                    <span className="[writing-mode:vertical-lr] rotate-180 py-6 text-[10px] font-black uppercase tracking-[0.5em] text-accent/50 group-hover/cat:text-accent transition-colors">
+                                        {category}
+                                    </span>
+                                    <div className="flex-grow w-px bg-border/40" />
                                 </div>
 
                                 <ArticlesByCategory

@@ -187,7 +187,7 @@ export default function ProfilePage() {
 
     return (
         <div className="min-h-screen bg-background text-foreground selection:bg-primary/20 overflow-x-hidden">
-            {/* Immersive Profile Hero - Professional Identity Nexus */}
+            {/* User Profile Hero */}
             <div className="relative h-72 lg:h-96 w-full overflow-hidden border-b border-border/40">
                 {/* Architectural Grid Background */}
                 <div className="absolute inset-0 z-0 opacity-[0.03] pointer-events-none">
@@ -213,7 +213,7 @@ export default function ProfilePage() {
                         <span className="text-xl font-serif font-bold tracking-tight leading-none text-foreground">
                             NEWS<span className="opacity-50 font-normal italic">BITE</span>
                         </span>
-                        <span className="text-[9px] font-mono font-bold tracking-[0.4em] uppercase opacity-40 mt-1">Intelligence Nexus</span>
+                        <span className="text-[9px] font-mono font-bold tracking-[0.4em] uppercase opacity-40 mt-1">NewsBite Account</span>
                     </div>
                 </div>
 
@@ -284,7 +284,7 @@ export default function ProfilePage() {
                                 {profile?.role || 'Member'}
                             </div>
                             <div className="h-4 w-[1px] bg-border/40"></div>
-                            <span className="text-[10px] font-mono font-bold uppercase tracking-widest opacity-40">Verified Identity</span>
+                            <span className="text-[10px] font-mono font-bold uppercase tracking-widest opacity-40">Verified Profile</span>
                         </div>
                     </div>
                 </div>
@@ -292,17 +292,17 @@ export default function ProfilePage() {
 
             <main className="max-w-7xl mx-auto px-6 py-20">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-                    {/* Identity Metadata Sidebar */}
+                    {/* Account Information Sidebar */}
                     <div className="lg:col-span-4 space-y-8 animate-in fade-in slide-in-from-left-8 duration-1000 delay-400 fill-mode-both">
                         <section className="glass-morphism rounded-[2.5rem] p-8 luxury-shadow relative overflow-hidden group">
                             <div className="absolute top-0 right-0 p-10 opacity-[0.03] group-hover:scale-110 transition-transform duration-1000">
                                 <UserCircle size={150} />
                             </div>
 
-                            <h3 className="text-[10px] font-mono font-black uppercase tracking-[0.4em] text-primary/60 mb-8 border-b border-border/10 pb-4">Identity Meta</h3>
+                            <h3 className="text-[10px] font-mono font-black uppercase tracking-[0.4em] text-primary/60 mb-8 border-b border-border/10 pb-4">Account Information</h3>
                             <div className="space-y-8 relative z-10">
                                 <div className="flex flex-col gap-2">
-                                    <span className="text-[9px] font-mono font-bold uppercase tracking-widest opacity-40 uppercase">Communications</span>
+                                    <span className="text-[9px] font-mono font-bold uppercase tracking-widest opacity-40 uppercase">Email Address</span>
                                     <div className="flex items-center gap-3">
                                         <div className="w-8 h-8 rounded-lg bg-primary/5 flex items-center justify-center text-primary">
                                             <Mail size={14} />
@@ -311,7 +311,7 @@ export default function ProfilePage() {
                                     </div>
                                 </div>
                                 <div className="flex flex-col gap-2">
-                                    <span className="text-[9px] font-mono font-bold uppercase tracking-widest opacity-40 uppercase">Registration Epoch</span>
+                                    <span className="text-[9px] font-mono font-bold uppercase tracking-widest opacity-40 uppercase">Member Since</span>
                                     <div className="flex items-center gap-3">
                                         <div className="w-8 h-8 rounded-lg bg-primary/5 flex items-center justify-center text-primary">
                                             <Calendar size={14} />
@@ -334,11 +334,11 @@ export default function ProfilePage() {
                             className="w-full h-16 rounded-2xl font-mono font-bold uppercase tracking-[0.3em] text-[10px] gap-3 luxury-shadow hover:scale-[1.02] transition-all bg-red-950 border border-red-900/40 text-red-500"
                         >
                             <LogOut size={16} />
-                            Terminate Session
+                            Logout
                         </Button>
                     </div>
 
-                    {/* Personalization Command Console */}
+                    {/* Profile Settings Console */}
                     <div className="lg:col-span-8 space-y-8 animate-in fade-in slide-in-from-bottom-12 duration-1000 delay-300 fill-mode-both">
                         <AnimatePresence mode="wait">
                             {successMessage && (
@@ -357,8 +357,8 @@ export default function ProfilePage() {
                         <section className="glass-morphism rounded-[3rem] p-10 md:p-14 luxury-shadow border-border/40 relative">
                             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-12 gap-8">
                                 <div className="space-y-2">
-                                    <h2 className="text-3xl md:text-4xl font-serif font-bold tracking-tight">Identity Controller</h2>
-                                    <p className="text-[10px] font-mono font-bold uppercase tracking-widest opacity-40">Accessing User Record NB-{profile?.id?.slice(0, 12)}</p>
+                                    <h2 className="text-3xl md:text-4xl font-serif font-bold tracking-tight">Profile Settings</h2>
+                                    <p className="text-[10px] font-mono font-bold uppercase tracking-widest opacity-40">User ID: NB-{profile?.id?.slice(0, 12)}</p>
                                 </div>
                                 {!editMode ? (
                                     <Button
@@ -367,7 +367,7 @@ export default function ProfilePage() {
                                         className="h-12 px-8 rounded-xl font-mono font-bold text-[10px] gap-3 uppercase tracking-widest border-border/40 bg-background/50 backdrop-blur-md hover:bg-primary/5 hover:border-primary/20 transition-all luxury-shadow"
                                     >
                                         <Edit2 size={14} />
-                                        Initialize Edit
+                                        Edit Profile
                                     </Button>
                                 ) : (
                                     <div className="flex gap-3">
@@ -397,7 +397,7 @@ export default function ProfilePage() {
                             <div className="space-y-12 max-w-2xl">
                                 <div className="space-y-4 group">
                                     <label className="text-[10px] font-mono font-black uppercase tracking-[0.4em] text-muted-foreground group-focus-within:text-primary transition-colors pl-1">
-                                        Moniker Designation
+                                        Display Name
                                     </label>
                                     <div className="relative">
                                         <div className="absolute left-5 top-1/2 -translate-y-1/2 text-primary/30 group-focus-within:text-primary transition-colors">
@@ -420,7 +420,7 @@ export default function ProfilePage() {
 
                                 <div className="space-y-4 group">
                                     <label className="text-[10px] font-mono font-black uppercase tracking-[0.4em] text-muted-foreground group-focus-within:text-primary transition-colors pl-1">
-                                        Intelligence Narrative (Bio)
+                                        Personal Bio
                                     </label>
                                     <div className="relative">
                                         {editMode ? (
@@ -432,13 +432,13 @@ export default function ProfilePage() {
                                                     value={bio}
                                                     onChange={(e: any) => setBio(e.target.value)}
                                                     className="min-h-[160px] pl-14 pt-5 rounded-2xl font-inter text-sm leading-relaxed bg-muted/20 border-border/40 focus:bg-background focus:ring-primary/20 transition-all resize-none"
-                                                    placeholder="Define your intelligence mandate within the system..."
+                                                    placeholder="Tell us about yourself..."
                                                 />
                                             </>
                                         ) : (
                                             <div className="min-h-[140px] p-8 bg-muted/5 rounded-[2rem] font-inter text-sm leading-relaxed text-foreground/70 border border-dashed border-border/60 relative overflow-hidden">
                                                 <div className="relative z-10 italic">
-                                                    {profile?.bio || 'Zero narrative defined for this operative. Initialize bio to establish presence.'}
+                                                    {profile?.bio || 'No bio defined for this user. Edit profile to add one.'}
                                                 </div>
                                                 <div className="absolute bottom-0 right-0 p-6 opacity-[0.03]">
                                                     <FileText size={80} />
@@ -451,7 +451,7 @@ export default function ProfilePage() {
 
                             {/* Architectural Footer Decor */}
                             <div className="mt-16 pt-8 border-t border-border/10 flex justify-between items-center opacity-30">
-                                <span className="text-[8px] font-mono font-bold tracking-[0.4em] uppercase">Identity Ledger v4.0.2</span>
+                                <span className="text-[8px] font-mono font-bold tracking-[0.4em] uppercase">Profile Settings v4.0.2</span>
                                 <div className="flex gap-2">
                                     <div className="w-1.5 h-1.5 rounded-full bg-primary/30"></div>
                                     <div className="w-1.5 h-1.5 rounded-full bg-primary/60"></div>

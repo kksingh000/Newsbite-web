@@ -35,19 +35,13 @@ const ArticleCard: React.FC<ArticleCardProps> = ({ article, className = "" }) =>
           {/* Advanced Gradient Mask */}
           <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/80 via-transparent to-transparent opacity-0 group-hover/image:opacity-100 transition-opacity duration-700" />
 
-          {/* Floating Category */}
-          <div className="absolute top-6 left-6 z-20">
+          {/* Category Badge */}
+          <div className="absolute top-8 left-8 z-20">
             <span className="px-5 py-2 text-[9px] font-black uppercase tracking-[0.2em] rounded-full bg-white/90 dark:bg-zinc-950/90 backdrop-blur-xl text-foreground border border-white/20 shadow-2xl">
               {article.category}
             </span>
           </div>
 
-          {/* Interaction Trigger */}
-          <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover/image:opacity-100 transition-all duration-700 transform scale-90 group-hover/image:scale-100">
-            <div className="w-14 h-14 bg-accent text-white rounded-full flex items-center justify-center shadow-[0_0_40px_rgba(var(--accent),0.5)]">
-              <Plus size={24} strokeWidth={3} className="group-hover/image:rotate-90 transition-transform duration-500" />
-            </div>
-          </div>
         </Link>
       </div>
 

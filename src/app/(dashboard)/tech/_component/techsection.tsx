@@ -15,41 +15,41 @@ const TechSection: React.FC = () => {
           <div className="w-full lg:w-3/5 space-y-10 animate-in fade-in slide-in-from-left-12 duration-1000">
             <div className="space-y-4">
               <div className="flex items-center gap-4">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-[0.5em] text-primary/60">Technology Division</span>
+                <span className="text-[10px] font-mono font-bold uppercase tracking-[0.5em] text-primary/60">Tech & Innovation</span>
                 <div className="h-[1px] w-12 bg-primary/20"></div>
               </div>
               <h1 className="text-5xl md:text-7xl lg:text-8xl font-serif font-bold tracking-tight luxury-gradient-text leading-[0.9]">
                 Frontiers of <br />
-                <span className="italic">Silicon Intelligence</span>
+                <span className="italic">Future Tech</span>
               </h1>
             </div>
 
             <p className="text-lg md:text-xl text-muted-foreground/80 max-w-2xl font-inter leading-relaxed">
-              Decoding the architectural shifts in global technology. From cognitive systems to quantum frameworks, we document the evolution of human progress through rigorous technical analysis.
+              Decoding the major shifts in global technology. From AI systems to quantum computing, we document the evolution of innovation through rigorous analysis.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-6">
               <Button size="lg" className="h-16 px-10 rounded-2xl bg-primary text-primary-foreground font-mono font-bold text-[10px] tracking-widest uppercase luxury-shadow hover:scale-[1.02] transition-all">
-                Access Deep Files
+                Read Latest
               </Button>
               <Button variant="outline" size="lg" className="h-16 px-10 rounded-2xl border-border/40 font-mono font-bold text-[10px] tracking-widest uppercase hover:bg-primary/5 transition-all">
-                System Schematics
+                Tech Features
               </Button>
             </div>
 
             {/* Metric Block */}
             <div className="pt-12 grid grid-cols-3 gap-12 border-t border-border/10">
               <div className="space-y-1">
-                <span className="text-[8px] font-mono font-bold uppercase tracking-widest opacity-40">Active Nodes</span>
+                <span className="text-[8px] font-mono font-bold uppercase tracking-widest opacity-40">Subscribers</span>
                 <p className="text-2xl font-serif font-bold">14.2k</p>
               </div>
               <div className="space-y-1">
-                <span className="text-[8px] font-mono font-bold uppercase tracking-widest opacity-40">Latency</span>
-                <p className="text-2xl font-serif font-bold">0.8ms</p>
+                <span className="text-[8px] font-mono font-bold uppercase tracking-widest opacity-40">Avg Read Time</span>
+                <p className="text-2xl font-serif font-bold">4.5m</p>
               </div>
               <div className="space-y-1">
-                <span className="text-[8px] font-mono font-bold uppercase tracking-widest opacity-40">Hash Rate</span>
-                <p className="text-2xl font-serif font-bold">EXA/s</p>
+                <span className="text-[8px] font-mono font-bold uppercase tracking-widest opacity-40">Update Frequency</span>
+                <p className="text-2xl font-serif font-bold">Daily</p>
               </div>
             </div>
           </div>
@@ -72,9 +72,9 @@ const TechSection: React.FC = () => {
               <div className="absolute -bottom-8 -left-8 p-8 glass-morphism rounded-[2.5rem] luxury-shadow border-border/40 w-64 animate-bounce-subtle">
                 <div className="flex items-center gap-3 mb-4">
                   <div className="w-2 h-2 rounded-full bg-primary animate-pulse"></div>
-                  <span className="text-[9px] font-mono font-bold uppercase tracking-widest opacity-60">Status: Terminal</span>
+                  <span className="text-[9px] font-mono font-bold uppercase tracking-widest opacity-60">Status: Active</span>
                 </div>
-                <p className="font-serif text-sm font-bold leading-tight">Neural core synchronization complete. Ready for dispatch.</p>
+                <p className="font-serif text-sm font-bold leading-tight">Latest tech updates are currently being served.</p>
               </div>
             </div>
           </div>

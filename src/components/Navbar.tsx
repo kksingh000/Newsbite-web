@@ -39,7 +39,7 @@ const Navbar: React.FC<NavbarProps> = ({ categories }) => {
   }
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-[60] font-sans">
+    <header className="fixed top-0 left-0 right-0 z-[100] font-sans">
       {/* --- TOP BAR: THE TICKER --- */}
       <div className="bg-zinc-950 text-white py-1.5 overflow-hidden border-b border-white/5 hidden md:block select-none">
         <div className="max-w-[1400px] mx-auto px-6 flex items-center justify-between">
@@ -72,8 +72,8 @@ const Navbar: React.FC<NavbarProps> = ({ categories }) => {
 
       {/* --- MAIN NAVIGATION --- */}
       <nav className={`transition-all duration-500 border-b ${isScrolled
-          ? "bg-background/80 backdrop-blur-2xl py-2 shadow-2xl border-white/5"
-          : "bg-background py-6 border-transparent"
+        ? "bg-background/80 backdrop-blur-2xl py-2 shadow-2xl border-white/5"
+        : "bg-background py-6 border-transparent"
         }`}>
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
 
@@ -116,7 +116,7 @@ const Navbar: React.FC<NavbarProps> = ({ categories }) => {
               </span>
             </motion.div>
             <span className="hidden md:block text-[8px] font-black uppercase tracking-[0.5em] text-muted-foreground mt-1 opacity-60 group-hover:opacity-100 transition-opacity">
-              Intelligence Stream
+              Global News Feed
             </span>
           </Link>
 
@@ -172,12 +172,12 @@ const Navbar: React.FC<NavbarProps> = ({ categories }) => {
                     </DropdownMenuItem>
                     {user?.role === 'ADMIN' && (
                       <DropdownMenuItem onClick={() => router.push("/admin")} className="rounded-xl py-2.5 font-black text-[10px] text-accent uppercase tracking-widest cursor-pointer bg-accent/5 mt-1">
-                        <Shield className="mr-2 h-4 w-4" /> Command Center
+                        <Shield className="mr-2 h-4 w-4" /> Dashboard
                       </DropdownMenuItem>
                     )}
                     <DropdownMenuSeparator className="my-2 opacity-50" />
                     <DropdownMenuItem onClick={handleSignOut} className="rounded-xl py-2.5 text-xs font-bold text-destructive focus:bg-destructive/10 cursor-pointer">
-                      Terminate Session
+                      Logout
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -186,7 +186,7 @@ const Navbar: React.FC<NavbarProps> = ({ categories }) => {
                   onClick={() => router.push("/login")}
                   className="bg-accent text-white hover:bg-accent/90 rounded-full px-6 py-5 font-black text-[10px] uppercase tracking-[0.2em] shadow-xl shadow-accent/20 transition-all hover:scale-105 active:scale-95 h-auto ml-2 hidden sm:flex"
                 >
-                  Join Nexus
+                  Join NewsBite
                 </Button>
               )}
             </div>
@@ -229,14 +229,14 @@ const Navbar: React.FC<NavbarProps> = ({ categories }) => {
                     className="w-full rounded-2xl p-8 font-black uppercase tracking-widest text-[10px]"
                     onClick={handleSignOut}
                   >
-                    Terminate Session
+                    Logout
                   </Button>
                 ) : (
                   <Button
                     className="w-full rounded-2xl p-8 font-black uppercase tracking-widest text-[10px]"
                     onClick={() => { router.push("/login"); setIsMenuOpen(false); }}
                   >
-                    Access Nexus
+                    Sign In
                   </Button>
                 )}
               </div>

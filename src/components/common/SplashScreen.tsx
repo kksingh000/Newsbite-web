@@ -113,7 +113,7 @@ export const SplashScreen = () => {
                     >
                         <div className="h-[1px] w-8 md:w-12 bg-gradient-to-r from-transparent to-accent" />
                         <span className="text-[9px] md:text-[11px] font-black uppercase tracking-[0.6em] text-zinc-400 whitespace-nowrap">
-                            Global Intelligence Stream
+                            Global News Feed
                         </span>
                         <div className="h-[1px] w-8 md:w-12 bg-gradient-to-l from-transparent to-accent" />
                     </motion.div>
@@ -139,7 +139,7 @@ export const SplashScreen = () => {
                     transition={{ duration: 2, repeat: Infinity }}
                     className="text-[8px] font-black uppercase tracking-[0.4em] text-zinc-500 font-mono"
                 >
-                    SYNCHRONIZING NEXUS CORE
+                    INITIALIZING NEWS FEED...
                 </motion.span>
             </div>
 

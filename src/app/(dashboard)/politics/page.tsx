@@ -5,12 +5,12 @@ const PoliticsPage = () => {
     <div className="pt-32 px-6 max-w-[1440px] mx-auto min-h-screen">
       <div className="space-y-4 mb-16 animate-in fade-in slide-in-from-left-8 duration-1000">
         <div className="flex items-center gap-4">
-          <span className="text-[10px] font-mono font-bold uppercase tracking-[0.5em] text-primary/60">Governance Division</span>
+          <span className="text-[10px] font-mono font-bold uppercase tracking-[0.5em] text-primary/60">Political Affairs</span>
           <div className="h-[1px] w-12 bg-primary/20"></div>
         </div>
         <h1 className="text-5xl md:text-7xl font-serif font-bold tracking-tight luxury-gradient-text">Politics & <span className="italic">Governance</span></h1>
         <p className="text-lg text-muted-foreground/80 max-w-2xl font-inter leading-relaxed">
-          Monitoring legislative movements, executive protocols, and geopolitical shifts with absolute precision.
+          Monitoring legislative movements, executive actions, and global politics with absolute precision.
         </p>
       </div>
 
@@ -23,7 +23,7 @@ const PoliticsPage = () => {
             <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
           </div>
         </div>
-        <p className="font-mono font-bold text-muted-foreground uppercase tracking-[0.4em] text-[10px]">Aggregating Geopolitical Intelligence...</p>
+        <p className="font-mono font-bold text-muted-foreground uppercase tracking-[0.4em] text-[10px]">Loading Political News...</p>
       </div>
     </div>
   )

@@ -32,7 +32,7 @@ export const Footer = () => {
       ]
     },
     {
-      title: "Ecosystem",
+      title: "Company",
       links: [
         { label: "Our Story", href: "/our-story" },
         { label: "The Team", href: "/team" },
@@ -41,11 +41,11 @@ export const Footer = () => {
       ]
     },
     {
-      title: "Security",
+      title: "Legal",
       links: [
-        { label: "Privacy Core", href: "/privacy-policy" },
+        { label: "Privacy Policy", href: "/privacy-policy" },
         { label: "Terms of Use", href: "/terms-of-service" },
-        { label: "Digital Safety", href: "/cookie-policy" },
+        { label: "Cookie Policy", href: "/cookie-policy" },
         { label: "Sitemap", href: "/sitemap" }
       ]
     }
@@ -74,13 +74,13 @@ export const Footer = () => {
                 </div>
                 <div className="flex flex-col">
                   <span className="text-3xl font-heading font-black tracking-tighter uppercase tracking-[0.05em] leading-none">NewsBite</span>
-                  <span className="text-[9px] font-black uppercase tracking-[0.5em] text-accent mt-1">Intelligence Stream</span>
+                  <span className="text-[9px] font-black uppercase tracking-[0.5em] text-accent mt-1">Global News Feed</span>
                 </div>
               </div>
             </Link>
 
             <p className="text-muted-foreground/80 text-lg font-medium leading-relaxed max-w-sm font-sans">
-              Forging the future of global journalism. Verified intelligence, cinematic editorial, and precision analytics for the world's most informed audience.
+              Forging the future of global journalism. Verified news, cinematic editorial, and precision reporting for the world's most informed audience.
             </p>
 
             <div className="flex flex-wrap gap-4 pt-4">
@@ -127,7 +127,7 @@ export const Footer = () => {
         {/* INTEL SIGNATURE & LEGAL */}
         <div className="pt-16 border-t border-border/40 flex flex-col xl:flex-row items-center justify-between gap-12">
           <div className="flex flex-wrap justify-center xl:justify-start gap-10">
-            {["Advertise", "Contact Command", "Live Flux", "System Status"].map((link) => (
+            {["Advertise", "Contact Us", "Live Updates", "Status"].map((link) => (
               <a
                 key={link}
                 href="#"
@@ -141,11 +141,11 @@ export const Footer = () => {
           <div className="flex flex-wrap items-center justify-center gap-6 p-4 bg-muted/30 rounded-2xl backdrop-blur-3xl border border-white/5">
             <div className="flex items-center gap-3 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60">
               <ShieldCheck size={16} className="text-accent" />
-              <span>© {new Date().getFullYear()} NewsBite Global Intelligence</span>
+              <span>© {new Date().getFullYear()} NewsBite News Global</span>
             </div>
             <div className="w-px h-6 bg-border/40 hidden md:block" />
             <div className="flex items-center gap-3">
-              <span className="text-[9px] font-black uppercase tracking-widest text-accent bg-accent/5 px-3 py-1 rounded-full border border-accent/20">Nexus Core 2.5.0-V</span>
+              <span className="text-[9px] font-black uppercase tracking-widest text-accent bg-accent/5 px-3 py-1 rounded-full border border-accent/20">v2.5.0-V</span>
               <Globe size={14} className="text-muted-foreground/40 animate-spin-slow" />
             </div>
           </div>

@@ -107,13 +107,13 @@ export default function BookmarksPage() {
         {/* Intelligence Stream Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16 animate-in fade-in slide-in-from-left-8 duration-1000">
           <div>
-            <h1 className="text-4xl md:text-6xl font-serif font-bold tracking-tight luxury-gradient-text mb-3">Bookmarked Intelligence</h1>
-            <p className="text-[10px] font-mono font-bold uppercase tracking-[0.4em] text-muted-foreground opacity-60">Secured Personnel Dispatch Archive</p>
+            <h1 className="text-4xl md:text-6xl font-serif font-bold tracking-tight luxury-gradient-text mb-3">Saved Articles</h1>
+            <p className="text-[10px] font-mono font-bold uppercase tracking-[0.4em] text-muted-foreground opacity-60">Personal Reading Collection</p>
           </div>
 
           <div className="hidden md:block">
             <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-primary/60 px-5 py-2.5 rounded-2xl bg-primary/5 border border-primary/10 luxury-shadow">
-              {newsItems.length} SECURED UNITS
+              {newsItems.length} SAVED
             </span>
           </div>
         </div>
@@ -125,8 +125,8 @@ export default function BookmarksPage() {
                 <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
               </div>
             </div>
-            <h3 className="text-xl font-serif font-bold mb-2">Archive Vacant</h3>
-            <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground">No intelligence units have been secured for offline review.</p>
+            <h3 className="text-xl font-serif font-bold mb-2">Your library is empty</h3>
+            <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground">No saved articles found in your library.</p>
           </div>
         ) : (
           <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3 animate-in fade-in slide-in-from-bottom-8 duration-1000 fill-mode-both">
