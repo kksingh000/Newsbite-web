@@ -10,6 +10,11 @@ interface Props {
     params: Promise<{ id: string }>;
 }
 
+// Force dynamic rendering - don't try to pre-render at build time
+export const dynamic = 'force-dynamic';
+// Alternative: Use ISR with revalidation
+// export const revalidate = 60; // Revalidate every 60 seconds
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { id } = await params;
     try {

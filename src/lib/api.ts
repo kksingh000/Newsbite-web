@@ -22,12 +22,21 @@ const getBaseUrl = () => {
 
 const API_URL = getBaseUrl();
 
+// Debug logging (will only show in server logs)
+if (typeof window === 'undefined') {
+    console.log('[API Config] Server-side API URL:', API_URL);
+    console.log('[API Config] NODE_ENV:', process.env.NODE_ENV);
+    console.log('[API Config] API_URL env:', process.env.API_URL);
+    console.log('[API Config] NEXT_PUBLIC_API_URL env:', process.env.NEXT_PUBLIC_API_URL);
+}
+
 export const api = axios.create({
     baseURL: API_URL,
     headers: {
         'Content-Type': 'application/json',
     },
     withCredentials: true,
+    timeout: 30000, // 30 second timeout
 });
 
 api.interceptors.request.use((config) => {
