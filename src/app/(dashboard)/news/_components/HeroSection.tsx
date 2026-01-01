@@ -47,7 +47,7 @@ export default function HeroSection() {
   if (isLoading) {
     return (
       <div className="relative h-[600px] w-full bg-zinc-950 rounded-[3rem] overflow-hidden flex items-center justify-center border border-white/5">
-        <div className="absolute inset-0 bg-[url('/noise.png')] opacity-[0.03] pointer-events-none" />
+        <div className="absolute inset-0 z-10 bg-[url('/noise.svg')] opacity-[0.02] pointer-events-none" />
         <div className="flex flex-col items-center gap-6">
           <div className="w-16 h-16 rounded-2xl border-2 border-accent border-t-transparent animate-spin shadow-[0_0_30px_rgba(var(--accent),0.2)]" />
           <span className="text-[10px] font-black uppercase tracking-[0.4em] text-zinc-500">Loading News...</span>
@@ -91,7 +91,7 @@ export default function HeroSection() {
   return (
     <div className="relative h-[650px] w-full overflow-hidden rounded-[3rem] bg-zinc-950 shadow-[0_40px_100px_-20px_rgba(0,0,0,0.5)] border border-white/5 group">
       {/* Visual Infrastructure */}
-      <div className="absolute inset-0 z-10 bg-[url('/noise.png')] opacity-[0.02] pointer-events-none" />
+      <div className="absolute inset-0 z-10 bg-[url('/noise.svg')] opacity-[0.02] pointer-events-none" />
       <div className="absolute inset-0 z-10 bg-gradient-to-t from-zinc-950 via-zinc-950/40 to-transparent" />
       <div className="absolute inset-0 z-10 bg-gradient-to-r from-zinc-950 via-transparent to-transparent hidden lg:block opacity-60" />
 

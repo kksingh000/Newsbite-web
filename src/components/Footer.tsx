@@ -106,6 +106,7 @@ export const Footer = () => {
                     <li key={link.label}>
                       <Link
                         href={link.href}
+                        prefetch={false}
                         className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60 hover:text-accent transition-all flex items-center gap-3 group/link"
                       >
                         <span className="w-1 h-1 bg-border rounded-full group-hover/link:bg-accent transition-all" />
@@ -127,16 +128,16 @@ export const Footer = () => {
         {/* INTEL SIGNATURE & LEGAL */}
         <div className="pt-8 border-t border-border/40 flex flex-col xl:flex-row items-center justify-between gap-8">
           <div className="flex flex-wrap justify-center xl:justify-start gap-10">
-            <Link href="/advertise" className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground hover:text-accent transition-all duration-500">
+            <Link href="/advertise" prefetch={false} className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground hover:text-accent transition-all duration-500">
               Advertise
             </Link>
-            <Link href="/contact" className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground hover:text-accent transition-all duration-500">
+            <Link href="/contact" prefetch={false} className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground hover:text-accent transition-all duration-500">
               Contact Us
             </Link>
             <Link href="/news" className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground hover:text-accent transition-all duration-500">
               Live Updates
             </Link>
-            <Link href="/status" className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground hover:text-accent transition-all duration-500">
+            <Link href="/status" prefetch={false} className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground hover:text-accent transition-all duration-500">
               Status
             </Link>
           </div>

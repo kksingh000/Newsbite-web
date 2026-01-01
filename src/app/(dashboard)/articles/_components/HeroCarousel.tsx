@@ -48,7 +48,7 @@ export const HeroCarousel = ({ articles = [] }: HeroCarouselProps) => {
   if (articles.length === 0) {
     return (
       <div className="w-full h-[70vh] flex items-center justify-center bg-zinc-950 rounded-[2.5rem] overflow-hidden border border-white/5 shadow-2xl relative">
-        <div className="absolute inset-0 bg-[url('/noise.png')] opacity-[0.03] pointer-events-none" />
+        <div className="absolute inset-0 z-10 bg-[url('/noise.svg')] opacity-[0.03] pointer-events-none" />
         <div className="text-zinc-500 font-black uppercase tracking-[0.3em] flex flex-col items-center gap-6 text-[10px]">
           <div className="w-16 h-16 rounded-2xl border-2 border-accent border-t-transparent animate-spin shadow-[0_0_20px_rgba(var(--accent),0.3)]" />
           Loading Stories...
