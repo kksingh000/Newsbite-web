@@ -149,5 +149,22 @@ export const articlesService = {
                 featuredArticles: []
             };
         }
+    },
+
+    async getTopHeadlines() {
+        try {
+            // Fetch latest 5 news items for the ticker
+            const response = await api.get<{ data: any[] }>('/news?limit=5');
+            const newsList = Array.isArray(response.data) ? response.data : (response.data.data || []);
+
+            return newsList.map((n: any) => ({
+                id: n.id,
+                title: n.title,
+                category: n.category || 'News'
+            }));
+        } catch (error) {
+            console.error('Failed to fetch top headlines:', error);
+            return [];
+        }
     }
 };

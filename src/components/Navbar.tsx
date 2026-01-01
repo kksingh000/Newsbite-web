@@ -38,23 +38,50 @@ const Navbar: React.FC<NavbarProps> = ({ categories }) => {
     router.refresh();
   }
 
+  /* --- STATE FOR TICKER --- */
+  const [tickerItems, setTickerItems] = useState<{ id: string, title: string, category: string }[]>([])
+
+  /* --- FETCH TICKER ASSETS --- */
+  useEffect(() => {
+    // We import articlesService dynamically or rely on global scope if imported
+    // Since it's a client component, better to use an async internal function or import from services
+    const fetchTicker = async () => {
+      // Dynamic import to avoid hydration mismatches if service uses non-client features incorrectly,
+      // though typically safe.
+      const { articlesService } = await import("@/services/articles.service");
+      const headlines = await articlesService.getTopHeadlines();
+      if (headlines.length > 0) {
+        setTickerItems(headlines);
+      }
+    };
+    fetchTicker();
+  }, []);
+
   return (
     <header className="fixed top-0 left-0 right-0 z-[100] font-sans">
       {/* --- TOP BAR: THE TICKER --- */}
       <div className="bg-zinc-950 text-white py-1.5 overflow-hidden border-b border-white/5 hidden md:block select-none">
         <div className="max-w-[1400px] mx-auto px-6 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <span className="flex h-2 w-2 rounded-full bg-accent animate-pulse" />
-            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-accent">Live Updates</span>
-            <div className="h-3 w-px bg-white/10 mx-2" />
-            <div className="flex gap-8 overflow-hidden">
-              <motion.p
-                animate={{ x: [0, -400] }}
-                transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-                className="text-[10px] font-bold text-zinc-400 whitespace-nowrap uppercase tracking-widest"
+          <div className="flex items-center gap-3 w-3/4">
+            <span className="flex h-2 w-2 rounded-full bg-accent animate-pulse shrink-0" />
+            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-accent whitespace-nowrap shrink-0">Live Updates</span>
+            <div className="h-3 w-px bg-white/10 mx-2 shrink-0" />
+            <div className="flex-1 overflow-hidden relative">
+              <motion.div
+                animate={{ x: ["100%", "-100%"] }}
+                transition={{ duration: 40, repeat: Infinity, ease: "linear" }}
+                className="flex gap-8 whitespace-nowrap absolute"
               >
-                Global Markets shifting as new trade policies emerge • Sports: Grand Slam finals set for Sunday • Tech: AI breakthroughs in sustainable energy reported •
-              </motion.p>
+                {tickerItems.length > 0 ? tickerItems.map((item) => (
+                  <Link key={item.id} href={`/news/${item.id}`} className="flex items-center gap-2 hover:text-accent transition-colors">
+                    <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest">• {item.category}:</span>
+                    <span className="text-[10px] font-bold uppercase tracking-widest">{item.title}</span>
+                  </Link>
+                )) : (
+                  <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest">CONNECTING TO GLOBAL NEWSWIRE...</span>
+                )}
+                {/* Duplicate for seamless loop if needed, though basic linear is fine for now */}
+              </motion.div>
             </div>
           </div>
           <div className="flex items-center gap-6">
