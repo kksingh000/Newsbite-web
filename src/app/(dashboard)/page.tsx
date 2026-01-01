@@ -39,12 +39,13 @@ export default async function Home() {
             </LayoutSection>
 
             {/* News Shorts Strip */}
-            <section className="bg-muted/30 dark:bg-zinc-950 py-10 border-y border-border/40 mb-20">
+            <section className="bg-muted/30 dark:bg-zinc-950  py-10 border-y border-border/40 mb-20">
                 <NewsShorts articles={articles} />
             </section>
 
             {/* Dispatch Stream: Featured Content */}
             <LayoutSection className="pt-0 pb-32">
+                 
                 <div className="flex flex-col md:flex-row md:items-end justify-between mb-20 gap-10 border-b border-border/40 pb-16">
                     <div className="space-y-6">
                         <div className="flex items-center gap-4">
