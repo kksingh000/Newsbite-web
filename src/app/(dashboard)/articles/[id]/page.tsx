@@ -9,11 +9,6 @@ interface Props {
     params: Promise<{ id: string }>;
 }
 
-// Force dynamic rendering - don't try to pre-render at build time
-export const dynamic = 'force-dynamic';
-// Alternative: Use ISR with revalidation
-// export const revalidate = 60; // Revalidate every 60 seconds
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { id } = await params;
     try {
@@ -40,18 +35,11 @@ export default async function ArticlePage({ params }: Props) {
 
     try {
         article = await articlesService.getArticleBySlug(id);
+    } catch (e) {
+        console.error('Failed to fetch article:', e);
+    }
 
-        if (!article) {
-            console.error(`Article not found for ID: ${id}`);
-            notFound();
-        }
-    } catch (e: any) {
-        console.error('Failed to fetch article:', {
-            id,
-            error: e.message,
-            stack: e.stack,
-            response: e.response?.data
-        });
+    if (!article) {
         notFound();
     }
 

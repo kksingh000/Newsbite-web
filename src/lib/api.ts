@@ -2,33 +2,18 @@ import axios from 'axios';
 import { getCookie } from 'cookies-next';
 
 const getBaseUrl = () => {
-    // 1. Browser Client: Use relative path to avoid CORS. 
+    // 1. Browser Client: Use relative path to avoid CORS.
     // This allows the browser to request the current domain, which Nginx proxies to the backend.
     if (typeof window !== 'undefined') {
         return '/api';
     }
 
-    // 2. Server Side (SSR/SSG): Needs a full URL because it's not running in a browser.
-    // Use API_URL (server-only) first, then fall back to NEXT_PUBLIC_API_URL, then localhost
-    const serverApiUrl = process.env.API_URL || process.env.NEXT_PUBLIC_API_URL;
-
-    // In production, always use the production API URL
-    if (process.env.NODE_ENV === 'production' && !serverApiUrl) {
-        return 'https://api.newsbite.in/api';
-    }
-
-    return serverApiUrl || 'http://localhost:3001/api';
+    // 2. Server Side: Needs a full URL because it's not running in a browser.
+    // Use the Env variable or default to localhost.
+    return process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
 };
 
 const API_URL = getBaseUrl();
-
-// Debug logging (will only show in server logs)
-if (typeof window === 'undefined') {
-    console.log('[API Config] Server-side API URL:', API_URL);
-    console.log('[API Config] NODE_ENV:', process.env.NODE_ENV);
-    console.log('[API Config] API_URL env:', process.env.API_URL);
-    console.log('[API Config] NEXT_PUBLIC_API_URL env:', process.env.NEXT_PUBLIC_API_URL);
-}
 
 export const api = axios.create({
     baseURL: API_URL,
@@ -36,7 +21,6 @@ export const api = axios.create({
         'Content-Type': 'application/json',
     },
     withCredentials: true,
-    timeout: 30000, // 30 second timeout
 });
 
 api.interceptors.request.use((config) => {
