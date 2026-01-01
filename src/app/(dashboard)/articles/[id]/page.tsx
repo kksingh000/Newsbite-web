@@ -36,11 +36,18 @@ export default async function ArticlePage({ params }: Props) {
 
     try {
         article = await articlesService.getArticleBySlug(id);
-    } catch (e) {
-        console.error('Failed to fetch article:', e);
-    }
 
-    if (!article) {
+        if (!article) {
+            console.error(`Article not found for ID: ${id}`);
+            notFound();
+        }
+    } catch (e: any) {
+        console.error('Failed to fetch article:', {
+            id,
+            error: e.message,
+            stack: e.stack,
+            response: e.response?.data
+        });
         notFound();
     }
 

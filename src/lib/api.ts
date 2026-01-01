@@ -8,9 +8,16 @@ const getBaseUrl = () => {
         return '/api';
     }
 
-    // 2. Server Side: Needs a full URL because it's not running in a browser.
-    // Use the Env variable or default to localhost.
-    return process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
+    // 2. Server Side (SSR/SSG): Needs a full URL because it's not running in a browser.
+    // Use API_URL (server-only) first, then fall back to NEXT_PUBLIC_API_URL, then localhost
+    const serverApiUrl = process.env.API_URL || process.env.NEXT_PUBLIC_API_URL;
+
+    // In production, always use the production API URL
+    if (process.env.NODE_ENV === 'production' && !serverApiUrl) {
+        return 'https://api.newsbite.in/api';
+    }
+
+    return serverApiUrl || 'http://localhost:3001/api';
 };
 
 const API_URL = getBaseUrl();

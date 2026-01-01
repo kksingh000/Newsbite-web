@@ -36,11 +36,18 @@ export default async function NewsDetailPage({ params }: Props) {
 
     try {
         article = await newsService.getNewsByIdAsArticle(id);
-    } catch (e) {
-        console.error('Failed to fetch news detail:', e);
-    }
 
-    if (!article) {
+        if (!article) {
+            console.error(`News not found for ID: ${id}`);
+            notFound();
+        }
+    } catch (e: any) {
+        console.error('Failed to fetch news detail:', {
+            id,
+            error: e.message,
+            stack: e.stack,
+            response: e.response?.data
+        });
         notFound();
     }
 
