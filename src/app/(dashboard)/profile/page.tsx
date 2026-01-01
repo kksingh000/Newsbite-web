@@ -224,7 +224,7 @@ export default function ProfilePage() {
                             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-500 opacity-75"></span>
                             <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
                         </span>
-                        <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-foreground/60">System Online</span>
+                        <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-foreground/60">Profile Active</span>
                     </div>
                     <div className="h-[1px] w-24 bg-gradient-to-l from-border/40 to-transparent"></div>
                 </div>
@@ -388,7 +388,7 @@ export default function ProfilePage() {
                                             className="h-12 px-10 rounded-xl font-mono font-bold text-[10px] gap-3 uppercase tracking-widest bg-primary text-primary-foreground hover:bg-primary/90 transition-all shadow-lg shadow-primary/20"
                                         >
                                             {loading ? <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : <Save size={14} />}
-                                            Commit Changes
+                                            Save Changes
                                         </Button>
                                     </div>
                                 )}
@@ -408,11 +408,11 @@ export default function ProfilePage() {
                                                 value={displayName}
                                                 onChange={(e) => setDisplayName(e.target.value)}
                                                 className="h-16 pl-14 rounded-2xl font-bold bg-muted/20 border-border/40 focus:bg-background focus:ring-primary/20 transition-all font-serif text-lg"
-                                                placeholder="Identity Moniker"
+                                                placeholder="Enter your name"
                                             />
                                         ) : (
                                             <div className="h-16 pl-14 pr-6 bg-primary/5 rounded-2xl flex items-center font-serif font-bold text-xl text-foreground border border-transparent luxury-shadow">
-                                                {profile?.display_name || profile?.name || 'Authorized Personnel'}
+                                                {profile?.display_name || profile?.name || 'User'}
                                             </div>
                                         )}
                                     </div>

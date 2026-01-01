@@ -50,7 +50,7 @@ export default function HeroSection() {
         <div className="absolute inset-0 bg-[url('/noise.png')] opacity-[0.03] pointer-events-none" />
         <div className="flex flex-col items-center gap-6">
           <div className="w-16 h-16 rounded-2xl border-2 border-accent border-t-transparent animate-spin shadow-[0_0_30px_rgba(var(--accent),0.2)]" />
-          <span className="text-[10px] font-black uppercase tracking-[0.4em] text-zinc-500">Decrypting Stream</span>
+          <span className="text-[10px] font-black uppercase tracking-[0.4em] text-zinc-500">Loading News...</span>
         </div>
       </div>
     );
@@ -125,7 +125,7 @@ export default function HeroSection() {
                   className="flex flex-wrap items-center gap-4"
                 >
                   <span className="px-5 py-2 text-[10px] font-black uppercase tracking-[0.3em] rounded-full bg-accent text-white shadow-2xl">
-                    {current.category || 'Global Dispatch'}
+                    {current.category || 'Global News'}
                   </span>
                   <div className="h-4 w-px bg-white/20" />
                   <span className="flex items-center gap-2 text-[10px] font-black text-white/50 uppercase tracking-[0.2em] backdrop-blur-md px-3 py-1.5 rounded-xl bg-white/5 border border-white/10">
@@ -163,7 +163,7 @@ export default function HeroSection() {
                     className="h-16 px-10 rounded-2xl bg-white text-zinc-950 hover:bg-accent hover:text-white font-black uppercase tracking-[0.2em] text-[11px] gap-3 group/btn shadow-[0_20px_50px_rgba(0,0,0,0.3)] transition-all duration-500 border-none"
                   >
                     <Link href={`/news/${current.id}`}>
-                      Full Investigation
+                      Read Full Story
                       <Plus size={18} strokeWidth={3} className="group-hover/btn:rotate-90 transition-transform duration-500" />
                     </Link>
                   </Button>
@@ -172,7 +172,7 @@ export default function HeroSection() {
                     <div className="w-12 h-12 rounded-2xl bg-white/5 flex items-center justify-center border border-white/10 group-hover/share:bg-white/10 group-hover/share:scale-110 transition-all">
                       <Share2 size={18} />
                     </div>
-                    <span className="text-[10px] font-black uppercase tracking-widest hidden sm:block">Distribute Intelligence</span>
+                    <span className="text-[10px] font-black uppercase tracking-widest hidden sm:block">Share Story</span>
                   </button>
                 </motion.div>
               </div>
@@ -184,7 +184,7 @@ export default function HeroSection() {
       {/* Control Station */}
       <div className="absolute right-8 md:right-16 bottom-12 md:bottom-20 flex items-center gap-6 z-30">
         <div className="flex flex-col items-end gap-2 pr-6 border-r border-white/10">
-          <span className="text-[10px] font-black tracking-[0.2em] text-white/40 uppercase">Channel {currentIndex + 1} of {news.length}</span>
+          <span className="text-[10px] font-black tracking-[0.2em] text-white/40 uppercase">Story {currentIndex + 1} of {news.length}</span>
           <div className="flex gap-1.5">
             {news.map((_, i) => (
               <button

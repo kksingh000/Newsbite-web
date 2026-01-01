@@ -85,7 +85,7 @@ export default async function ArticlePage({ params }: Props) {
                                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
                                 <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
                             </span>
-                            Live Intelligence Dispatch
+                            Live Update
                         </div>
 
                         <h1 className="text-4xl md:text-6xl lg:text-7xl font-serif font-bold tracking-tight leading-[1.05] luxury-gradient-text mb-8">
@@ -118,7 +118,7 @@ export default async function ArticlePage({ params }: Props) {
                             <div className="h-10 w-[1px] bg-border/40 hidden md:block"></div>
 
                             <div className="flex flex-col">
-                                <p className="text-[10px] text-muted-foreground font-mono uppercase tracking-widest mb-1">Authenticated</p>
+                                <p className="text-[10px] text-muted-foreground font-mono uppercase tracking-widest mb-1">Published On</p>
                                 <p className="font-bold text-sm">{new Date(article.published_at || article.created_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</p>
                             </div>
 
@@ -155,7 +155,7 @@ export default async function ArticlePage({ params }: Props) {
                     <aside className="lg:w-1/4 order-2 lg:order-1 flex flex-col gap-12 animate-in fade-in slide-in-from-left-8 duration-1000 delay-500 fill-mode-both">
                         <div className="space-y-8 sticky top-32">
                             <div className="p-8 rounded-[2rem] border border-border/40 bg-card/30 backdrop-blur-xl luxury-shadow">
-                                <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] mb-6 text-primary">Contextual Data</h3>
+                                <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] mb-6 text-primary">Article Details</h3>
                                 <div className="space-y-6">
                                     <div className="flex flex-col gap-1">
                                         <span className="text-[10px] text-muted-foreground font-mono uppercase tracking-widest">Reading Time</span>
@@ -165,18 +165,18 @@ export default async function ArticlePage({ params }: Props) {
                                         <span className="text-[10px] text-muted-foreground font-mono uppercase tracking-widest">Verification</span>
                                         <span className="font-bold text-sm text-foreground flex items-center gap-2">
                                             <svg className="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" /></svg>
-                                            Nexus Verified
+                                            Verified News
                                         </span>
                                     </div>
                                     <div className="flex flex-col gap-1 pt-4 border-t border-border/20">
-                                        <span className="text-[10px] text-muted-foreground font-mono uppercase tracking-widest">System Hash</span>
+                                        <span className="text-[10px] text-muted-foreground font-mono uppercase tracking-widest">Article ID</span>
                                         <span className="font-mono text-[10px] opacity-40 truncate">NB-{article.id}</span>
                                     </div>
                                 </div>
                             </div>
 
                             <div className="flex flex-col items-center gap-4 text-center px-4">
-                                <p className="text-[10px] text-muted-foreground font-mono uppercase tracking-widest">Share Transmission</p>
+                                <p className="text-[10px] text-muted-foreground font-mono uppercase tracking-widest">Share Article</p>
                                 <div className="flex gap-4">
                                     <button className="w-10 h-10 rounded-full border border-border/40 flex items-center justify-center hover:bg-primary hover:text-primary-foreground transition-all duration-300">
                                         <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z" /></svg>
@@ -205,11 +205,11 @@ export default async function ArticlePage({ params }: Props) {
                         {/* Article Footer */}
                         <div className="mt-20 pt-12 border-t border-border/40 flex flex-col md:flex-row md:items-center justify-between gap-8">
                             <div className="text-sm text-muted-foreground font-inter">
-                                Reported from <span className="text-foreground font-bold">NewsBite Intelligence Nexus</span>.
+                                Reported from <span className="text-foreground font-bold">NewsBite News</span>.
                                 All rights reserved © {new Date().getFullYear()}.
                             </div>
                             <div className="flex items-center gap-6">
-                                <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">End Transmission</span>
+                                <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">End of Article</span>
                                 <div className="h-[1px] w-20 bg-border/40"></div>
                             </div>
                         </div>
