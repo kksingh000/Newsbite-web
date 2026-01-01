@@ -8,6 +8,8 @@ import Link from "next/link";
 import { articlesService } from "@/services/articles.service";
 import dynamic from "next/dynamic";
 import { ArrowRight, Sparkles, TrendingUp } from "lucide-react";
+import Image from "next/image";
+import { getImageUrl } from "@/lib/image-utils";
 
 const ArticlesByCategory = dynamic(() => import("./articles/_components/ArticlesByCategory").then(mod => mod.ArticlesByCategory), {
     loading: () => <div className="h-96 w-full animate-pulse bg-zinc-900/10 rounded-[3rem]" />,
@@ -90,13 +92,29 @@ export default async function Home() {
                                 <div className="flex flex-col gap-10">
                                     {articles.slice(1, 4).map(article => (
                                         <Link key={article.id} href={`/articles/${article.id}`} className="group block">
-                                            <div className="flex flex-col gap-4">
-                                                <div className="flex justify-between items-start">
-                                                    <span className="text-[9px] font-black text-accent uppercase tracking-widest">{article.category}</span>
-                                                    <span className="text-[9px] font-bold text-muted-foreground/40">{article.read_time}</span>
+                                            <div className="flex gap-4 items-start">
+                                                {/* Optional: Small Thumbnail */}
+                                                <div className="w-24 h-24 flex-shrink-0 bg-muted rounded-sm overflow-hidden relative border border-border/40">
+                                                    {article.image_url ? (
+                                                        <Image
+                                                            src={getImageUrl(article.image_url)}
+                                                            alt={article.title}
+                                                            fill
+                                                            className="object-cover transition-transform duration-500 group-hover:scale-110"
+                                                        />
+                                                    ) : (
+                                                        <div className="w-full h-full bg-accent/5 flex items-center justify-center">
+                                                            <span className="text-xl font-black text-accent/20 uppercase">{article.category?.[0]}</span>
+                                                        </div>
+                                                    )}
                                                 </div>
-                                                <h3 className="text-xl font-serif font-black leading-tight group-hover:text-accent transition-colors">{article.title}</h3>
-                                                <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">{article.subtitle}</p>
+                                                <div className="flex flex-col gap-3 flex-1 min-w-0">
+                                                    <div className="flex justify-between items-start">
+                                                        <span className="text-[9px] font-black text-accent uppercase tracking-widest">{article.category}</span>
+                                                        <span className="text-[9px] font-bold text-muted-foreground/40 whitespace-nowrap ml-2">{article.read_time}</span>
+                                                    </div>
+                                                    <h3 className="text-lg font-serif font-black leading-tight group-hover:text-accent transition-colors line-clamp-3">{article.title}</h3>
+                                                </div>
                                             </div>
                                         </Link>
                                     ))}
