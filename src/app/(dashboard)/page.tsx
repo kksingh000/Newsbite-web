@@ -49,7 +49,7 @@ export default async function Home() {
                 <div className="flex flex-col md:flex-row md:items-end justify-between mb-20 gap-10 border-b border-border/40 pb-16">
                     <div className="space-y-6">
                         <div className="flex   items-center gap-4">
-                            <div className="w-12   h-[2px] bg-accent" />
+                            <div className="w-12 h-[2px] bg-accent" />
                             <span className="text-[10px] font-black uppercase tracking-[0.4em] text-accent flex items-center gap-2">
                                 Primary Intelligence
                             </span>
