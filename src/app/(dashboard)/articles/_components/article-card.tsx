@@ -89,8 +89,8 @@ const ArticleCard: React.FC<ArticleCardProps> = ({ article, className = "" }) =>
 
         {/* Signature Line */}
         <div className="flex items-center justify-between pt-5 border-t border-border/40">
-          <div className="flex items-center gap-2 group/author cursor-pointer">
-            <div className="w-8 h-8 rounded-full overflow-hidden border border-border/50 group-hover/author:ring-2 ring-accent transition-all duration-300">
+          <div className="flex items-center gap-2 group/author cursor-pointer min-w-0">
+            <div className="w-8 h-8 rounded-full overflow-hidden border border-border/50 group-hover/author:ring-2 ring-accent transition-all duration-300 flex-shrink-0">
               <Image
                 src={getImageUrl(article.author_avatar)}
                 alt={article.author_name}
@@ -99,17 +99,19 @@ const ArticleCard: React.FC<ArticleCardProps> = ({ article, className = "" }) =>
                 className="object-cover h-full w-full"
               />
             </div>
-            <div className="flex flex-col">
-              <span className="text-[9px] font-black text-foreground group-hover/author:text-accent transition-colors">{article.author_name}</span>
+            <div className="flex flex-col min-w-0">
+              <span className="text-[9px] font-black text-foreground group-hover/author:text-accent transition-colors truncate max-w-[120px] sm:max-w-[200px]">
+                {article.author_name}
+              </span>
               <span className="text-[8px] font-bold text-muted-foreground/50 uppercase tracking-widest leading-none">Editorial Desk</span>
             </div>
           </div>
 
           <Link
             href={`/articles/${article.id}`}
-            className="flex items-center gap-1.5 group/btn"
+            className="flex items-center gap-1.5 group/btn flex-shrink-0 ml-4"
           >
-            <span className="text-[9px] font-black uppercase tracking-widest text-accent group-hover/btn:underline underline-offset-4 decoration-2">Read Feature</span>
+            <span className="text-[9px] font-black uppercase tracking-widest text-accent group-hover/btn:underline underline-offset-4 decoration-2 whitespace-nowrap">Read Feature</span>
             <ArrowUpRight size={12} className="text-accent group-hover/btn:translate-x-1 group-hover/btn:-translate-y-1 transition-transform" />
           </Link>
         </div>

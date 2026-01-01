@@ -80,7 +80,7 @@ export default async function Home() {
                                     <span className="news-badge bg-accent">Lead Investigation</span>
                                     <div className="h-px flex-1 bg-border/40" />
                                 </div>
-                                <ArticleGrid articles={articles.slice(0, 1)} />
+                                <ArticleGrid articles={articles.slice(0, 1)} className="!grid-cols-1 !md:grid-cols-1 !lg:grid-cols-1" />
                             </div>
                             <div className="lg:col-span-4">
                                 <div className="flex items-center gap-4 mb-8">
