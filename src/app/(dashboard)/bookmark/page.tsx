@@ -44,16 +44,26 @@ export default function BookmarksPage() {
           throw new Error('Invalid response: news is not an array');
         }
 
-        // Format news items with timeAgo
-        const formattedNews = data.map((item) => ({
-          ...item,
-          timeAgo: new Date(item.published_at || item.created_at).toLocaleDateString('en-US', {
-            month: 'short',
-            day: 'numeric',
-            year: 'numeric',
-          }),
-          image_url: item.image_url || null,
-        }));
+        // Format news items with safe date parsing
+        const formattedNews = data.map((item) => {
+          let timeAgo = 'Date Unavailable';
+          try {
+            const date = new Date(item.published_at || item.created_at);
+            if (!isNaN(date.getTime())) {
+              timeAgo = date.toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric',
+              });
+            }
+          } catch (e) { }
+
+          return {
+            ...item,
+            timeAgo,
+            image_url: item.image_url || null,
+          };
+        });
 
         // Filter only bookmarked and published articles
         const bookmarkedNews = formattedNews.filter(
@@ -104,7 +114,7 @@ export default function BookmarksPage() {
   return (
     <div className="min-h-screen bg-background text-foreground selection:bg-primary/20">
       <div className="container mx-auto px-4 py-16 max-w-[1440px]">
-        {/* Intelligence Stream Header */}
+        {/* Saved Articles Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16 animate-in fade-in slide-in-from-left-8 duration-1000">
           <div>
             <h1 className="text-4xl md:text-6xl font-serif font-bold tracking-tight luxury-gradient-text mb-3">Saved Articles</h1>

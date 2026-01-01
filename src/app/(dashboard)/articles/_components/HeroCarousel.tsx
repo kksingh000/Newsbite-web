@@ -51,7 +51,7 @@ export const HeroCarousel = ({ articles = [] }: HeroCarouselProps) => {
         <div className="absolute inset-0 bg-[url('/noise.png')] opacity-[0.03] pointer-events-none" />
         <div className="text-zinc-500 font-black uppercase tracking-[0.3em] flex flex-col items-center gap-6 text-[10px]">
           <div className="w-16 h-16 rounded-2xl border-2 border-accent border-t-transparent animate-spin shadow-[0_0_20px_rgba(var(--accent),0.3)]" />
-          Synchronizing Stories
+          Loading Stories...
         </div>
       </div>
     );
@@ -157,7 +157,7 @@ export const HeroCarousel = ({ articles = [] }: HeroCarouselProps) => {
                       className="bg-white text-zinc-950 hover:bg-accent hover:text-white rounded-2xl px-10 py-8 text-xs font-black uppercase tracking-[0.2em] shadow-2xl transition-all duration-500 hover:scale-105 active:scale-95 group/btn border-none"
                     >
                       <Link href={`/articles/${currentArticle.id}`} className="flex items-center gap-3">
-                        Read Investigation
+                        Read Story
                         <ArrowRight className="group-hover/btn:translate-x-2 transition-transform duration-500" />
                       </Link>
                     </Button>

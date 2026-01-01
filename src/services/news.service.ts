@@ -3,6 +3,8 @@ import { api } from '@/lib/api';
 // We should ideally use a shared type package or import from types/news
 import { News } from '@/types/news';
 
+import { Article } from '@/types/article';
+
 export const newsService = {
     async getAllNews(params?: any) {
         try {
@@ -27,9 +29,38 @@ export const newsService = {
     async getNewsById(id: string) {
         try {
             const response = await api.get<{ data: News }>(`/news/${id}`);
-            return response.data.data;
+            // Handle both { data: { ... } } and directly { ... }
+            return (response.data as any).data || response.data;
         } catch (error) {
             console.error(`Failed to fetch news with id ${id}:`, error);
+            return null;
+        }
+    },
+
+    async getNewsByIdAsArticle(id: string): Promise<Article | null> {
+        try {
+            const n = await this.getNewsById(id);
+            if (!n) return null;
+
+            return {
+                id: n.id,
+                title: n.title,
+                subtitle: n.content ? n.content.substring(0, 150) + '...' : '',
+                content: (n.content || '').replace(/\n/g, '<br/>'),
+                category: n.category || 'General',
+                image_url: n.image_url || 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?q=80&w=2070&auto=format&fit=crop',
+                date: n.published_at || n.created_at || new Date().toISOString(),
+                published_at: n.published_at || n.created_at || new Date().toISOString(),
+                created_at: n.created_at || n.published_at || new Date().toISOString(),
+                read_time: '3 min read',
+                author_name: 'Newsbite Team',
+                author_avatar: 'https://ui-avatars.com/api/?name=Newsbite+Team&background=random',
+                slug: n.id,
+                status: 'published',
+                tags: [],
+            } as unknown as Article;
+        } catch (error) {
+            console.error(`Failed to fetch and map news with id ${id}:`, error);
             return null;
         }
     },

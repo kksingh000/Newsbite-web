@@ -317,11 +317,20 @@ export default function ProfilePage() {
                                             <Calendar size={14} />
                                         </div>
                                         <p className="text-sm font-bold">
-                                            {profile?.created_at ? new Date(profile.created_at).toLocaleDateString('en-US', {
-                                                month: 'long',
-                                                day: 'numeric',
-                                                year: 'numeric'
-                                            }) : '••• ••, ••••'}
+                                            {(() => {
+                                                if (!profile?.created_at) return '••• ••, ••••';
+                                                try {
+                                                    const date = new Date(profile.created_at);
+                                                    if (isNaN(date.getTime())) return '••• ••, ••••';
+                                                    return date.toLocaleDateString('en-US', {
+                                                        month: 'long',
+                                                        day: 'numeric',
+                                                        year: 'numeric'
+                                                    });
+                                                } catch (e) {
+                                                    return '••• ••, ••••';
+                                                }
+                                            })()}
                                         </p>
                                     </div>
                                 </div>

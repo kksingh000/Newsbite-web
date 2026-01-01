@@ -43,10 +43,10 @@ export default function CategoryFilter({ onFilterChange }: CategoryFilterProps) 
   return (
     <div className="flex flex-wrap gap-6 items-center">
       <div className="flex items-center gap-3">
-        <span className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground font-mono">Archive Block:</span>
+        <span className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground font-mono">Category:</span>
         <Select value={category} onValueChange={handleCategoryChange}>
           <SelectTrigger className="w-[180px] h-11 rounded-xl bg-card/40 border-border/40 backdrop-blur-md luxury-shadow focus:ring-primary/20">
-            <SelectValue placeholder="All Sectors" />
+            <SelectValue placeholder="All Categories" />
           </SelectTrigger>
           <SelectContent className="glass-morphism rounded-2xl border-border/40 luxury-shadow">
             {categories.map((cat) => (
@@ -59,7 +59,7 @@ export default function CategoryFilter({ onFilterChange }: CategoryFilterProps) 
       </div>
 
       <div className="flex items-center gap-3">
-        <span className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground font-mono">Temporal:</span>
+        <span className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground font-mono">Date:</span>
         <Popover>
           <PopoverTrigger asChild>
             <Button
@@ -70,7 +70,7 @@ export default function CategoryFilter({ onFilterChange }: CategoryFilterProps) 
               )}
             >
               <CalendarIcon className="mr-3 h-4 w-4 text-primary/60" />
-              <span className="text-sm font-medium">{date ? format(date, 'MMM d, yyyy') : 'Intelligence Date'}</span>
+              <span className="text-sm font-medium">{date ? format(date, 'MMM d, yyyy') : 'Select Date'}</span>
             </Button>
           </PopoverTrigger>
           <PopoverContent className="w-auto p-0 glass-morphism rounded-2xl border-border/40 luxury-shadow" align="start">

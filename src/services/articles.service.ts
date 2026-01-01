@@ -92,6 +92,8 @@ export const articlesService = {
                             category: n.category || 'General',
                             image_url: n.image_url || 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?q=80&w=2070&auto=format&fit=crop',
                             date: n.published_at || n.created_at || new Date().toISOString(),
+                            published_at: n.published_at || n.created_at || new Date().toISOString(),
+                            created_at: n.created_at || n.published_at || new Date().toISOString(),
                             read_time: '3 min read',
                             author_name: 'Newsbite Team',
                             author_avatar: 'https://ui-avatars.com/api/?name=Newsbite+Team&background=random',

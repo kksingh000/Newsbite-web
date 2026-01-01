@@ -1,4 +1,4 @@
-import { articlesService } from "@/services/articles.service";
+import { newsService } from "@/services/news.service";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import { Metadata } from "next";
@@ -12,7 +12,7 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { id } = await params;
     try {
-        const article = await articlesService.getArticleBySlug(id);
+        const article = await newsService.getNewsByIdAsArticle(id);
         if (!article) return { title: 'News Not Found' };
 
         return {
@@ -32,7 +32,7 @@ export default async function NewsDetailPage({ params }: Props) {
     let article;
 
     try {
-        article = await articlesService.getArticleBySlug(id);
+        article = await newsService.getNewsByIdAsArticle(id);
     } catch (e) {
         console.error('Failed to fetch news detail:', e);
     }
@@ -40,6 +40,17 @@ export default async function NewsDetailPage({ params }: Props) {
     if (!article) {
         notFound();
     }
+
+    const formatDate = (dateStr: string | undefined) => {
+        if (!dateStr) return 'Date Unavailable';
+        try {
+            const date = new Date(dateStr);
+            if (isNaN(date.getTime())) return 'Date Unavailable';
+            return date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+        } catch (e) {
+            return 'Date Unavailable';
+        }
+    };
 
     return (
         <article className="max-w-4xl mx-auto px-4 py-8">
@@ -98,11 +109,7 @@ export default async function NewsDetailPage({ params }: Props) {
                     <div>
                         <p className="font-semibold text-foreground">{article.author_name || 'NewsBite Team'}</p>
                         <p className="text-sm text-muted-foreground">
-                            {new Date(article.published_at || article.created_at).toLocaleDateString('en-US', {
-                                month: 'long',
-                                day: 'numeric',
-                                year: 'numeric'
-                            })}
+                            {formatDate(article.published_at || article.created_at)}
                         </p>
                     </div>
                 </div>

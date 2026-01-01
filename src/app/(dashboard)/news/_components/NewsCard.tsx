@@ -48,7 +48,7 @@ const NewsCard: React.FC<NewsCardProps> = ({ article, className }) => {
     e.stopPropagation();
     toggleBookmark(article.id);
     toast.success(
-      isBookmarked(article.id) ? 'Identity Removed' : 'Intelligence Bookmarked',
+      isBookmarked(article.id) ? 'Removed from Bookmarks' : 'Story Bookmarked',
       {
         description: article.title,
         duration: 2500,

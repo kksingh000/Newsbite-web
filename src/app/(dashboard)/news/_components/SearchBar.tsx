@@ -87,7 +87,7 @@ export default function SearchBar() {
         <div className="relative">
           <Input
             type="text"
-            placeholder="ACCESS GLOBAL INTELLIGENCE..."
+            placeholder="SEARCH GLOBAL NEWS..."
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
@@ -109,13 +109,13 @@ export default function SearchBar() {
         </div>
       </div>
 
-      {/* Intelligence Results Terminal */}
+      {/* Search Results */}
       {showResults && (query.trim() || isLoading) && (
         <div className="absolute z-50 w-full mt-4 glass-morphism rounded-[2rem] overflow-hidden luxury-shadow animate-in fade-in slide-in-from-top-4 duration-500">
           {isLoading ? (
             <div className="p-12 text-center">
               <div className="w-10 h-10 border-2 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-              <span className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground">Interpolating Data...</span>
+              <span className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground">Searching...</span>
             </div>
           ) : results.length > 0 ? (
             <div className="py-4">
@@ -142,7 +142,7 @@ export default function SearchBar() {
                     {highlightText(result.content, query)}
                   </p>
                   <div className="flex items-center gap-3 mt-3 opacity-0 group-hover/item:opacity-100 transition-opacity">
-                    <span className="text-[9px] font-mono text-primary uppercase tracking-widest font-bold">Inquire More</span>
+                    <span className="text-[9px] font-mono text-primary uppercase tracking-widest font-bold">Read More</span>
                     <div className="h-[1px] w-8 bg-primary/30" />
                   </div>
                 </div>
@@ -152,7 +152,7 @@ export default function SearchBar() {
             <div className="p-12 text-center">
               <X className="w-8 h-8 text-muted-foreground/30 mx-auto mb-4" />
               <p className="text-sm text-muted-foreground font-mono uppercase tracking-widest">
-                Zero Matches for "{query}"
+                No Results Found for "{query}"
               </p>
             </div>
           ) : null}
