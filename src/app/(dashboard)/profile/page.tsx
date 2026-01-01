@@ -105,7 +105,7 @@ export default function ProfilePage() {
 
             setProfile(res.data);
             await mutateAuth(); // Sync with global auth state
-            setEditMode(false);
+            setEditMode(false); 
             setError(null);
             setSuccessMessage('Profile updated successfully!');
             setTimeout(() => setSuccessMessage(null), 3000);
