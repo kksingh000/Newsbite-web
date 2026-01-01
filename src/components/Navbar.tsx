@@ -66,11 +66,11 @@ const Navbar: React.FC<NavbarProps> = ({ categories }) => {
             <span className="flex h-2 w-2 rounded-full bg-accent animate-pulse shrink-0" />
             <span className="text-[10px] font-black uppercase tracking-[0.2em] text-accent whitespace-nowrap shrink-0">Live Updates</span>
             <div className="h-3 w-px bg-white/10 mx-2 shrink-0" />
-            <div className="flex-1 overflow-hidden relative">
+            <div className="flex-1 overflow-hidden relative h-5">
               <motion.div
                 animate={{ x: ["100%", "-100%"] }}
                 transition={{ duration: 40, repeat: Infinity, ease: "linear" }}
-                className="flex gap-8 whitespace-nowrap absolute"
+                className="flex gap-8 whitespace-nowrap absolute top-1/2 -translate-y-1/2 left-0"
               >
                 {tickerItems.length > 0 ? tickerItems.map((item) => (
                   <Link key={item.id} href={`/news/${item.id}`} className="flex items-center gap-2 hover:text-accent transition-colors">
@@ -80,7 +80,6 @@ const Navbar: React.FC<NavbarProps> = ({ categories }) => {
                 )) : (
                   <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest">CONNECTING TO GLOBAL NEWSWIRE...</span>
                 )}
-                {/* Duplicate for seamless loop if needed, though basic linear is fine for now */}
               </motion.div>
             </div>
           </div>
