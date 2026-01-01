@@ -15,6 +15,9 @@ import { NotificationPopover } from "@/components/NotificationPopover"
 import { getImageUrl } from "@/lib/utils"
 import { motion, AnimatePresence } from "framer-motion"
 
+import { GlobalTicker } from "@/components/GlobalTicker";
+import { BureauSelector } from "@/components/BureauSelector";
+
 interface NavbarProps {
   categories: Category[];
 }
@@ -22,7 +25,6 @@ interface NavbarProps {
 const Navbar: React.FC<NavbarProps> = ({ categories }) => {
   const [isScrolled, setIsScrolled] = useState(false)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
-  const [isSearchOpen, setIsSearchOpen] = useState(false)
 
   const { user, isLoggedIn, logout } = useAuthContext();
   const router = useRouter()
@@ -38,67 +40,16 @@ const Navbar: React.FC<NavbarProps> = ({ categories }) => {
     router.refresh();
   }
 
-  /* --- STATE FOR TICKER --- */
-  const [tickerItems, setTickerItems] = useState<{ id: string, title: string, category: string }[]>([])
-
-  /* --- FETCH TICKER ASSETS --- */
-  useEffect(() => {
-    // We import articlesService dynamically or rely on global scope if imported
-    // Since it's a client component, better to use an async internal function or import from services
-    const fetchTicker = async () => {
-      // Dynamic import to avoid hydration mismatches if service uses non-client features incorrectly,
-      // though typically safe.
-      const { articlesService } = await import("@/services/articles.service");
-      const headlines = await articlesService.getTopHeadlines();
-      if (headlines.length > 0) {
-        setTickerItems(headlines);
-      }
-    };
-    fetchTicker();
-  }, []);
-
   return (
     <header className="fixed top-0 left-0 right-0 z-[100] font-sans">
       {/* --- TOP BAR: THE TICKER --- */}
-      <div className="bg-zinc-950 text-white py-1.5 overflow-hidden border-b border-white/5 hidden md:block select-none">
-        <div className="max-w-[1400px] mx-auto px-6 flex items-center justify-between">
-          <div className="flex items-center gap-3 w-3/4">
-            <span className="flex h-2 w-2 rounded-full bg-accent animate-pulse shrink-0" />
-            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-accent whitespace-nowrap shrink-0">Live Updates</span>
-            <div className="h-3 w-px bg-white/10 mx-2 shrink-0" />
-            <div className="flex-1 overflow-hidden relative h-5">
-              <motion.div
-                animate={{ x: ["100%", "-100%"] }}
-                transition={{ duration: 40, repeat: Infinity, ease: "linear" }}
-                className="flex gap-8 whitespace-nowrap absolute top-1/2 -translate-y-1/2 left-0"
-              >
-                {tickerItems.length > 0 ? tickerItems.map((item) => (
-                  <Link key={item.id} href={`/news/${item.id}`} className="flex items-center gap-2 hover:text-accent transition-colors">
-                    <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest">• {item.category}:</span>
-                    <span className="text-[10px] font-bold uppercase tracking-widest">{item.title}</span>
-                  </Link>
-                )) : (
-                  <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest">CONNECTING TO GLOBAL NEWSWIRE...</span>
-                )}
-              </motion.div>
-            </div>
-          </div>
-          <div className="flex items-center gap-6">
-            <Link href="/articles" className="flex items-center gap-2 text-[10px] font-bold text-zinc-500 hover:text-white transition-colors cursor-pointer">
-              <FileText size={12} />
-              <span>Articles</span>
-            </Link>
-            <Link href="/news" className="flex items-center gap-2 text-[10px] font-bold text-zinc-500 hover:text-white transition-colors cursor-pointer">
-              <Globe size={12} />
-              <span>News</span>
-            </Link>
-          </div>
-        </div>
+      <div className="hidden md:block">
+        <GlobalTicker />
       </div>
 
       {/* --- MAIN NAVIGATION --- */}
       <nav className={`transition-all duration-500 border-b ${isScrolled
-        ? "bg-background/80 backdrop-blur-2xl py-2 shadow-2xl border-white/5"
+        ? "bg-background/80 backdrop-blur-3xl py-2 shadow-[0_10px_40px_-15px_rgba(0,0,0,0.1)] border-border/40"
         : "bg-background py-6 border-transparent"
         }`}>
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
@@ -115,11 +66,16 @@ const Navbar: React.FC<NavbarProps> = ({ categories }) => {
             </Button>
 
             <div className="hidden lg:flex items-center gap-1">
+              {/* Bureau Selector Mockup */}
+              <div className="mr-4 pr-4 border-r border-border/40">
+                <BureauSelector />
+              </div>
+
               {categories.slice(0, 3).map((cat) => (
                 <Link
                   key={cat.id}
                   href={`/news?category=${cat.name}`}
-                  className="px-4 py-2 text-[11px] font-black uppercase tracking-widest text-muted-foreground hover:text-accent transition-all relative group"
+                  className="px-4 py-2 text-[11px] font-black uppercase tracking-[0.2em] text-muted-foreground hover:text-accent transition-all relative group"
                 >
                   {cat.name}
                   <span className="absolute bottom-0 left-4 right-4 h-0.5 bg-accent scale-x-0 group-hover:scale-x-100 transition-transform duration-300" />
@@ -134,15 +90,15 @@ const Navbar: React.FC<NavbarProps> = ({ categories }) => {
               whileHover={{ scale: 1.05 }}
               className="flex items-center gap-3"
             >
-              <div className="w-9 h-9 bg-accent rounded-xl flex items-center justify-center shadow-lg shadow-accent/20 group-hover:rotate-[15deg] transition-all duration-500">
-                <span className="text-white font-heading font-black text-xl">N</span>
+              <div className="w-10 h-10 bg-accent rounded-sm flex items-center justify-center shadow-lg shadow-accent/20 group-hover:-rotate-[10deg] transition-all duration-500">
+                <span className="text-white font-serif font-black text-2xl mt-0.5">N</span>
               </div>
-              <span className="text-3xl font-heading font-black tracking-tighter text-foreground">
-                NEWS<span className="text-accent underline decoration-accent/20 decoration-4 underline-offset-4">BITE</span>
+              <span className="text-3xl font-serif font-black tracking-tighter text-foreground">
+                NEWS<span className="text-accent">BITE</span>
               </span>
             </motion.div>
-            <span className="hidden md:block text-[8px] font-black uppercase tracking-[0.5em] text-muted-foreground mt-1 opacity-60 group-hover:opacity-100 transition-opacity">
-              Global News Feed
+            <span className="hidden md:block text-[9px] font-black uppercase tracking-[0.5em] text-muted-foreground/60 mt-1.5 peer-hover:text-accent transition-colors">
+              Bureaus Edition
             </span>
           </Link>
 
@@ -153,7 +109,7 @@ const Navbar: React.FC<NavbarProps> = ({ categories }) => {
                 <Link
                   key={cat.id}
                   href={`/news?category=${cat.name}`}
-                  className="px-4 py-2 text-[11px] font-black uppercase tracking-widest text-muted-foreground hover:text-accent transition-all relative group"
+                  className="px-4 py-2 text-[11px] font-black uppercase tracking-[0.2em] text-muted-foreground hover:text-accent transition-all relative group"
                 >
                   {cat.name}
                   <span className="absolute bottom-0 left-4 right-4 h-0.5 bg-accent scale-x-0 group-hover:scale-x-100 transition-transform duration-300" />
@@ -161,15 +117,16 @@ const Navbar: React.FC<NavbarProps> = ({ categories }) => {
               ))}
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-3">
               <NotificationPopover />
+              <div className="h-6 w-px bg-border/40 mx-1 hidden sm:block" />
               <ModeToggle />
 
               {isLoggedIn ? (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <button className="relative p-1 rounded-full hover:ring-2 ring-accent/20 transition-all ml-2 outline-none">
-                      <Avatar className="h-9 w-9 border border-border shadow-sm">
+                    <button className="relative p-1 rounded-full hover:ring-2 ring-accent/30 transition-all ml-2 outline-none">
+                      <Avatar className="h-9 w-9 border-2 border-background shadow-md">
                         <AvatarImage src={getImageUrl(user?.avatar_url)} className="object-cover" />
                         <AvatarFallback className="bg-accent/10 text-accent font-black text-[10px]">
                           {(user?.display_name || user?.name || user?.email)?.[0]?.toUpperCase() || "U"}
@@ -177,9 +134,9 @@ const Navbar: React.FC<NavbarProps> = ({ categories }) => {
                       </Avatar>
                     </button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-64 mt-4 p-3 rounded-2xl glass-card border-white/10">
+                  <DropdownMenuContent align="end" className="w-64 mt-4 p-3 rounded-2xl glass-card border-white/10 shadow-3xl">
                     <div className="px-3 py-3 mb-2 flex items-center gap-3 bg-muted/40 rounded-xl">
-                      <Avatar className="h-10 w-10 border border-border">
+                      <Avatar className="h-10 w-10 border border-border/50">
                         <AvatarImage src={getImageUrl(user?.avatar_url)} />
                         <AvatarFallback className="bg-accent/10 text-accent font-black">
                           {(user?.display_name || user?.name)?.[0]?.toUpperCase() || "U"}
@@ -194,11 +151,11 @@ const Navbar: React.FC<NavbarProps> = ({ categories }) => {
                       <UserIcon className="mr-2 h-4 w-4" /> Account Settings
                     </DropdownMenuItem>
                     {user?.role === 'ADMIN' && (
-                      <DropdownMenuItem onClick={() => router.push("/admin")} className="rounded-xl py-2.5 font-black text-[10px] text-accent uppercase tracking-widest cursor-pointer bg-accent/5 mt-1">
-                        <Shield className="mr-2 h-4 w-4" /> Dashboard
+                      <DropdownMenuItem onClick={() => router.push("/admin")} className="rounded-xl py-2.5 font-black text-[10px] text-accent uppercase tracking-widest cursor-pointer bg-accent/5 mt-1 border border-accent/10">
+                        <Shield className="mr-2 h-4 w-4" /> Editorial Dashboard
                       </DropdownMenuItem>
                     )}
-                    <DropdownMenuSeparator className="my-2 opacity-50" />
+                    <DropdownMenuSeparator className="my-2 opacity-30" />
                     <DropdownMenuItem onClick={handleSignOut} className="rounded-xl py-2.5 text-xs font-bold text-destructive focus:bg-destructive/10 cursor-pointer">
                       Logout
                     </DropdownMenuItem>
@@ -207,15 +164,41 @@ const Navbar: React.FC<NavbarProps> = ({ categories }) => {
               ) : (
                 <Button
                   onClick={() => router.push("/login")}
-                  className="bg-accent text-white hover:bg-accent/90 rounded-full px-6 py-5 font-black text-[10px] uppercase tracking-[0.2em] shadow-xl shadow-accent/20 transition-all hover:scale-105 active:scale-95 h-auto ml-2 hidden sm:flex"
+                  className="bg-zinc-950 dark:bg-accent text-white hover:bg-zinc-900 rounded-sm px-6 py-5 font-black text-[10px] uppercase tracking-[0.2em] shadow-xl transition-all hover:scale-[1.02] active:scale-95 h-auto ml-2 hidden sm:flex"
                 >
-                  Join NewsBite
+                  Join the Network
                 </Button>
               )}
             </div>
           </div>
         </div>
       </nav>
+
+      {/* --- TRENDING TOPICS SUB-BAR --- */}
+      <div className="bg-background/40 backdrop-blur-md border-b border-border/20 py-2 hidden lg:block overflow-hidden transition-all duration-300">
+        <div className="max-w-[1400px] mx-auto px-8 flex items-center gap-10">
+          <div className="flex items-center gap-2 shrink-0">
+            <TrendingUp size={12} className="text-accent" />
+            <span className="text-[9px] font-black uppercase tracking-widest text-foreground">Trending:</span>
+          </div>
+          <div className="flex items-center gap-6 overflow-hidden">
+            {['#WorldNews', '#TechBrief', '#GlobalEconomy', '#HealthVision', '#Election2026', '#ClimateWatch'].map((tag) => (
+              <Link
+                key={tag}
+                href={`/news?search=${tag.replace('#', '')}`}
+                className="text-[10px] font-bold text-muted-foreground hover:text-accent transition-colors whitespace-nowrap"
+              >
+                {tag}
+              </Link>
+            ))}
+          </div>
+          <div className="ml-auto">
+            <Link href="/news" className="text-[9px] font-black uppercase tracking-widest text-accent hover:underline underline-offset-4">
+              View All Dispatch
+            </Link>
+          </div>
+        </div>
+      </div>
 
       {/* --- MOBILE OVERLAY --- */}
       <AnimatePresence>

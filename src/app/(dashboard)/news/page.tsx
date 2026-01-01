@@ -3,6 +3,7 @@ import { Suspense, useState } from 'react';
 import HeroSection from './_components/HeroSection';
 import SearchBar from './_components/SearchBar';
 import CategoryFilter from './_components/CategoryFilter';
+import { LayoutSection } from "@/components/LayoutSection";
 import dynamic from 'next/dynamic';
 
 const NewsFeed = dynamic(() => import('./_components/NewsFeed'), {
@@ -27,25 +28,35 @@ export default function NewsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground selection:bg-primary/20">
-      {/* Main Content */}
-      <div className="container mx-auto px-4 py-12 max-w-[1440px]">
+    <main className="min-h-screen bg-background pb-32 overflow-x-hidden">
+      {/* Hero Section */}
+      <LayoutSection className="pt-32 md:pt-40 pb-12">
         <HeroSection />
+      </LayoutSection>
 
-        {/* News Feed Header Separator */}
-        <div className="flex items-center gap-6 mb-12 mt-20 animate-in fade-in slide-in-from-left-8 duration-1000">
-          <div className="h-[1px] flex-1 bg-gradient-to-r from-transparent to-border/40"></div>
-          <h2 className="text-[11px] font-black uppercase tracking-[0.5em] text-primary/60 whitespace-nowrap">National News Feed</h2>
-          <div className="h-[1px] flex-1 bg-gradient-to-l from-transparent to-border/40"></div>
-        </div>
+      {/* News Shorts Injection */}
 
+
+      <LayoutSection className="pt-0 pb-32">
         {/* Search and Filters */}
-        <div className="mb-16 flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-200 fill-mode-both">
-          <div className="w-full lg:w-1/2">
-            <Suspense fallback={<div className="w-full h-14 bg-muted/20 animate-pulse rounded-2xl"></div>}>
-              <SearchBar />
-            </Suspense>
+        <div className="mb-20 flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-200 fill-mode-both">
+          <div className="space-y-6 lg:w-1/2">
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-[2px] bg-primary" />
+              <span className="text-[10px] font-black uppercase tracking-[0.4em] text-primary flex items-center gap-2">
+                Live Feed
+              </span>
+            </div>
+            <h1 className="text-4xl md:text-6xl font-serif font-black tracking-tighter leading-none text-foreground">
+              National <span className="text-zinc-400 italic">Bureau</span>
+            </h1>
+            <div className="w-full max-w-xl">
+              <Suspense fallback={<div className="w-full h-14 bg-muted/20 animate-pulse rounded-2xl"></div>}>
+                <SearchBar />
+              </Suspense>
+            </div>
           </div>
+
           <div className="flex items-center">
             <CategoryFilter onFilterChange={handleFilterChange} />
           </div>
@@ -64,7 +75,7 @@ export default function NewsPage() {
             <NewsFeed filters={filters} />
           </Suspense>
         </div>
-      </div>
-    </div>
+      </LayoutSection>
+    </main>
   );
 }

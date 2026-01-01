@@ -16,40 +16,40 @@ interface ArticleCardProps {
 }
 
 const ArticleCard: React.FC<ArticleCardProps> = ({ article, className = "" }) => {
+  // Calculate reading time roughly
+  const readingTime = article.read_time || "4 MIN READ";
+
   return (
     <motion.article
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       className={cn(
-        "group relative flex flex-col h-full bg-card rounded-[2.5rem] luxury-shadow p-6 transition-all duration-700 hover:-translate-y-2",
+        "group relative flex flex-col h-full bg-card rounded-sm border border-border/50 p-5 transition-all duration-500 hover:shadow-2xl hover:shadow-black/5 dark:hover:shadow-white/5",
         className
       )}
     >
       {/* Visual Header */}
-      <div className="relative aspect-[16/10] overflow-hidden rounded-[2rem] bg-zinc-900/5 mb-8">
+      <div className="relative aspect-[16/10] overflow-hidden rounded-sm bg-zinc-900/5 mb-6">
         <Link href={`/articles/${article.id}`} className="block h-full group/image">
           <OptimizedImage
             src={article.image_url}
             alt={article.title}
-            className="object-cover transition-transform duration-[1.5s] ease-out group-hover/image:scale-110"
+            className="object-cover transition-transform duration-[1.5s] ease-out group-hover/image:scale-105"
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
           />
 
-          {/* Advanced Gradient Mask */}
-          <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/80 via-transparent to-transparent opacity-60 group-hover/image:opacity-100 transition-opacity duration-700" />
-
-          {/* Category Badge */}
-          <div className="absolute top-6 left-6 z-20">
-            <span className="px-4 py-2 text-[8px] font-black uppercase tracking-[0.25em] rounded-full bg-background/90 backdrop-blur-xl text-foreground border border-white/10 shadow-2xl">
+          {/* Categories / Tags */}
+          <div className="absolute top-4 left-4 z-20">
+            <span className="news-badge">
               {article.category}
             </span>
           </div>
 
           {/* Status Badge */}
-          <div className="absolute bottom-6 left-6 z-20 flex items-center gap-2 opacity-0 group-hover/image:opacity-100 transition-all duration-500 translate-y-2 group-hover/image:translate-y-0 text-white">
-            <div className="p-1 px-3 rounded-lg bg-white/10 backdrop-blur-md border border-white/10 text-[8px] font-black uppercase tracking-widest">
-              Editorial
+          <div className="absolute bottom-4 left-4 z-20">
+            <div className="px-2 py-1 rounded-[2px] bg-white/90 backdrop-blur-sm text-[8px] font-black uppercase tracking-widest text-zinc-900 shadow-sm">
+              Editorial Feature
             </div>
           </div>
 
@@ -57,11 +57,11 @@ const ArticleCard: React.FC<ArticleCardProps> = ({ article, className = "" }) =>
       </div>
 
       {/* Editorial Content */}
-      <div className="flex flex-col flex-grow px-2">
+      <div className="flex flex-col flex-grow px-1">
         {/* Meta Line */}
-        <div className="mono-meta flex items-center gap-4 mb-6">
-          <div className="flex items-center gap-2">
-            <Calendar size={12} className="text-accent" />
+        <div className="mono-meta flex items-center gap-3 mb-4 opacity-70">
+          <div className="flex items-center gap-1.5">
+            <Calendar size={10} className="text-accent" />
             <span suppressHydrationWarning>
               {new Date(article.date).toLocaleDateString('en-US', {
                 month: 'short', day: 'numeric'
@@ -69,47 +69,48 @@ const ArticleCard: React.FC<ArticleCardProps> = ({ article, className = "" }) =>
             </span>
           </div>
           <div className="w-1 h-1 rounded-full bg-border/40" />
-          <div className="flex items-center gap-2">
-            <Clock size={12} className="text-accent" />
-            <span>{article.read_time}</span>
+          <div className="flex items-center gap-1.5">
+            <Clock size={10} className="text-accent" />
+            <span className="uppercase">{readingTime}</span>
           </div>
         </div>
 
         {/* Headline */}
         <Link href={`/articles/${article.id}`} className="group/title">
-          <h3 className="text-2xl lg:text-3xl font-serif font-black mb-4 line-clamp-2 leading-[1.15] tracking-tight group-hover/title:text-accent transition-colors duration-500">
+          <h3 className="text-xl lg:text-2xl font-serif font-bold mb-3 line-clamp-2 leading-[1.25] tracking-tight group-hover/title:text-accent transition-colors duration-300">
             {article.title}
           </h3>
         </Link>
 
         {/* Narrative Excerpt */}
-        <p className="text-sm font-medium text-muted-foreground/70 mb-8 line-clamp-2 leading-[1.8] flex-grow font-sans">
+        <p className="text-xs font-medium text-muted-foreground/80 mb-6 line-clamp-2 leading-[1.7] flex-grow font-sans">
           {article.subtitle}
         </p>
 
         {/* Signature Line */}
-        <div className="flex items-center justify-between pt-6 border-t border-border/40">
-          <div className="flex items-center gap-3 group/author cursor-pointer">
-            <div className="w-10 h-10 rounded-full overflow-hidden border border-border/50 group-hover/author:ring-2 ring-accent transition-all duration-500 shadow-sm">
+        <div className="flex items-center justify-between pt-5 border-t border-border/40">
+          <div className="flex items-center gap-2 group/author cursor-pointer">
+            <div className="w-8 h-8 rounded-full overflow-hidden border border-border/50 group-hover/author:ring-2 ring-accent transition-all duration-300">
               <Image
                 src={getImageUrl(article.author_avatar)}
                 alt={article.author_name}
-                width={40}
-                height={40}
+                width={32}
+                height={32}
                 className="object-cover h-full w-full"
               />
             </div>
             <div className="flex flex-col">
-              <span className="text-[10px] font-black text-foreground group-hover/author:text-accent transition-colors">{article.author_name}</span>
+              <span className="text-[9px] font-black text-foreground group-hover/author:text-accent transition-colors">{article.author_name}</span>
               <span className="text-[8px] font-bold text-muted-foreground/50 uppercase tracking-widest leading-none">Editorial Desk</span>
             </div>
           </div>
 
           <Link
             href={`/articles/${article.id}`}
-            className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center text-secondary-foreground hover:bg-accent hover:text-white transition-all duration-500 shadow-sm"
+            className="flex items-center gap-1.5 group/btn"
           >
-            <ArrowUpRight size={18} />
+            <span className="text-[9px] font-black uppercase tracking-widest text-accent group-hover/btn:underline underline-offset-4 decoration-2">Read Feature</span>
+            <ArrowUpRight size={12} className="text-accent group-hover/btn:translate-x-1 group-hover/btn:-translate-y-1 transition-transform" />
           </Link>
         </div>
       </div>

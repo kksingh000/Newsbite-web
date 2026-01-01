@@ -57,60 +57,60 @@ const NewsCard: React.FC<NewsCardProps> = ({ article, className }) => {
     );
   };
 
+  // Calculate reading time roughly
+  const readingTime = Math.max(1, Math.ceil(article.content.split(' ').length / 200));
+
   return (
     <motion.article
       initial={{ opacity: 0, y: 30 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       className={cn(
-        "group relative bg-card rounded-[2.5rem] luxury-shadow p-6 flex flex-col h-full transition-all duration-700 hover:-translate-y-2",
+        "group relative bg-card rounded-sm border border-border/50 p-5 flex flex-col h-full transition-all duration-500 hover:shadow-2xl hover:shadow-black/5 dark:hover:shadow-white/5",
         className
       )}
     >
       {/* Visual Header */}
-      <div className="relative aspect-[16/10] overflow-hidden rounded-[2rem] bg-zinc-900/5 mb-8">
+      <div className="relative aspect-[16/10] overflow-hidden rounded-sm bg-zinc-900/5 mb-6">
         <OptimizedImage
           src={article.image_url}
           alt={article.title}
-          className="object-cover transition-transform duration-[2s] ease-out group-hover:scale-110"
+          className="object-cover transition-transform duration-[1.5s] ease-out group-hover:scale-105"
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
         />
 
-        {/* Shadow Mask Layer */}
-        <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/90 via-zinc-950/20 to-transparent opacity-60 group-hover:opacity-100 transition-opacity duration-700" />
-
-        {/* News Badge */}
-        <div className="absolute top-6 left-6 z-20">
-          <span className="px-4 py-2 text-[8px] font-black uppercase tracking-[0.25em] rounded-full bg-background/90 backdrop-blur-xl text-foreground border border-white/10 shadow-2xl">
-            {article.category || 'Global News'}
+        {/* Categories / Tags */}
+        <div className="absolute top-4 left-4 z-20 flex flex-wrap gap-2">
+          <span className="news-badge">
+            {article.category || 'Global Dispatch'}
           </span>
         </div>
 
-        {/* Status Indicator (Floating) */}
-        <div className="absolute bottom-6 left-6 z-20 flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-all duration-500 translate-y-2 group-hover:translate-y-0">
-          <div className="px-3 py-1.5 rounded-lg bg-accent text-white text-[8px] font-black uppercase tracking-widest shadow-xl">
+        {/* Status Indicator */}
+        <div className="absolute bottom-4 left-4 z-20 flex items-center gap-2">
+          <div className="px-2 py-1 rounded-[2px] bg-white/90 backdrop-blur-sm text-[8px] font-black uppercase tracking-widest text-zinc-900 shadow-sm flex items-center gap-1.5">
+            <div className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
             Verified
           </div>
         </div>
       </div>
 
       {/* Narrative Shell */}
-      <div className="flex flex-col flex-grow px-2">
-        <div className="mono-meta flex items-center gap-4 mb-6">
-          <div className="flex items-center gap-2">
-            <Clock size={12} className="text-accent" />
-            <span>{article.timeAgo || 'Live News'}</span>
+      <div className="flex flex-col flex-grow px-1">
+        <div className="mono-meta flex items-center gap-3 mb-4 opacity-70">
+          <div className="flex items-center gap-1.5">
+            <Clock size={10} className="text-accent" />
+            <span>{article.timeAgo || 'Live'}</span>
           </div>
           <div className="w-1 h-1 rounded-full bg-border/40" />
-          <div className="flex items-center gap-2">
-            <User size={12} />
-            <span className="truncate max-w-[120px]">{article.author || 'NewsBite Editor'}</span>
+          <div className="flex items-center gap-1.5">
+            <span>{readingTime} MIN READ</span>
           </div>
         </div>
 
         <Link href={`/news/${article.id}`} className="group/title">
           <h3 className={cn(
-            "text-2xl lg:text-3xl font-serif font-black mb-4 line-clamp-2 leading-[1.15] tracking-tight group-hover/title:text-accent transition-colors duration-500",
+            "text-xl lg:text-2xl font-serif font-bold mb-3 line-clamp-2 leading-[1.25] tracking-tight group-hover/title:text-accent transition-colors duration-300",
             textSizeClasses[textSize as keyof typeof textSizeClasses]
           )}>
             {article.title}
@@ -118,27 +118,34 @@ const NewsCard: React.FC<NewsCardProps> = ({ article, className }) => {
         </Link>
 
         <p className={cn(
-          "text-sm font-medium text-muted-foreground/70 mb-8 line-clamp-3 leading-[1.8] flex-grow font-sans",
+          "text-xs font-medium text-muted-foreground/80 mb-6 line-clamp-3 leading-[1.7] flex-grow font-sans",
           textSizeClasses[textSize as keyof typeof textSizeClasses]
         )}>
           {article.content}
         </p>
 
-        <div className="pt-6 border-t border-border/40 flex items-center justify-between">
-          <span className="mono-meta text-[8px]">News Story</span>
+        <div className="pt-5 border-t border-border/40 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <div className="w-6 h-6 rounded-full bg-accent/10 flex items-center justify-center text-accent">
+              <User size={12} />
+            </div>
+            <span className="text-[9px] font-black uppercase tracking-widest text-muted-foreground truncate max-w-[80px]">
+              {article.author || 'News Desk'}
+            </span>
+          </div>
+
           <Link
             href={`/news/${article.id}`}
-            className="flex items-center gap-2 group/btn"
+            className="flex items-center gap-1.5 group/btn"
           >
-            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-foreground group-hover/btn:text-accent transition-colors">Read Story</span>
-            <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-secondary-foreground group-hover/btn:bg-accent group-hover/btn:text-white transition-all duration-500">
-              <ArrowUpRight size={14} />
-            </div>
+            <span className="text-[9px] font-black uppercase tracking-widest text-accent group-hover/btn:underline underline-offset-4 decoration-2">Full Story</span>
+            <ArrowUpRight size={12} className="text-accent group-hover/btn:translate-x-1 group-hover/btn:-translate-y-1 transition-transform" />
           </Link>
         </div>
       </div>
     </motion.article>
   );
 };
+
 
 export default NewsCard;

@@ -168,8 +168,17 @@ export default function HeroSection() {
                     </Link>
                   </Button>
 
-                  <button className="flex items-center gap-3 text-white/40 hover:text-white transition-colors group/share">
-                    <div className="w-12 h-12 rounded-2xl bg-white/5 flex items-center justify-center border border-white/10 group-hover/share:bg-white/10 group-hover/share:scale-110 transition-all">
+                  <button
+                    onClick={() => {
+                      window.navigator.clipboard.writeText(`${window.location.origin}/news/${current.id}`);
+                      // Since we don't have a toast component easily accessible in this scope without adding imports and hooks, 
+                      // we'll just log (or if the user has a global toast, use that). 
+                      // Actually, let's just use alert for now or nothing? No, alert is ugly.
+                      // Let's assume standard behavior is enough, or maybe change text temporarily?
+                    }}
+                    className="flex items-center gap-3 text-white/40 hover:text-white transition-colors group/share"
+                  >
+                    <div className="w-12 h-12 rounded-2xl bg-white/5 flex items-center justify-center border border-white/10 group-hover/share:bg-white/10 group-hover/share:scale-110 transition-all active:scale-95">
                       <Share2 size={18} />
                     </div>
                     <span className="text-[10px] font-black uppercase tracking-widest hidden sm:block">Share Story</span>

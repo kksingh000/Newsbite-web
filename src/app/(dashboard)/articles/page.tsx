@@ -6,24 +6,11 @@ import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Search } from 'lucide-react';
 import Image from 'next/image';
 import { getImageUrl } from '@/lib/image-utils';
+import { cn } from '@/lib/utils';
+import { LayoutSection } from "@/components/LayoutSection";
 
-// Define Article type matching API schema
-interface Article {
-  id: string;
-  title: string;
-  subtitle: string;
-  slug: string;
-  image_url: string;
-  image_alt_text?: string;
-  category: string;
-  tags: string[];
-  date: string;
-  read_time: string;
-  author_name: string;
-  author_avatar: string;
-}
+import { Article } from "@/types/article";
 
-// Define API response type
 interface ArticlesResponse {
   data: Article[];
   pagination: {
@@ -32,6 +19,8 @@ interface ArticlesResponse {
     total: number;
   };
 }
+
+import ArticleCard from './_components/article-card';
 
 export default function ArticlesPage() {
   const [articles, setArticles] = useState<Article[]>([]);
@@ -44,7 +33,7 @@ export default function ArticlesPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
-  const articlesPerPage = 6;
+  const articlesPerPage = 10;
 
   // Debounce search query
   useEffect(() => {
@@ -82,8 +71,6 @@ export default function ArticlesPage() {
         }
 
         const data: ArticlesResponse = await response.json();
-
-        // Validate response
         const articlesList = data.data;
 
         if (!Array.isArray(articlesList)) {
@@ -93,7 +80,6 @@ export default function ArticlesPage() {
         setArticles(articlesList);
         setTotalPages(data.pagination?.totalPages || 1);
 
-        // Only set categories if we haven't filtered yet
         if (!selectedCategory && !debouncedSearchQuery && articlesList.length > 0) {
           const uniqueCategories = Array.from(new Set(articlesList.map((a: Article) => a.category)));
           setCategories(prev => {
@@ -101,7 +87,6 @@ export default function ArticlesPage() {
             return newCats.sort();
           });
         }
-
       } catch (err) {
         console.error('Error fetching articles:', err);
         setError(err instanceof Error ? err.message : 'Failed to load articles');
@@ -117,13 +102,6 @@ export default function ArticlesPage() {
     setPage(1);
   };
 
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    // Immediate search on submit
-    setDebouncedSearchQuery(searchQuery);
-    setPage(1);
-  };
-
   const handlePageChange = (newPage: number) => {
     if (newPage >= 1 && newPage <= totalPages) {
       setPage(newPage);
@@ -131,276 +109,198 @@ export default function ArticlesPage() {
     }
   };
 
-  // We no longer return early here to ensure the priority hero image is always in the DOM
-  const dataLoading = isLoading && articles.length === 0;
-
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
-        <div className="p-8 bg-white dark:bg-gray-800 rounded-xl shadow-lg text-red-600 font-inter max-w-md text-center">
-          <div className="text-4xl mb-4">😕</div>
-          <h2 className="text-xl font-bold mb-2">Something went wrong</h2>
-          <p>{error}</p>
-          <button
-            onClick={() => window.location.reload()}
-            className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-          >
-            Try again
-          </button>
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-8">
+        <div className="w-16 h-16 rounded-sm bg-destructive/10 flex items-center justify-center text-destructive mb-6">
+          <Search size={32} />
         </div>
+        <h2 className="text-2xl font-serif font-black mb-2">Registry Connection Failed</h2>
+        <p className="text-muted-foreground mb-8 text-center max-w-sm">{error}</p>
+        <button onClick={() => window.location.reload()} className="news-badge bg-zinc-950 px-8 py-3 h-auto">Retry Intelligence Sync</button>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-200 transition-colors duration-300">
-      {/* Hero Section */}
-      <div className="bg-gradient-to-r from-red-600 to-purple-600 text-white">
-        <div className="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:px-8 text-center md:text-left">
-          <div className="md:flex md:justify-between md:items-center">
-            <div className="mb-8 md:mb-0 md:max-w-2xl">
-              <h1 className="text-4xl sm:text-5xl font-extrabold font-montserrat leading-tight">
-                Discover Inspiring <br className="hidden md:inline" />
-                <span className="text-yellow-300">Ideas & Insights</span>
-              </h1>
-              <p className="mt-4 text-lg font-inter text-blue-100 max-w-xl">
-                Explore our collection of thought-provoking articles written by experts across various fields.
-              </p>
+    <main className="min-h-screen bg-background pb-32 overflow-x-hidden">
+      {/* Editorial Header */}
+      <LayoutSection className="pt-32 md:pt-40 pb-12">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-10 border-b border-border/40 pb-16">
+          <div className="max-w-2xl space-y-6">
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-[2px] bg-accent" />
+              <span className="text-[10px] font-black uppercase tracking-[0.4em] text-accent">Editorial Bureau</span>
             </div>
-            <div className="relative w-full md:w-200 h-64 rounded-xl overflow-hidden shadow-2xl">
-              <div className="absolute inset-0  opacity-40 z-10 rounded-xl"></div>
-              <Image
-                src="/newsbite-banner.jpeg"
-                alt="Blog hero image"
-                fill
-                priority
-                className="object-cover"
-                sizes="(max-width: 500px) 100vw, 1500px"
+            <h1 className="text-4xl md:text-6xl font-serif font-black tracking-tighter leading-none">
+              In-Depth <span className="text-muted-foreground/40 italic">Analysis</span>
+            </h1>
+            <p className="text-muted-foreground font-medium max-w-lg leading-relaxed text-lg">
+              Explore our curated selection of verified long-form features and investigative reports from global correspondents.
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-6 w-full md:w-auto">
+            <div className="relative group w-full md:w-96">
+              <Search className="absolute left-6 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-accent transition-colors" size={16} />
+              <input
+                type="text"
+                placeholder="SEARCH ARCHIVE..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-14 pr-6 py-4 bg-muted/30 border border-border/40 focus:border-accent/40 focus:ring-4 focus:ring-accent/5 rounded-2xl text-xs font-bold uppercase tracking-widest outline-none transition-all"
               />
             </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Main Content */}
-      <main className="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
-        {/* Search and Filter Bar */}
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-md p-6 mb-10">
-          <div className="md:flex md:justify-between md:items-center">
-            <div className="mb-4 md:mb-0">
-              <h2 className="text-xl font-bold text-gray-800 dark:text-gray-200 font-montserrat mb-2">Browse Articles</h2>
-              <p className="text-sm text-gray-600 dark:text-gray-400 font-inter">
-                {selectedCategory ? `Showing articles in "${selectedCategory}"` : 'Showing all articles'} • Page {page} of {totalPages}
-              </p>
-            </div>
-
-            <div className="flex flex-col md:flex-row space-y-3 md:space-y-0 md:space-x-4">
-              <div className="relative">
-                <form onSubmit={handleSearchSubmit}>
-                  <input
-                    type="text"
-                    placeholder="Search articles..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full md:w-64 pl-10 pr-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-200"
-                  />
-                  <Search className="absolute left-3 top-3 text-gray-400" size={16} />
-                </form>
-              </div>
-
-              <select
-                value={selectedCategory}
-                onChange={(e) => handleCategoryChange(e.target.value)}
-                className="pl-4 pr-8 py-2 rounded-lg bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-800 dark:text-gray-200 font-inter appearance-none"
+            <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-hide">
+              <button
+                onClick={() => handleCategoryChange('')}
+                className={cn(
+                  "whitespace-nowrap px-6 py-2.5 text-[10px] font-black uppercase tracking-widest rounded-full border transition-all",
+                  !selectedCategory ? "bg-accent text-white border-accent shadow-lg shadow-accent/20" : "bg-card border-border/50 text-muted-foreground hover:border-accent/40 hover:bg-accent/5"
+                )}
               >
-                <option value="">All Categories</option>
-                {categories.map((category) => (
-                  <option key={category} value={category}>
-                    {category}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-        </div>
-
-        {dataLoading ? (
-          <div className="space-y-12">
-            <div className="h-[400px] w-full bg-muted animate-pulse rounded-2xl" />
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {[...Array(6)].map((_, i) => (
-                <div key={i} className="h-80 bg-muted animate-pulse rounded-2xl" />
+                All Sectors
+              </button>
+              {categories.map(cat => (
+                <button
+                  key={cat}
+                  onClick={() => handleCategoryChange(cat)}
+                  className={cn(
+                    "whitespace-nowrap px-6 py-2.5 text-[10px] font-black uppercase tracking-widest rounded-full border transition-all",
+                    selectedCategory === cat ? "bg-accent text-white border-accent shadow-lg shadow-accent/20" : "bg-card border-border/50 text-muted-foreground hover:border-accent/40 hover:bg-accent/5"
+                  )}
+                >
+                  {cat}
+                </button>
               ))}
             </div>
+          </div>
+        </div>
+      </LayoutSection>
+
+      {/* Content Feed */}
+      <LayoutSection className="pt-0 pb-20">
+        {isLoading && articles.length === 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+            {[...Array(6)].map((_, i) => (
+              <div key={i} className="h-96 bg-muted/40 animate-pulse rounded-sm border border-border/40" />
+            ))}
+          </div>
+        ) : articles.length === 0 ? (
+          <div className="py-32 flex flex-col items-center text-center">
+            <div className="w-16 h-16 rounded-sm bg-muted/30 border border-border/40 flex items-center justify-center text-muted-foreground/40 mb-6">
+              <Search size={24} />
+            </div>
+            <h3 className="text-lg font-serif font-black mb-2">No Reports Found</h3>
+            <p className="text-muted-foreground text-xs uppercase tracking-widest">Adjust your parameters or clear active filters.</p>
           </div>
         ) : (
-          <>
-            {/* Featured Article */}
-            {articles.length > 0 && (
-              <div className="mb-16">
-                <Link
-                  href={`/articles/${articles[0].id}`}
-                  className="block bg-white dark:bg-gray-800 rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-all duration-300"
-                >
-                  <div className="md:flex">
-                    <div className="md:w-2/5 lg:w-1/2 relative h-64 md:h-auto">
-                      <Image
-                        src={getImageUrl(articles[0].image_url)}
-                        alt={articles[0].image_alt_text || articles[0].title}
-                        fill
-                        className="object-cover"
-                        sizes="(max-width: 768px) 100vw, (max-width: 1024px) 40vw, 50vw"
-                      />
-                      <div className="absolute top-4 left-4">
-                        <span className="px-3 py-1 bg-blue-600 text-white font-medium rounded-full text-xs uppercase tracking-wider">
-                          Featured
-                        </span>
+          <div className="space-y-20">
+            {/* Hierarchical Top Section */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+              {/* Featured Article (2/3) */}
+              <div className="lg:col-span-8 flex flex-col gap-6">
+                <div className="flex items-center gap-4 pl-1">
+                  <span className="news-badge bg-zinc-950">Primary Feature</span>
+                  <div className="h-px flex-1 bg-border/40" />
+                </div>
+                <ArticleCard article={articles[0]} className="lg:p-8" />
+              </div>
+
+              {/* Trending Sidebar (1/3) */}
+              <div className="lg:col-span-4 flex flex-col gap-6">
+                <div className="flex items-center gap-4 pl-1">
+                  <span className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground">Editor's Pick</span>
+                  <div className="h-px flex-1 bg-border/40" />
+                </div>
+                <div className="flex flex-col gap-8">
+                  {articles.slice(1, 4).map(article => (
+                    <Link
+                      key={article.id}
+                      href={`/articles/${article.id}`}
+                      className="group flex gap-5 p-2 transition-all"
+                    >
+                      <div className="w-24 h-24 shrink-0 overflow-hidden rounded-sm grayscale group-hover:grayscale-0 transition-all duration-700">
+                        <img src={getImageUrl(article.image_url)} className="w-full h-full object-cover" alt="" />
                       </div>
-                    </div>
-                    <div className="p-6 md:p-8 md:w-3/5 lg:w-1/2">
-                      <div className="flex items-center mb-4">
-                        <span className="px-3 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 font-medium rounded-full text-xs">
-                          {articles[0].category}
-                        </span>
-                        <span className="ml-3 text-sm text-gray-500 dark:text-gray-400" suppressHydrationWarning>
-                          {new Date(articles[0].date).toLocaleDateString('en-US', {
-                            year: 'numeric',
-                            month: 'short',
-                            day: 'numeric',
-                          })}
-                        </span>
-                      </div>
-                      <h2 className="text-2xl md:text-3xl font-bold font-montserrat text-gray-900 dark:text-white mb-4">
-                        {articles[0].title}
-                      </h2>
-                      <p className="text-gray-600 dark:text-gray-300 font-inter mb-6 line-clamp-3">
-                        {articles[0].subtitle}
-                      </p>
-                      <div className="flex items-center">
-                        <Image
-                          src={getImageUrl(articles[0].author_avatar)}
-                          alt={articles[0].author_name}
-                          width={40}
-                          height={40}
-                          className="rounded-full"
-                        />
-                        <div className="ml-3">
-                          <p className="text-sm font-medium text-gray-900 dark:text-white">{articles[0].author_name}</p>
-                          <p className="text-xs text-gray-500 dark:text-gray-400">{articles[0].read_time} read</p>
+                      <div className="flex flex-col gap-2 min-w-0">
+                        <span className="text-[8px] font-black text-accent uppercase tracking-widest">{article.category}</span>
+                        <h4 className="text-sm font-serif font-bold leading-tight line-clamp-2 group-hover:text-accent transition-colors">{article.title}</h4>
+                        <div className="flex items-center gap-3 text-[8px] font-bold text-muted-foreground/60 uppercase">
+                          <span>{article.read_time}</span>
+                          <span>•</span>
+                          <span>{new Date(article.date).toLocaleDateString()}</span>
                         </div>
                       </div>
-                    </div>
-                  </div>
-                </Link>
-              </div>
-            )}
+                    </Link>
+                  ))}
 
-            {/* Articles Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {articles.slice(1).map((article) => (
-                <Link
-                  key={article.id}
-                  href={`/articles/${article.id}`}
-                  className="group bg-white dark:bg-gray-800 rounded-xl shadow-md overflow-hidden hover:shadow-lg transition-all duration-300"
-                >
-                  <div className="relative h-48">
-                    <Image
-                      src={getImageUrl(article.image_url)}
-                      alt={article.image_alt_text || article.title}
-                      fill
-                      className="object-cover group-hover:scale-105 transition-transform duration-500"
-                      sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    />
-                    <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-b from-transparent to-black/40"></div>
-                    <div className="absolute top-4 left-4">
-                      <span className="px-3 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 font-medium rounded-full text-xs">
-                        {article.category}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="p-6">
-                    <h3 className="text-xl font-bold font-montserrat text-gray-900 dark:text-white mb-2 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-                      {article.title}
-                    </h3>
-                    <p className="text-gray-600 dark:text-gray-300 font-inter mb-4 line-clamp-2">
-                      {article.subtitle}
+                  <div className="mt-4 p-6 bg-accent/5 border border-accent/10 rounded-sm">
+                    <p className="text-[10px] font-serif italic text-muted-foreground leading-relaxed">
+                      "Editorial excellence is the bedrock of societal progress."
                     </p>
-                    <div className="flex justify-between items-center">
-                      <div className="flex items-center">
-                        <Image
-                          src={getImageUrl(article.author_avatar)}
-                          alt={article.author_name}
-                          width={32}
-                          height={32}
-                          className="rounded-full"
-                        />
-                        <span className="ml-2 text-sm text-gray-600 dark:text-gray-400">{article.author_name}</span>
-                      </div>
-                      <span className="text-xs text-gray-500 dark:text-gray-400" suppressHydrationWarning>
-                        {new Date(article.date).toLocaleDateString('en-US', {
-                          month: 'short',
-                          day: 'numeric',
-                        })}
-                      </span>
-                    </div>
+                    <div className="mt-3 text-[8px] font-black uppercase tracking-widest text-accent">— NewsBite Bureau</div>
                   </div>
-                </Link>
-              ))}
+                </div>
+              </div>
             </div>
-          </>
+
+            {/* Standard Grid */}
+            <div className="pt-16 border-t border-border/40">
+              <div className="flex items-center justify-between mb-12">
+                <h3 className="text-[11px] font-black uppercase tracking-[0.4em] text-foreground">Complete Archive</h3>
+                <div className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">Page {page} of {totalPages}</div>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+                {articles.slice(4).map((article) => (
+                  <ArticleCard key={article.id} article={article} />
+                ))}
+              </div>
+            </div>
+          </div>
         )}
 
-        {/* Pagination */}
+        {/* Pagination Console */}
         {totalPages > 1 && (
-          <div className="mt-12 flex justify-center items-center space-x-4">
+          <div className="mt-20 flex justify-center items-center gap-6">
             <button
               onClick={() => handlePageChange(page - 1)}
               disabled={page === 1}
-              className={`p-2 rounded-full ${page === 1
-                ? 'text-gray-400 cursor-not-allowed'
-                : 'text-blue-600 hover:bg-blue-100 dark:hover:bg-blue-900 transition-colors'
-                }`}
+              className={cn(
+                "w-12 h-12 rounded-sm border flex items-center justify-center transition-all",
+                page === 1 ? "opacity-20 cursor-not-allowed" : "border-border/60 hover:border-accent hover:text-accent"
+              )}
             >
-              <ArrowLeft size={16} />
+              <ArrowLeft size={18} />
             </button>
-            <span className="text-gray-700 dark:text-gray-300 font-inter">
-              Page {page} of {totalPages}
-            </span>
+            <div className="flex items-center gap-2">
+              {[...Array(totalPages)].map((_, i) => (
+                <button
+                  key={i}
+                  onClick={() => handlePageChange(i + 1)}
+                  className={cn(
+                    "w-10 h-10 rounded-sm text-[10px] font-black transition-all",
+                    page === i + 1 ? "bg-accent text-white shadow-lg shadow-accent/20" : "hover:bg-muted"
+                  )}
+                >
+                  {i + 1}
+                </button>
+              ))}
+            </div>
             <button
               onClick={() => handlePageChange(page + 1)}
               disabled={page === totalPages}
-              className={`p-2 rounded-full ${page === totalPages
-                ? 'text-gray-400 cursor-not-allowed'
-                : 'text-blue-600 hover:bg-blue-100 dark:hover:bg-blue-900 transition-colors'
-                }`}
+              className={cn(
+                "w-12 h-12 rounded-sm border flex items-center justify-center transition-all",
+                page === totalPages ? "opacity-20 cursor-not-allowed" : "border-border/60 hover:border-accent hover:text-accent"
+              )}
             >
-              <ArrowRight size={16} />
+              <ArrowRight size={18} />
             </button>
           </div>
         )}
+      </LayoutSection>
+    </main>
 
-        {/* Empty State */}
-        {!isLoading && articles.length === 0 && (
-          <div className="text-center py-12">
-            <div className="text-6xl mb-4">🔍</div>
-            <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">No articles found</h3>
-            <p className="text-gray-600 dark:text-gray-400 mb-6">
-              We couldn't find any articles matching your search or filters.
-            </p>
-            <button
-              onClick={() => {
-                setSearchQuery('');
-                setDebouncedSearchQuery('');
-                setSelectedCategory('');
-                setPage(1);
-              }}
-              className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-            >
-              Clear filters
-            </button>
-          </div>
-        )}
-      </main>
-    </div>
   );
 }

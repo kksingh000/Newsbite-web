@@ -69,8 +69,8 @@
   --muted: oklch(0.94 0.01 250);
   --muted-foreground: oklch(0.4 0.02 250);
 
-  /* High-Contrast Red Accent */
-  --accent: oklch(0.58 0.22 25);
+  /* High-Contrast Red Accent - Standard News Red */
+  --accent: oklch(0.55 0.25 25);
   --accent-foreground: oklch(0.99 0 0);
 
   --destructive: oklch(0.5 0.2 25);
@@ -110,7 +110,7 @@
   --muted: oklch(0.2 0.02 250);
   --muted-foreground: oklch(0.65 0.02 250);
 
-  --accent: oklch(0.6 0.15 25);
+  --accent: oklch(0.6 0.18 28);
   --accent-foreground: oklch(0.99 0 0);
 
   --destructive: oklch(0.45 0.15 25);
@@ -138,6 +138,15 @@
   body {
     @apply bg-background text-foreground;
   }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-serif;
+  }
 }
 
 @layer utilities {
@@ -152,6 +161,14 @@
       0 4px 6px -4px oklch(0 0 0 / 0.05);
   }
 
+  .news-badge {
+    @apply px-3 py-1 text-[9px] font-black uppercase tracking-wider rounded-sm bg-accent text-white shadow-md;
+  }
+
+  .mono-meta {
+    @apply font-mono text-[10px] uppercase tracking-widest text-muted-foreground/80;
+  }
+
   .architectural-line {
     @apply border-border/40 relative;
   }
@@ -163,4 +180,28 @@
   .luxury-gradient-text {
     @apply bg-clip-text text-transparent bg-gradient-to-br from-foreground via-foreground/90 to-foreground/70;
   }
+}
+
+/* Custom Scrollbar Styling */
+::-webkit-scrollbar {
+  width: 8px;
+  /* Slightly thinner for elegance */
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--muted-foreground);
+  opacity: 0.2;
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  /* Creates a padding effect */
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--accent);
 }

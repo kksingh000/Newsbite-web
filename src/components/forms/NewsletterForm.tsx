@@ -5,7 +5,11 @@ import type React from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { Send, CheckCircle2, Sparkles } from "lucide-react"
 
-export const NewsletterForm = () => {
+interface NewsletterFormProps {
+    variant?: 'default' | 'footer'
+}
+
+export const NewsletterForm = ({ variant = 'default' }: NewsletterFormProps) => {
     const [email, setEmail] = useState("")
     const [isSubmitted, setIsSubmitted] = useState(false)
     const [isLoading, setIsLoading] = useState(false)
@@ -22,6 +26,61 @@ export const NewsletterForm = () => {
                 setEmail("")
             }, 1000)
         }
+    }
+
+    if (variant === 'footer') {
+        return (
+            <div className="w-full relative overflow-hidden rounded-[2rem] bg-card/50 backdrop-blur-xl border border-border/50 p-8 shadow-2xl shadow-accent/5">
+                <div className="absolute inset-0 bg-gradient-to-br from-accent/5 via-primary/5 to-transparent pointer-events-none" />
+                <div className="absolute top-0 right-0 p-4 opacity-10 pointer-events-none">
+                    <Sparkles size={40} className="text-accent" />
+                </div>
+                <div className="relative z-10">
+                    <div className="flex items-center gap-2 mb-4">
+                        <div className="w-1.5 h-1.5 bg-accent rounded-full animate-pulse" />
+                        <span className="text-[10px] font-black uppercase tracking-[0.2em] text-accent">Pulse Updates</span>
+                    </div>
+
+                    <h3 className="text-xl font-heading font-black mb-3 tracking-tighter text-foreground leading-tight">
+                        Stay ahead of the <span className="text-accent">cultural curve.</span>
+                    </h3>
+
+                    <p className="text-xs text-muted-foreground font-medium mb-6 leading-relaxed max-w-xs">
+                        Verified intelligence delivered weekly.
+                    </p>
+
+                    <form onSubmit={handleSubmit} className="relative flex flex-col gap-3">
+                        <input
+                            type="email"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            placeholder="EMAIL ADDRESS"
+                            className="w-full bg-background/50 border border-border/50 rounded-xl px-4 py-3 text-xs text-foreground placeholder-muted-foreground focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent/20 transition-all font-bold uppercase tracking-wide"
+                            required
+                        />
+                        <button
+                            type="submit"
+                            disabled={isLoading || isSubmitted}
+                            className="bg-accent text-accent-foreground hover:bg-accent/90 disabled:opacity-50 w-full py-3 rounded-xl flex items-center justify-center transition-all shadow-lg shadow-accent/20 text-[10px] font-black uppercase tracking-widest gap-2 active:scale-95"
+                        >
+                            {isLoading ? (
+                                <div className="w-3 h-3 border-2 border-white border-t-transparent animate-spin rounded-full" />
+                            ) : isSubmitted ? (
+                                <>
+                                    <span>Joined</span>
+                                    <CheckCircle2 size={14} />
+                                </>
+                            ) : (
+                                <>
+                                    <span>Subscribe</span>
+                                    <Send size={12} />
+                                </>
+                            )}
+                        </button>
+                    </form>
+                </div>
+            </div>
+        )
     }
 
     return (
