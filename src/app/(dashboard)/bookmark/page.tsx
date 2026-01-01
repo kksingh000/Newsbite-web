@@ -102,17 +102,34 @@ export default function BookmarksPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 dark:text-gray-200 transition-colors duration-300">
-      <div className="container mx-auto px-4 py-6 max-w-5xl">
-        <h1 className="text-2xl font-bold mb-6">Your Bookmarked Articles</h1>
+    <div className="min-h-screen bg-background text-foreground selection:bg-primary/20">
+      <div className="container mx-auto px-4 py-16 max-w-[1440px]">
+        {/* Intelligence Stream Header */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16 animate-in fade-in slide-in-from-left-8 duration-1000">
+          <div>
+            <h1 className="text-4xl md:text-6xl font-serif font-bold tracking-tight luxury-gradient-text mb-3">Bookmarked Intelligence</h1>
+            <p className="text-[10px] font-mono font-bold uppercase tracking-[0.4em] text-muted-foreground opacity-60">Secured Personnel Dispatch Archive</p>
+          </div>
+
+          <div className="hidden md:block">
+            <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-primary/60 px-5 py-2.5 rounded-2xl bg-primary/5 border border-primary/10 luxury-shadow">
+              {newsItems.length} SECURED UNITS
+            </span>
+          </div>
+        </div>
+
         {newsItems.length === 0 ? (
-          <Card>
-            <CardContent className="flex items-center justify-center h-64">
-              <p className="text-muted-foreground">You haven’t bookmarked any articles yet.</p>
-            </CardContent>
-          </Card>
+          <div className="flex flex-col items-center justify-center h-[400px] rounded-[3rem] border border-dashed border-border/40 bg-primary/[0.02] animate-in fade-in zoom-in-95 duration-1000">
+            <div className="w-16 h-16 rounded-full bg-primary/5 flex items-center justify-center mb-6">
+              <div className="w-8 h-8 rounded-full border border-primary/20 flex items-center justify-center">
+                <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+              </div>
+            </div>
+            <h3 className="text-xl font-serif font-bold mb-2">Archive Vacant</h3>
+            <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground">No intelligence units have been secured for offline review.</p>
+          </div>
         ) : (
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3 animate-in fade-in slide-in-from-bottom-8 duration-1000 fill-mode-both">
             {newsItems.map((article) => (
               <NewsCard key={article.id} article={article} />
             ))}
@@ -120,5 +137,6 @@ export default function BookmarksPage() {
         )}
       </div>
     </div>
+
   );
 }

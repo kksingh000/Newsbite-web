@@ -112,8 +112,8 @@ export const SplashScreen = () => {
                         className="flex items-center gap-4"
                     >
                         <div className="h-[1px] w-8 md:w-12 bg-gradient-to-r from-transparent to-accent" />
-                        <span className="text-[9px] md:text-[11px] font-black uppercase tracking-[0.5em] text-zinc-400 whitespace-nowrap">
-                            The Pulse of the nation
+                        <span className="text-[9px] md:text-[11px] font-black uppercase tracking-[0.6em] text-zinc-400 whitespace-nowrap">
+                            Global Intelligence Stream
                         </span>
                         <div className="h-[1px] w-8 md:w-12 bg-gradient-to-l from-transparent to-accent" />
                     </motion.div>
@@ -137,11 +137,12 @@ export const SplashScreen = () => {
                 <motion.span
                     animate={{ opacity: [0.3, 0.6, 0.3] }}
                     transition={{ duration: 2, repeat: Infinity }}
-                    className="text-[8px] font-black uppercase tracking-[0.2em] text-zinc-500"
+                    className="text-[8px] font-black uppercase tracking-[0.4em] text-zinc-500 font-mono"
                 >
-                    NOTHING BLUFF • NOTHING BIASED
+                    SYNCHRONIZING NEXUS CORE
                 </motion.span>
             </div>
+
 
             {/* Viewport Vignette for depth */}
             <div className="absolute inset-0 pointer-events-none shadow-[inset_0_0_150px_rgba(0,0,0,0.8)] z-30" />

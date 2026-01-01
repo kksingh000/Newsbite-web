@@ -27,39 +27,43 @@ export default function NewsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground transition-colors duration-300">
-
+    <div className="min-h-screen bg-background text-foreground selection:bg-primary/20">
       {/* Main Content */}
-      <div className="container mx-auto px-4 py-12 max-w-7xl">
+      <div className="container mx-auto px-4 py-12 max-w-[1440px]">
         <HeroSection />
 
-        {/* Search and Filters Section */}
-        <div className="mb-12 mt-8 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-          <div className="w-full md:w-1/2">
-            <Suspense fallback={
-              <div className="w-full h-10 bg-muted animate-pulse rounded-lg"></div>
-            }>
+        {/* Intelligence Stream Header Separator */}
+        <div className="flex items-center gap-6 mb-12 mt-20 animate-in fade-in slide-in-from-left-8 duration-1000">
+          <div className="h-[1px] flex-1 bg-gradient-to-r from-transparent to-border/40"></div>
+          <h2 className="text-[11px] font-black uppercase tracking-[0.5em] text-primary/60 whitespace-nowrap">National News Intelligence Stream</h2>
+          <div className="h-[1px] flex-1 bg-gradient-to-l from-transparent to-border/40"></div>
+        </div>
+
+        {/* Command Center: Search and Filters */}
+        <div className="mb-16 flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-200 fill-mode-both">
+          <div className="w-full lg:w-1/2">
+            <Suspense fallback={<div className="w-full h-14 bg-muted/20 animate-pulse rounded-2xl"></div>}>
               <SearchBar />
             </Suspense>
           </div>
-          <div className="flex flex-col md:flex-row gap-4 md:items-center">
+          <div className="flex items-center">
             <CategoryFilter onFilterChange={handleFilterChange} />
           </div>
         </div>
 
-        {/* News Feed */}
-        <Suspense
-          fallback={
-            <div className="container mx-auto px-4 py-8 max-w-5xl flex items-center justify-center h-64">
-              <div className="flex flex-col items-center space-y-4">
-                <div className="w-12 h-12 rounded-full border-4 border-primary border-t-transparent animate-spin"></div>
-                <span className="text-muted-foreground font-medium">Loading top stories...</span>
+        {/* Intelligence Feed Grid */}
+        <div className="relative">
+          <Suspense
+            fallback={
+              <div className="flex flex-col items-center justify-center h-96 space-y-6">
+                <div className="w-12 h-12 rounded-full border-4 border-primary/20 border-t-primary animate-spin"></div>
+                <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-muted-foreground animate-pulse">Synchronizing Data Feed...</span>
               </div>
-            </div>
-          }
-        >
-          <NewsFeed filters={filters} />
-        </Suspense>
+            }
+          >
+            <NewsFeed filters={filters} />
+          </Suspense>
+        </div>
       </div>
     </div>
   );

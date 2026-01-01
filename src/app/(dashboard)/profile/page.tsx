@@ -29,9 +29,20 @@ import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { getImageUrl } from '@/lib/utils';
 import { toast } from 'sonner';
 
+interface UserProfile {
+    id: string;
+    email: string;
+    name: string;
+    display_name?: string;
+    avatar_url?: string;
+    role?: string;
+    bio?: string;
+    created_at: string;
+}
+
 export default function ProfilePage() {
     const router = useRouter();
-    const [profile, setProfile] = useState<any>(null);
+    const [profile, setProfile] = useState<UserProfile | null>(null);
     const [loading, setLoading] = useState(true);
     const [editMode, setEditMode] = useState(false);
     const [displayName, setDisplayName] = useState('');
@@ -175,58 +186,54 @@ export default function ProfilePage() {
     }
 
     return (
-        <div className="min-h-screen bg-background text-foreground selection:bg-accent selection:text-accent-foreground">
-            {/* Immersive Profile Hero - Login Style Reveal */}
-            <div className="relative h-64 lg:h-80 w-full overflow-hidden bg-neutral-950">
-                {/* Background Decorative Text */}
-                <div className="absolute inset-0 flex items-center justify-center select-none pointer-events-none opacity-20 overflow-hidden">
-                    <span className="text-[20rem] font-black text-white leading-none tracking-tighter translate-y-12">
-                        IDENTITY
-                    </span>
+        <div className="min-h-screen bg-background text-foreground selection:bg-primary/20 overflow-x-hidden">
+            {/* Immersive Profile Hero - Professional Identity Nexus */}
+            <div className="relative h-72 lg:h-96 w-full overflow-hidden border-b border-border/40">
+                {/* Architectural Grid Background */}
+                <div className="absolute inset-0 z-0 opacity-[0.03] pointer-events-none">
+                    <div className="absolute inset-0" style={{ backgroundImage: 'linear-gradient(to right, currentColor 1px, transparent 1px), linear-gradient(to bottom, currentColor 1px, transparent 1px)', backgroundSize: '6rem 6rem' }}></div>
                 </div>
 
-                {/* Cover Image with Luminosity Blending */}
+                {/* Banner Image with Intelligent Filter */}
                 <Image
                     src="/newsbite-banner.jpeg"
                     alt=""
                     fill
-                    className="object-cover opacity-30 mix-blend-luminosity grayscale scale-105"
+                    className="object-cover opacity-20 grayscale scale-105 contrast-125"
                     priority
                     sizes="100vw"
                 />
 
-                {/* Gradient Overlays */}
-                <div className="absolute inset-0 bg-gradient-to-t from-background via-black/20 to-transparent" />
-                <div className="absolute inset-0 bg-gradient-to-r from-background/40 via-transparent to-background/40" />
-
-                {/* Floating Elements / Accents */}
-                <div className="absolute top-8 right-10 flex flex-col items-end">
-                    <span className="px-4 py-1.5 text-xs font-black uppercase tracking-widest rounded-full bg-accent/20 text-accent border border-accent/30 backdrop-blur-md mb-4">
-                        Exclusive Access
-                    </span>
-                    <div className="flex items-center gap-6 text-white/40 font-bold text-[10px] tracking-[0.3em] uppercase">
-                        <span>Trusted Globally</span>
-                        <div className="w-1 h-1 rounded-full bg-accent" />
-                        <span>Verified Account</span>
+                {/* Brand Signature */}
+                <div className="absolute top-12 left-10 flex items-center gap-3 animate-in fade-in slide-in-from-left-8 duration-1000">
+                    <div className="w-10 h-10 bg-foreground rounded-xl flex items-center justify-center luxury-shadow">
+                        <span className="text-background font-serif font-black text-2xl">N</span>
+                    </div>
+                    <div className="flex flex-col">
+                        <span className="text-xl font-serif font-bold tracking-tight leading-none text-foreground">
+                            NEWS<span className="opacity-50 font-normal italic">BITE</span>
+                        </span>
+                        <span className="text-[9px] font-mono font-bold tracking-[0.4em] uppercase opacity-40 mt-1">Intelligence Nexus</span>
                     </div>
                 </div>
 
-                {/* Brand Logo Watermark */}
-                <div className="absolute top-8 left-8 flex items-center gap-2 opacity-50 contrast-125">
-                    <div className="w-8 h-8 bg-white rounded-lg flex items-center justify-center">
-                        <span className="text-black font-heading font-black text-lg">N</span>
+                {/* Status Accents */}
+                <div className="absolute top-12 right-10 flex flex-col items-end gap-2 animate-in fade-in slide-in-from-right-8 duration-1000">
+                    <div className="flex items-center gap-3">
+                        <span className="relative flex h-2 w-2">
+                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-500 opacity-75"></span>
+                            <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+                        </span>
+                        <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-foreground/60">System Online</span>
                     </div>
-                    <span className="text-xl font-heading font-black tracking-tighter text-white">
-                        NEWS<span className="text-accent/80">BITE</span>
-                    </span>
+                    <div className="h-[1px] w-24 bg-gradient-to-l from-border/40 to-transparent"></div>
                 </div>
             </div>
 
-            {/* Profile Avatar Section - Re-aligned simplified */}
-            <div className="max-w-6xl mx-auto px-6 -translate-y-16 relative z-20">
-                <div className="flex flex-col md:flex-row items-center md:items-end gap-6">
-                    <div className="relative group">
-                        <div className="absolute -inset-1 bg-gradient-to-r from-accent to-red-600 rounded-[2.5rem] blur opacity-25" />
+            {/* Profile Avatar Strategy */}
+            <div className="max-w-7xl mx-auto px-6 -mt-20 relative z-20">
+                <div className="flex flex-col md:flex-row items-center md:items-end gap-8">
+                    <div className="relative group animate-in fade-in zoom-in-75 duration-1000">
                         <input
                             type="file"
                             ref={fileInputRef}
@@ -234,71 +241,84 @@ export default function ProfilePage() {
                             accept="image/*"
                             onChange={handleFileChange}
                         />
-                        <Avatar className="h-40 w-40 rounded-[2.2rem] border-8 border-background shadow-xl relative bg-muted ring-1 ring-border/50">
-                            {profile?.avatar_url && <AvatarImage src={getImageUrl(profile.avatar_url)} className="object-cover" />}
-                            <AvatarFallback className="bg-accent/10 text-accent text-5xl font-black">
-                                {profile?.name?.[0] || profile?.email?.[0] || <UserCircle size={60} />}
-                            </AvatarFallback>
-                        </Avatar>
-                        <button
-                            onClick={() => fileInputRef.current?.click()}
-                            disabled={uploading || dataLoading}
-                            className="absolute bottom-2 right-2 p-3 bg-accent text-accent-foreground rounded-2xl shadow-lg hover:scale-105 active:scale-95 transition-all opacity-0 group-hover:opacity-100 transform translate-y-2 group-hover:translate-y-0 cursor-pointer disabled:opacity-50"
-                        >
-                            {uploading ? (
-                                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                        <div className="relative h-44 w-44 rounded-[2.5rem] bg-background border-8 border-background luxury-shadow overflow-hidden group/avatar">
+                            {profile?.avatar_url ? (
+                                <Image
+                                    src={getImageUrl(profile.avatar_url) || ''}
+                                    alt={profile.name || 'User Profile'}
+                                    fill
+                                    className="object-cover transition-transform duration-700 group-hover/avatar:scale-110"
+                                />
                             ) : (
-                                <Camera size={18} strokeWidth={2.5} />
+                                <div className="absolute inset-0 flex items-center justify-center bg-primary/5 text-primary text-5xl font-serif font-bold">
+                                    {profile?.name?.[0] || profile?.email?.[0] || '?'}
+                                </div>
                             )}
-                        </button>
+
+                            {/* Overlay Interaction */}
+                            <button
+                                onClick={() => fileInputRef.current?.click()}
+                                disabled={uploading || dataLoading}
+                                className="absolute inset-0 bg-black/40 opacity-0 group-hover/avatar:opacity-100 transition-opacity flex items-center justify-center disabled:hidden cursor-pointer"
+                            >
+                                {uploading ? (
+                                    <div className="w-6 h-6 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                                ) : (
+                                    <Camera size={28} className="text-white" />
+                                )}
+                            </button>
+                        </div>
                     </div>
 
-                    <div className="mb-2 text-center md:text-left">
+                    <div className="mb-4 text-center md:text-left animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-200 fill-mode-both">
                         {dataLoading ? (
-                            <div className="h-10 w-48 bg-muted animate-pulse rounded-lg mb-2" />
+                            <div className="h-12 w-64 bg-muted/20 animate-pulse rounded-2xl mb-4" />
                         ) : (
-                            <h1 className="text-4xl font-heading font-black tracking-tighter mb-2">
+                            <h1 className="text-5xl md:text-6xl font-serif font-bold tracking-tight luxury-gradient-text mb-4">
                                 {profile?.display_name || profile?.name}
                             </h1>
                         )}
-                        <div className="flex items-center justify-center md:justify-start gap-2">
-                            <div className="px-3 py-1 rounded-full bg-accent text-accent-foreground font-black text-[9px] tracking-widest uppercase flex items-center gap-1.5 border border-white/10 shadow-lg shadow-accent/20">
-                                <ShieldCheck size={12} strokeWidth={3} />
+                        <div className="flex items-center justify-center md:justify-start gap-4">
+                            <div className="px-4 py-1.5 rounded-full bg-primary text-primary-foreground font-mono font-bold text-[10px] tracking-widest uppercase flex items-center gap-2 shadow-lg shadow-primary/20">
+                                <ShieldCheck size={14} />
                                 {profile?.role || 'Member'}
                             </div>
-                            <div className="px-3 py-1 rounded-full bg-muted/50 text-muted-foreground font-black text-[9px] tracking-widest uppercase border border-border/50">
-                                Verified
-                            </div>
+                            <div className="h-4 w-[1px] bg-border/40"></div>
+                            <span className="text-[10px] font-mono font-bold uppercase tracking-widest opacity-40">Verified Identity</span>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <main className="max-w-6xl mx-auto px-6 pb-20">
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-                    {/* Account Snapshot */}
-                    <div className="space-y-6 text-left">
-                        <section className="bg-card border border-border/60 rounded-3xl p-6 shadow-sm">
-                            <h3 className="text-[10px] font-black uppercase tracking-[0.25em] text-muted-foreground mb-6">Account Meta</h3>
-                            <div className="space-y-5">
-                                <div className="flex items-center gap-4">
-                                    <div className="w-10 h-10 rounded-xl bg-muted/50 flex items-center justify-center text-accent">
-                                        <Mail size={18} />
-                                    </div>
-                                    <div className="min-w-0">
-                                        <p className="text-[9px] font-black uppercase tracking-widest text-muted-foreground mb-0.5">Email Address</p>
+            <main className="max-w-7xl mx-auto px-6 py-20">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+                    {/* Identity Metadata Sidebar */}
+                    <div className="lg:col-span-4 space-y-8 animate-in fade-in slide-in-from-left-8 duration-1000 delay-400 fill-mode-both">
+                        <section className="glass-morphism rounded-[2.5rem] p-8 luxury-shadow relative overflow-hidden group">
+                            <div className="absolute top-0 right-0 p-10 opacity-[0.03] group-hover:scale-110 transition-transform duration-1000">
+                                <UserCircle size={150} />
+                            </div>
+
+                            <h3 className="text-[10px] font-mono font-black uppercase tracking-[0.4em] text-primary/60 mb-8 border-b border-border/10 pb-4">Identity Meta</h3>
+                            <div className="space-y-8 relative z-10">
+                                <div className="flex flex-col gap-2">
+                                    <span className="text-[9px] font-mono font-bold uppercase tracking-widest opacity-40 uppercase">Communications</span>
+                                    <div className="flex items-center gap-3">
+                                        <div className="w-8 h-8 rounded-lg bg-primary/5 flex items-center justify-center text-primary">
+                                            <Mail size={14} />
+                                        </div>
                                         <p className="text-sm font-bold truncate">{profile?.email || '••••••••@••••.com'}</p>
                                     </div>
                                 </div>
-                                <div className="flex items-center gap-4">
-                                    <div className="w-10 h-10 rounded-xl bg-muted/50 flex items-center justify-center text-accent">
-                                        <Calendar size={18} />
-                                    </div>
-                                    <div>
-                                        <p className="text-[9px] font-black uppercase tracking-widest text-muted-foreground mb-0.5">Joined NewsBite</p>
+                                <div className="flex flex-col gap-2">
+                                    <span className="text-[9px] font-mono font-bold uppercase tracking-widest opacity-40 uppercase">Registration Epoch</span>
+                                    <div className="flex items-center gap-3">
+                                        <div className="w-8 h-8 rounded-lg bg-primary/5 flex items-center justify-center text-primary">
+                                            <Calendar size={14} />
+                                        </div>
                                         <p className="text-sm font-bold">
                                             {profile?.created_at ? new Date(profile.created_at).toLocaleDateString('en-US', {
-                                                month: 'short',
+                                                month: 'long',
                                                 day: 'numeric',
                                                 year: 'numeric'
                                             }) : '••• ••, ••••'}
@@ -311,50 +331,46 @@ export default function ProfilePage() {
                         <Button
                             variant="destructive"
                             onClick={handleSignOut}
-                            className="w-full h-14 rounded-2xl font-black uppercase tracking-widest text-[10px] gap-2 shadow-lg shadow-destructive/5 hover:shadow-destructive/15 transition-all text-white"
+                            className="w-full h-16 rounded-2xl font-mono font-bold uppercase tracking-[0.3em] text-[10px] gap-3 luxury-shadow hover:scale-[1.02] transition-all bg-red-950 border border-red-900/40 text-red-500"
                         >
                             <LogOut size={16} />
                             Terminate Session
                         </Button>
                     </div>
 
-                    {/* Personalization Console */}
-                    <div className="lg:col-span-2 space-y-6 text-left">
+                    {/* Personalization Command Console */}
+                    <div className="lg:col-span-8 space-y-8 animate-in fade-in slide-in-from-bottom-12 duration-1000 delay-300 fill-mode-both">
                         <AnimatePresence mode="wait">
                             {successMessage && (
                                 <motion.div
-                                    initial={{ opacity: 0, y: -10 }}
+                                    initial={{ opacity: 0, y: -20 }}
                                     animate={{ opacity: 1, y: 0 }}
-                                    exit={{ opacity: 0, y: -10 }}
-                                    className="p-4 rounded-2xl bg-green-500/10 border border-green-500/20 text-green-600 flex items-center gap-3 font-bold text-xs"
+                                    exit={{ opacity: 0, y: -20 }}
+                                    className="p-6 rounded-2xl bg-green-500/5 border border-green-500/20 text-green-500 flex items-center gap-4 font-mono font-bold text-xs luxury-shadow"
                                 >
-                                    <CheckCircle2 size={16} />
+                                    <CheckCircle2 size={18} />
                                     {successMessage}
                                 </motion.div>
                             )}
                         </AnimatePresence>
 
-                        <section className="bg-card border border-border/60 rounded-[2rem] p-8 md:p-10 shadow-sm relative overflow-hidden group/card">
-                            <div className="absolute top-0 right-0 p-8 opacity-[0.02] group-hover/card:scale-110 transition-transform duration-1000">
-                                <UserCircle size={160} />
-                            </div>
-
-                            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-10 gap-4 relative z-10">
-                                <div>
-                                    <h2 className="text-2xl font-heading font-black tracking-tighter">Profile Console</h2>
-                                    <p className="text-xs font-medium text-muted-foreground">Modify your identity within the ecosystem.</p>
+                        <section className="glass-morphism rounded-[3rem] p-10 md:p-14 luxury-shadow border-border/40 relative">
+                            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-12 gap-8">
+                                <div className="space-y-2">
+                                    <h2 className="text-3xl md:text-4xl font-serif font-bold tracking-tight">Identity Controller</h2>
+                                    <p className="text-[10px] font-mono font-bold uppercase tracking-widest opacity-40">Accessing User Record NB-{profile?.id?.slice(0, 12)}</p>
                                 </div>
                                 {!editMode ? (
                                     <Button
                                         variant="outline"
                                         onClick={() => setEditMode(true)}
-                                        className="rounded-xl h-10 px-5 font-bold text-[11px] gap-2 uppercase tracking-widest border-2"
+                                        className="h-12 px-8 rounded-xl font-mono font-bold text-[10px] gap-3 uppercase tracking-widest border-border/40 bg-background/50 backdrop-blur-md hover:bg-primary/5 hover:border-primary/20 transition-all luxury-shadow"
                                     >
                                         <Edit2 size={14} />
-                                        Edit
+                                        Initialize Edit
                                     </Button>
                                 ) : (
-                                    <div className="flex gap-2">
+                                    <div className="flex gap-3">
                                         <Button
                                             variant="ghost"
                                             onClick={() => {
@@ -362,67 +378,84 @@ export default function ProfilePage() {
                                                 setDisplayName(profile?.display_name || profile?.name || '');
                                                 setBio(profile?.bio || '');
                                             }}
-                                            className="rounded-xl h-10 w-10 p-0 border-2"
+                                            className="h-12 w-12 rounded-xl border border-border/40 hover:bg-red-500/10 hover:text-red-500 transition-all shadow-sm"
                                         >
-                                            <X size={16} />
+                                            <X size={18} />
                                         </Button>
                                         <Button
                                             onClick={handleSave}
                                             disabled={loading}
-                                            className="bg-accent text-accent-foreground hover:bg-accent/90 rounded-xl h-10 px-6 font-bold text-[11px] gap-2 uppercase tracking-widest shadow-lg shadow-accent/10"
+                                            className="h-12 px-10 rounded-xl font-mono font-bold text-[10px] gap-3 uppercase tracking-widest bg-primary text-primary-foreground hover:bg-primary/90 transition-all shadow-lg shadow-primary/20"
                                         >
-                                            {loading ? <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : <Save size={14} />}
-                                            Save
+                                            {loading ? <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : <Save size={14} />}
+                                            Commit Changes
                                         </Button>
                                     </div>
                                 )}
                             </div>
 
-                            <div className="space-y-8 relative z-10">
-                                <div className="space-y-3 group">
-                                    <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground group-focus-within:text-accent transition-colors ml-1">
-                                        Identity Moniker
+                            <div className="space-y-12 max-w-2xl">
+                                <div className="space-y-4 group">
+                                    <label className="text-[10px] font-mono font-black uppercase tracking-[0.4em] text-muted-foreground group-focus-within:text-primary transition-colors pl-1">
+                                        Moniker Designation
                                     </label>
                                     <div className="relative">
-                                        <User className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-accent transition-colors" size={18} />
+                                        <div className="absolute left-5 top-1/2 -translate-y-1/2 text-primary/30 group-focus-within:text-primary transition-colors">
+                                            <User size={18} strokeWidth={2} />
+                                        </div>
                                         {editMode ? (
                                             <Input
                                                 value={displayName}
                                                 onChange={(e) => setDisplayName(e.target.value)}
-                                                className="h-14 pl-12 rounded-2xl font-bold bg-muted/40 border-2 border-transparent focus:border-accent/30 focus:bg-background transition-all"
-                                                placeholder="Moniker"
+                                                className="h-16 pl-14 rounded-2xl font-bold bg-muted/20 border-border/40 focus:bg-background focus:ring-primary/20 transition-all font-serif text-lg"
+                                                placeholder="Identity Moniker"
                                             />
                                         ) : (
-                                            <div className="h-14 pl-12 pr-4 bg-muted/20 rounded-2xl flex items-center font-bold text-foreground overflow-hidden whitespace-nowrap text-ellipsis border-2 border-transparent">
-                                                {profile?.display_name || profile?.name || 'Loading...'}
+                                            <div className="h-16 pl-14 pr-6 bg-primary/5 rounded-2xl flex items-center font-serif font-bold text-xl text-foreground border border-transparent luxury-shadow">
+                                                {profile?.display_name || profile?.name || 'Authorized Personnel'}
                                             </div>
                                         )}
                                     </div>
                                 </div>
 
-                                <div className="space-y-3 group text-left">
-                                    <div className="flex items-center justify-between ml-1">
-                                        <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground group-focus-within:text-accent transition-colors">
-                                            Biography Narrative
-                                        </label>
-                                    </div>
+                                <div className="space-y-4 group">
+                                    <label className="text-[10px] font-mono font-black uppercase tracking-[0.4em] text-muted-foreground group-focus-within:text-primary transition-colors pl-1">
+                                        Intelligence Narrative (Bio)
+                                    </label>
                                     <div className="relative">
                                         {editMode ? (
                                             <>
-                                                <FileText className="absolute left-4 top-4 text-muted-foreground group-focus-within:text-accent transition-colors" size={18} />
+                                                <div className="absolute left-5 top-5 text-primary/30 group-focus-within:text-primary transition-colors">
+                                                    <FileText size={18} strokeWidth={2} />
+                                                </div>
                                                 <Textarea
                                                     value={bio}
                                                     onChange={(e: any) => setBio(e.target.value)}
-                                                    className="min-h-[120px] pl-12 pt-4 rounded-2xl font-medium text-sm leading-relaxed bg-muted/40 border-2 border-transparent focus:border-accent/30 focus:bg-background transition-all resize-none"
-                                                    placeholder="Tell your story..."
+                                                    className="min-h-[160px] pl-14 pt-5 rounded-2xl font-inter text-sm leading-relaxed bg-muted/20 border-border/40 focus:bg-background focus:ring-primary/20 transition-all resize-none"
+                                                    placeholder="Define your intelligence mandate within the system..."
                                                 />
                                             </>
                                         ) : (
-                                            <div className="min-h-[100px] p-6 bg-muted/10 rounded-2xl font-medium text-xs leading-relaxed text-muted-foreground/80 border-2 border-dashed border-border/40">
-                                                {profile?.bio || <span className="text-muted-foreground/50 italic">No biography provided yet.</span>}
+                                            <div className="min-h-[140px] p-8 bg-muted/5 rounded-[2rem] font-inter text-sm leading-relaxed text-foreground/70 border border-dashed border-border/60 relative overflow-hidden">
+                                                <div className="relative z-10 italic">
+                                                    {profile?.bio || 'Zero narrative defined for this operative. Initialize bio to establish presence.'}
+                                                </div>
+                                                <div className="absolute bottom-0 right-0 p-6 opacity-[0.03]">
+                                                    <FileText size={80} />
+                                                </div>
                                             </div>
                                         )}
                                     </div>
+                                </div>
+                            </div>
+
+                            {/* Architectural Footer Decor */}
+                            <div className="mt-16 pt-8 border-t border-border/10 flex justify-between items-center opacity-30">
+                                <span className="text-[8px] font-mono font-bold tracking-[0.4em] uppercase">Identity Ledger v4.0.2</span>
+                                <div className="flex gap-2">
+                                    <div className="w-1.5 h-1.5 rounded-full bg-primary/30"></div>
+                                    <div className="w-1.5 h-1.5 rounded-full bg-primary/60"></div>
+                                    <div className="w-10 h-1 rounded-full bg-primary/80"></div>
                                 </div>
                             </div>
                         </section>

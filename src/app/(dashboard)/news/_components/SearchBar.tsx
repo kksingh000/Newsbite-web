@@ -81,68 +81,84 @@ export default function SearchBar() {
   };
 
   return (
-    <div className="relative w-full max-w-2xl mx-auto" ref={searchRef}>
-      <div className="relative">
-        <Input
-          type="text"
-          placeholder="Search news..."
-          value={query}
-          onChange={(e) => {
-            setQuery(e.target.value);
-            setShowResults(true);
-          }}
-          className="w-full pl-10 pr-10 py-2 rounded-lg border border-gray-300 dark:border-gray-700 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-        />
-        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
-        {query && (
-          <Button
-            variant="ghost"
-            size="icon"
-            className="absolute right-2 top-1/2 transform -translate-y-1/2 h-6 w-6"
-            onClick={() => setQuery('')}
-          >
-            <X className="h-4 w-4" />
-          </Button>
-        )}
+    <div className="relative w-full" ref={searchRef}>
+      <div className="group relative">
+        <div className="absolute inset-0 bg-primary/5 rounded-2xl blur-xl group-focus-within:bg-primary/10 transition-all duration-500" />
+        <div className="relative">
+          <Input
+            type="text"
+            placeholder="ACCESS GLOBAL INTELLIGENCE..."
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setShowResults(true);
+            }}
+            className="w-full h-14 pl-14 pr-12 rounded-2xl border-border/40 bg-background/50 backdrop-blur-md focus:ring-2 focus:ring-primary/20 focus:border-primary/30 transition-all font-mono text-sm tracking-widest uppercase"
+          />
+          <Search className="absolute left-5 top-1/2 transform -translate-y-1/2 text-primary/40 h-5 w-5 group-focus-within:text-primary transition-colors" />
+          {query && (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="absolute right-3 top-1/2 transform -translate-y-1/2 h-8 w-8 hover:bg-primary/5 rounded-xl"
+              onClick={() => setQuery('')}
+            >
+              <X className="h-4 w-4" />
+            </Button>
+          )}
+        </div>
       </div>
 
-      {/* Search Results Dropdown */}
+      {/* Intelligence Results Terminal */}
       {showResults && (query.trim() || isLoading) && (
-        <div className="absolute z-50 w-full mt-2 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 max-h-96 overflow-y-auto">
+        <div className="absolute z-50 w-full mt-4 glass-morphism rounded-[2rem] overflow-hidden luxury-shadow animate-in fade-in slide-in-from-top-4 duration-500">
           {isLoading ? (
-            <div className="p-4 text-center text-gray-500 dark:text-gray-400">
-              <div className="w-6 h-6 border-2 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
-              Searching...
+            <div className="p-12 text-center">
+              <div className="w-10 h-10 border-2 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+              <span className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground">Interpolating Data...</span>
             </div>
           ) : results.length > 0 ? (
-            <div className="py-2">
+            <div className="py-4">
+              <div className="px-6 py-2 mb-2">
+                <span className="text-[10px] font-black uppercase tracking-[0.3em] text-primary/60">Results Found: {results.length}</span>
+              </div>
               {results.map((result) => (
                 <div
                   key={result.id}
                   onClick={() => handleResultClick(result)}
-                  className="px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer transition-colors"
+                  className="px-6 py-4 hover:bg-primary/5 cursor-pointer transition-all border-b border-border/10 last:border-none group/item"
                 >
-                  <h3 className="font-medium text-gray-900 dark:text-gray-100 mb-1">
-                    {highlightText(result.title, query)}
-                  </h3>
-                  <p className="text-sm text-gray-600 dark:text-gray-400 line-clamp-2">
+                  <div className="flex justify-between items-start gap-4 mb-2">
+                    <h3 className="font-serif font-bold text-lg text-foreground group-hover/item:text-primary transition-colors leading-tight">
+                      {highlightText(result.title, query)}
+                    </h3>
+                    {result.category && (
+                      <span className="shrink-0 px-2 py-1 text-[9px] font-black uppercase tracking-widest rounded-md bg-primary/10 text-primary border border-primary/20">
+                        {result.category}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed font-inter">
                     {highlightText(result.content, query)}
                   </p>
-                  {result.category && (
-                    <span className="inline-block mt-2 px-2 py-1 text-xs rounded-full bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200">
-                      {result.category}
-                    </span>
-                  )}
+                  <div className="flex items-center gap-3 mt-3 opacity-0 group-hover/item:opacity-100 transition-opacity">
+                    <span className="text-[9px] font-mono text-primary uppercase tracking-widest font-bold">Inquire More</span>
+                    <div className="h-[1px] w-8 bg-primary/30" />
+                  </div>
                 </div>
               ))}
             </div>
           ) : query.trim() ? (
-            <div className="p-4 text-center text-gray-500 dark:text-gray-400">
-              No results found for "{query}"
+            <div className="p-12 text-center">
+              <X className="w-8 h-8 text-muted-foreground/30 mx-auto mb-4" />
+              <p className="text-sm text-muted-foreground font-mono uppercase tracking-widest">
+                Zero Matches for "{query}"
+              </p>
             </div>
           ) : null}
         </div>
       )}
     </div>
+
   );
 } 
