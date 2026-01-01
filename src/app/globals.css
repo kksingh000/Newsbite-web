@@ -12,7 +12,10 @@
 }
 
 .animate-marquee {
-  animation: marquee-left 40s linear infinite;
+  animation: marquee-left 60s linear infinite;
+  will-change: transform;
+  backface-visibility: hidden;
+  transform: translateZ(0);
 }
 
 .animate-marquee:hover {

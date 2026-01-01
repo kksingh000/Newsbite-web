@@ -46,7 +46,7 @@ export function GlobalTicker() {
 
             {/* Ticker Content */}
             <div className="flex-1 overflow-hidden relative h-full flex items-center">
-                <div className="flex whitespace-nowrap animate-marquee hover:pause-animation items-center">
+                <div className="flex whitespace-nowrap animate-marquee items-center">
                     {/* Double the list for seamless loop */}
                     {[...headlines, ...headlines].map((item, i) => (
                         <Link
