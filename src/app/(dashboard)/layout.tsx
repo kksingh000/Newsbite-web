@@ -12,8 +12,8 @@ export const metadata: Metadata = {
 async function getCategories() {
   try {
     const categories = await categoriesService.getAllCategories();
-    // Return top 5 categories for navbar
-    return (categories || []).slice(0, 5);
+    // Return all categories for navbar to handle
+    return categories || [];
   } catch (error) {
     console.error("Failed to fetch categories for layout:", error);
     return [];

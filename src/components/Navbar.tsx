@@ -182,15 +182,18 @@ const Navbar: React.FC<NavbarProps> = ({ categories }) => {
             <span className="text-[9px] font-black uppercase tracking-widest text-foreground">Trending:</span>
           </div>
           <div className="flex items-center gap-6 overflow-hidden">
-            {['#WorldNews', '#TechBrief', '#GlobalEconomy', '#HealthVision', '#Election2026', '#ClimateWatch'].map((tag) => (
-              <Link
-                key={tag}
-                href={`/news?search=${tag.replace('#', '')}`}
-                className="text-[10px] font-bold text-muted-foreground hover:text-accent transition-colors whitespace-nowrap"
-              >
-                {tag}
-              </Link>
-            ))}
+            {[...categories]
+              .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+              .slice(0, 10)
+              .map((cat) => (
+                <Link
+                  key={cat.id}
+                  href={`/news?category=${cat.name}`}
+                  className="text-[10px] font-bold text-muted-foreground hover:text-accent transition-colors whitespace-nowrap"
+                >
+                  #{cat.name.replace(/\s+/g, '')}
+                </Link>
+              ))}
           </div>
           <div className="ml-auto">
             <Link href="/news" className="text-[9px] font-black uppercase tracking-widest text-accent hover:underline underline-offset-4">
