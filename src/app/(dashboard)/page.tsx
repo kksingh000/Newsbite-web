@@ -46,7 +46,8 @@ export default async function Home() {
 
             {/* Sectional Archives */}
             <SectorAnalysis
-                categories={categories}
+
+                categories= {categories}
                 groupedArticles={groupedArticles}
             />
         </main>
