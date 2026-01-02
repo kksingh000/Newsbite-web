@@ -7,7 +7,7 @@ const analyze = withBundleAnalyzer({
 
 
 const nextConfig: NextConfig = {
-  reactStrictMode: false,
+  reactStrictMode: true,
   output: "standalone",
   images: {
     remotePatterns: [
