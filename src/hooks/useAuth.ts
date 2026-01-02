@@ -9,6 +9,9 @@ export function useAuth() {
     // Use getUserAction as the fetcher for SWR
     const { data: user, error, mutate, isLoading } = useSWR('/auth/me', getUserAction, {
         shouldRetryOnError: false,
+        revalidateOnFocus: true, // Security: check session when user returns
+        dedupingInterval: 60000, // 1 min dedupe is fine
+        keepPreviousData: true, // Keep user data while revalidating
     });
 
     const isLoggedIn = !!user;

@@ -1,8 +1,8 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import useSWR from 'swr';
-import { newsService } from '@/services/news.service';
+import { useNews } from '@/hooks/useNews';
+// import { newsService } from '@/services/news.service';
 import { OptimizedImage } from '@/components/ui/optimized-image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
@@ -13,7 +13,7 @@ interface NewsItem {
   id: string;
   title: string;
   content: string;
-  image_url: string;
+  image_url: string | null | undefined;
   category: string | null;
   published_at: string | null;
   created_at: string;
@@ -24,13 +24,17 @@ export default function HeroSection() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [direction, setDirection] = useState(0);
 
-  const { data: rawNews = [], isLoading } = useSWR('hero-news', () => newsService.getAllNews({
+  const { news: rawNews = [], isLoading } = useNews({
     limit: 6,
     sort: 'published_at',
     order: 'desc'
-  }));
+  });
 
-  const news: NewsItem[] = rawNews.filter((item: any) => item.is_published);
+  const news = rawNews.filter((item) => item.is_published).map(item => ({
+    ...item,
+    image_url: item.image_url || '/placeholder.jpg',
+    category: typeof item.category === 'object' ? (item.category?.name || null) : (item.category || null)
+  }));
 
   const paginate = useCallback((newDirection: number) => {
     setDirection(newDirection);

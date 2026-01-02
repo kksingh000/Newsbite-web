@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Input } from '@/components/ui/input';
 import { useDebounce } from '@/hooks/useDebounce';
+import { useSearch } from '@/hooks/useSearch';
 
 interface SearchResult {
   id: string;
@@ -22,47 +23,24 @@ interface SearchResult {
 
 export default function SearchBar() {
   const [query, setQuery] = useState('');
-  const [results, setResults] = useState<SearchResult[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
   const [showResults, setShowResults] = useState(false);
   const debouncedQuery = useDebounce(query, 300);
   const searchRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (searchRef.current && !searchRef.current.contains(event.target as Node)) {
-        setShowResults(false);
-      }
-    };
+  // const [results, setResults] = useState<SearchResult[]>([]); // Removed local state for results
+  // const [isLoading, setIsLoading] = useState(false); // Removed local loading
+  const { results, isLoading } = useSearch(debouncedQuery);
 
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
-
+  /* Removed manual fetch useEffect
   useEffect(() => {
     const searchNews = async () => {
-      if (!debouncedQuery.trim()) {
-        setResults([]);
-        return;
-      }
-
-      setIsLoading(true);
-      try {
-        const response = await api.get(`/news/search?q=${encodeURIComponent(debouncedQuery)}`);
-        const data = response.data;
-        setResults(data);
-      } catch (error) {
-        console.error('Search error:', error);
-        setResults([]);
-      } finally {
-        setIsLoading(false);
-      }
+      // ...
     };
-
     searchNews();
   }, [debouncedQuery]);
+  */
 
   const highlightText = (text: string, query: string) => {
     if (!query.trim()) return text;

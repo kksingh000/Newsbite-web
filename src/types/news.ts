@@ -9,6 +9,7 @@ export interface News {
   published_at?: string;
   is_published: boolean;
   author_id: string;
+  image_url?: string | null;
 }
 
 export interface Category {

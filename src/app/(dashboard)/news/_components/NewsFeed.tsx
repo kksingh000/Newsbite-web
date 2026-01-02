@@ -1,7 +1,7 @@
 'use client';
 
-import useSWR from 'swr';
-import { newsService } from '@/services/news.service';
+import { useNews } from '@/hooks/useNews';
+// import { newsService } from '@/services/news.service'; // Removed direct service usage
 import NewsCard from './NewsCard';
 import { Button } from '@/components/ui/button';
 import { RefreshCw, LayoutGrid, List } from 'lucide-react';
@@ -28,13 +28,10 @@ interface NewsFeedProps {
 }
 
 const NewsFeed: React.FC<NewsFeedProps> = ({ filters }) => {
-  const { data: newsData, error, isLoading } = useSWR(
-    ['news-feed', filters.category],
-    () => newsService.getAllNews({
-      category: filters.category === 'All' ? undefined : filters.category,
-      limit: 20
-    })
-  );
+  const { news: newsData, isLoading, isError: error } = useNews({
+    category: filters.category === 'All' ? undefined : filters.category,
+    limit: 20
+  });
 
   const newsItems: News[] = (newsData || [])
     .filter((item) => item.is_published)

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { AuthProvider } from '@/providers/AuthProvider';
+import { SWRProvider } from '@/providers/SWRProvider';
 import { NotificationProvider } from '@/providers/NotificationProvider';
 import { ThemeProvider } from '@/components/theme-provider';
 import { SplashScreen } from '@/components/common/SplashScreen';
@@ -29,14 +30,16 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
                 disableTransitionOnChange
             >
                 <AuthProvider>
-                    <NotificationProvider>
-                        <AnimatePresence mode="wait">
-                            {isLoading && <SplashScreen key="splash" />}
-                        </AnimatePresence>
-                        <div className={isLoading ? "opacity-0 pointer-events-none" : "animate-in fade-in duration-1000"}>
-                            {children}
-                        </div>
-                    </NotificationProvider>
+                    <SWRProvider>
+                        <NotificationProvider>
+                            <AnimatePresence mode="wait">
+                                {isLoading && <SplashScreen key="splash" />}
+                            </AnimatePresence>
+                            <div className={isLoading ? "opacity-0 pointer-events-none" : "animate-in fade-in duration-1000"}>
+                                {children}
+                            </div>
+                        </NotificationProvider>
+                    </SWRProvider>
                 </AuthProvider>
             </ThemeProvider>
         </GoogleOAuthProvider>
