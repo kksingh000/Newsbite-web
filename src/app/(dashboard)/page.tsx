@@ -12,12 +12,14 @@ export const dynamic = 'force-dynamic'; // Ensure fresh data on each request
 
 export default async function Home() {
     let articles: Article[] = [];
+    let news: Article[] = [];
     let categories: string[] = [];
     let featuredArticles: Article[] = [];
 
     try {
         const data = await articlesService.getDashboardData();
         articles = data.articles;
+        news = data.news;
         categories = data.categories as string[];
         featuredArticles = data.featuredArticles;
     } catch (error) {
@@ -44,7 +46,7 @@ export default async function Home() {
 
             {/* News Shorts Strip */}
             <section className="bg-muted/30 dark:bg-zinc-950 py-10 border-y border-border/40 mb-20">
-                <NewsShorts articles={articles} />
+                <NewsShorts articles={news} />
             </section>
 
             {/* Dispatch Stream: Featured Content */}

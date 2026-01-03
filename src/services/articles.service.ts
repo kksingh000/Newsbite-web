@@ -11,57 +11,11 @@ export const articlesService = {
             const queryParams = new URLSearchParams(cleanParams);
             const queryString = params ? '?' + queryParams.toString() : '';
 
-            // Parallel execution for better performance
-            const fetchArticles = api.get<{ data: Article[], pagination: any }>(`/articles${queryString}`);
-
-            // Only fetch news if no category is selected (All view) or if specifically requested
-            const shouldFetchNews = !params?.category;
-            const fetchNews = shouldFetchNews
-                ? api.get<{ data: any[] }>(`/news${queryString}`)
-                : Promise.resolve(null);
-
-            const [articlesResult, newsResult] = await Promise.allSettled([fetchArticles, fetchNews]);
-
-            let articles: Article[] = [];
-
-            // Process Articles Result
-            if (articlesResult.status === 'fulfilled') {
-                articles = articlesResult.value.data.data;
-            } else {
-                console.warn('Failed to fetch articles');
-            }
-
-            // Process News Result and Merge
-            if (shouldFetchNews && newsResult.status === 'fulfilled' && newsResult.value) {
-                try {
-                    const newsList = newsResult.value.data.data || [];
-                    const mappedNews = newsList.map((n: any) => ({
-                        id: n.id,
-                        title: n.title,
-                        subtitle: n.content ? n.content.substring(0, 150) + '...' : '',
-                        content: n.content || '',
-                        category: n.category || 'General',
-                        image_url: n.image_url || 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?q=80&w=2070&auto=format&fit=crop',
-                        date: n.published_at || n.created_at,
-                        read_time: '3 min read',
-                        author_name: 'Newsbite Team',
-                        author_avatar: 'https://ui-avatars.com/api/?name=Newsbite+Team&background=random',
-                        slug: n.id,
-                        status: 'published' as const,
-                        tags: [],
-                    }));
-
-                    articles = [...articles, ...mappedNews].sort((a, b) =>
-                        new Date(b.date).getTime() - new Date(a.date).getTime()
-                    );
-                } catch (e) {
-                    console.error('Error mapping news data', e);
-                }
-            }
+            const response = await api.get<{ data: Article[], pagination: any }>(`/articles${queryString}`);
 
             return {
-                articles,
-                pagination: (articlesResult.status === 'fulfilled' && articlesResult.value.data.pagination) || { page: 1, totalPages: 1, total: articles.length }
+                articles: response.data.data,
+                pagination: response.data.pagination
             };
         } catch (error) {
             console.error('Failed to fetch articles:', error);
@@ -136,8 +90,29 @@ export const articlesService = {
 
     async getDashboardData() {
         try {
-            const response = await api.get<{ data: Article[] }>('/articles?limit=10');
-            const articles = response.data.data;
+            const [articlesRes, newsRes] = await Promise.all([
+                api.get<{ data: Article[] }>('/articles?limit=20'),
+                api.get<{ data: any[] }>('/news?limit=20')
+            ]);
+
+            const articles = articlesRes.data.data;
+            const newsList = Array.isArray(newsRes.data) ? newsRes.data : (newsRes.data.data || []);
+
+            const news: Article[] = newsList.map((n: any) => ({
+                id: n.id,
+                title: n.title,
+                subtitle: n.content ? n.content.substring(0, 150) + '...' : '',
+                content: n.content || '',
+                category: n.category || 'General',
+                image_url: n.image_url || 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?q=80&w=2070&auto=format&fit=crop',
+                date: n.published_at || n.created_at,
+                read_time: '1 min read',
+                author_name: 'Newsbite AI',
+                author_avatar: 'https://ui-avatars.com/api/?name=Newsbite+AI&background=random',
+                slug: n.id,
+                status: 'published',
+                tags: [],
+            } as unknown as Article));
 
             // Logic moved from page.tsx
             const categories = Array.from(new Set(articles.map((a) => a.category)));
@@ -145,6 +120,7 @@ export const articlesService = {
 
             return {
                 articles,
+                news,
                 categories,
                 featuredArticles
             };
@@ -152,6 +128,7 @@ export const articlesService = {
             console.error('Failed to fetch dashboard data:', error);
             return {
                 articles: [],
+                news: [],
                 categories: [],
                 featuredArticles: []
             };
