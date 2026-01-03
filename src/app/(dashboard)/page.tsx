@@ -34,13 +34,6 @@ export default async function Home() {
 
             {/* Hero Magazine Block */}
             <LayoutSection className="pt-32 md:pt-40 pb-12">
-                {/* Global Search Injection */}
-                <div className="mb-12">
-                    <GlobalSearchBar
-                        className="max-w-xl mx-auto"
-                        placeholder="Search Intelligence Database..."
-                    />
-                </div>
                 <HeroMagazine articles={featuredArticles} />
             </LayoutSection>
 
