@@ -35,10 +35,17 @@ export default function SearchBar() {
   const highlightText = (text: string, query: string) => {
     if (!query.trim()) return text;
     const regex = new RegExp(`(${query})`, 'gi');
-    return text.split(regex).map((part, i) =>
-      regex.test(part) ?
-        <span key={i} className="bg-yellow-200 dark:bg-yellow-800">{part}</span> :
-        part
+    const parts = text.split(regex);
+    return (
+      <>
+        {parts.map((part, i) =>
+          regex.test(part) ? (
+            <span key={i} className="bg-yellow-200 dark:bg-yellow-800">{part}</span>
+          ) : (
+            <span key={i}>{part}</span>
+          )
+        )}
+      </>
     );
   };
 
@@ -90,9 +97,9 @@ export default function SearchBar() {
               <div className="px-6 py-2 mb-2">
                 <span className="text-[10px] font-black uppercase tracking-[0.3em] text-primary/60">Results Found: {results.length}</span>
               </div>
-              {results.map((result) => (
+              {results.map((result, index) => (
                 <div
-                  key={result.id}
+                  key={`${result.id}-${index}`}
                   onClick={() => handleResultClick(result)}
                   className="px-6 py-4 hover:bg-primary/5 cursor-pointer transition-all border-b border-border/10 last:border-none group/item"
                 >
