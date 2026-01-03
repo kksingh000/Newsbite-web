@@ -39,7 +39,7 @@ export default function NewsPage() {
 
       <LayoutSection className="pt-0 pb-32">
         {/* Search and Filters */}
-        <div className="mb-20 flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-200 fill-mode-both">
+        <div className="mb-20 flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-200 fill-mode-both relative z-40">
           <div className="space-y-6 lg:w-1/2">
             <div className="flex items-center gap-4">
               <div className="w-12 h-[2px] bg-primary" />
