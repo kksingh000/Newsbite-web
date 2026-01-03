@@ -1,38 +1,21 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Search } from 'lucide-react';
-import Image from 'next/image';
 import { getImageUrl } from '@/lib/image-utils';
 import { cn } from '@/lib/utils';
 import { LayoutSection } from "@/components/LayoutSection";
-
 import { Article } from "@/types/article";
-
-interface ArticlesResponse {
-  data: Article[];
-  pagination: {
-    totalPages: number;
-    page: number;
-    total: number;
-  };
-}
-
 import ArticleCard from './_components/article-card';
+import { useArticles } from '@/hooks/useArticles';
 
 export default function ArticlesPage() {
-  const [articles, setArticles] = useState<Article[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>('');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState<string>('');
   const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const router = useRouter();
   const articlesPerPage = 10;
 
   // Debounce search query
@@ -44,58 +27,25 @@ export default function ArticlesPage() {
     return () => clearTimeout(timer);
   }, [searchQuery]);
 
-  // Fetch articles
+  const { articles, pagination, isLoading, isError } = useArticles({
+    page,
+    limit: articlesPerPage,
+    category: selectedCategory === 'All Sectors' ? undefined : selectedCategory, // Corrected from 'All Categories' based on UI text
+    search: debouncedSearchQuery
+  });
+
+  const totalPages = pagination?.totalPages || 1;
+  const error = isError ? 'Failed to load articles' : null;
+
   useEffect(() => {
-    const fetchArticles = async () => {
-      setIsLoading(true);
-      setError(null);
-
-      try {
-        const params = new URLSearchParams({
-          page: page.toString(),
-          limit: articlesPerPage.toString(),
-        });
-
-        if (selectedCategory && selectedCategory !== 'All Categories') {
-          params.append('category', selectedCategory);
-        }
-
-        if (debouncedSearchQuery) {
-          params.append('search', debouncedSearchQuery);
-        }
-
-        const response = await fetch(`/api/articles?${params.toString()}`);
-
-        if (!response.ok) {
-          throw new Error(`Failed to fetch articles: ${response.status}`);
-        }
-
-        const data: ArticlesResponse = await response.json();
-        const articlesList = data.data;
-
-        if (!Array.isArray(articlesList)) {
-          throw new Error('Invalid response: articles is not an array');
-        }
-
-        setArticles(articlesList);
-        setTotalPages(data.pagination?.totalPages || 1);
-
-        if (!selectedCategory && !debouncedSearchQuery && articlesList.length > 0) {
-          const uniqueCategories = Array.from(new Set(articlesList.map((a: Article) => a.category)));
-          setCategories(prev => {
-            const newCats = Array.from(new Set([...prev, ...uniqueCategories]));
-            return newCats.sort();
-          });
-        }
-      } catch (err) {
-        console.error('Error fetching articles:', err);
-        setError(err instanceof Error ? err.message : 'Failed to load articles');
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    fetchArticles();
-  }, [page, selectedCategory, debouncedSearchQuery]);
+    if (articles && articles.length > 0 && categories.length === 0) {
+      const uniqueCategories: string[] = Array.from(new Set(articles.map((a: Article) => a.category).filter((c: string | null | undefined): c is string => !!c)));
+      setCategories((prev: string[]) => {
+        const newCats = Array.from(new Set([...prev, ...uniqueCategories]));
+        return newCats.sort();
+      });
+    }
+  }, [articles, categories.length]);
 
   const handleCategoryChange = (category: string) => {
     setSelectedCategory(category);
@@ -180,13 +130,13 @@ export default function ArticlesPage() {
 
       {/* Content Feed */}
       <LayoutSection className="pt-0 pb-20">
-        {isLoading && articles.length === 0 ? (
+        {isLoading && (!articles || articles.length === 0) ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
             {[...Array(6)].map((_, i) => (
               <div key={i} className="h-96 bg-muted/40 animate-pulse rounded-sm border border-border/40" />
             ))}
           </div>
-        ) : articles.length === 0 ? (
+        ) : (!articles || articles.length === 0) ? (
           <div className="py-32 flex flex-col items-center text-center">
             <div className="w-16 h-16 rounded-sm bg-muted/30 border border-border/40 flex items-center justify-center text-muted-foreground/40 mb-6">
               <Search size={24} />
@@ -229,7 +179,7 @@ export default function ArticlesPage() {
                         <div className="flex items-center gap-3 text-[8px] font-bold text-muted-foreground/60 uppercase">
                           <span>{article.read_time}</span>
                           <span>•</span>
-                          <span>{new Date(article.date).toLocaleDateString()}</span>
+                          <span>{new Date(article.date!).toLocaleDateString()}</span>
                         </div>
                       </div>
                     </Link>
@@ -301,6 +251,5 @@ export default function ArticlesPage() {
         )}
       </LayoutSection>
     </main>
-
   );
 }

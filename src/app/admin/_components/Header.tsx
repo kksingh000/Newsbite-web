@@ -1,6 +1,7 @@
 "use client"
 
 import { Search, Bell, User, Settings as SettingsIcon } from "lucide-react";
+import { GlobalSearchBar } from "@/components/dashboard/GlobalSearchBar";
 import { ModeToggle } from "@/components/mode-toggle";
 import { useAuthContext } from "@/providers/AuthProvider";
 import { getImageUrl } from "@/lib/utils";
@@ -23,15 +24,13 @@ export default function Header() {
   return (
     <header className="h-20 bg-background/80 backdrop-blur-md border-b border-border/50 px-8 flex items-center justify-between sticky top-0 z-40">
       {/* Search Bar - Sophisticated Layout */}
+      {/* Search Bar - Sophisticated Layout */}
       <div className="flex-1 max-w-xl group">
-        <div className="relative">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-accent transition-colors" size={18} />
-          <input
-            type="text"
-            placeholder="Search dashboard, articles, or users..."
-            className="w-full h-11 pl-12 pr-4 rounded-2xl bg-muted/50 border-none focus:ring-2 focus:ring-accent/50 transition-all font-medium text-sm"
-          />
-        </div>
+        <GlobalSearchBar
+          mode="admin"
+          placeholder="Search dashboard, articles, or users..."
+          className="w-full"
+        />
       </div>
 
       {/* Right Actions - Icons & Profile */}

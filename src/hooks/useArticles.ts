@@ -1,8 +1,9 @@
 import useSWR from 'swr';
 import { articlesService } from '@/services/articles.service';
+import { Article } from '@/types/article';
 
 export function useArticles(params: any = {}, options: any = {}) {
-    const { data, error, isLoading, isValidating } = useSWR(
+    const { data, error, isLoading, isValidating } = useSWR<{ articles: Article[], pagination: any }>(
         ['/articles', JSON.stringify(params)],
         () => articlesService.getArticles(params),
         {
@@ -14,7 +15,8 @@ export function useArticles(params: any = {}, options: any = {}) {
     );
 
     return {
-        articles: data,
+        articles: data?.articles || [],
+        pagination: data?.pagination,
         isLoading,
         isValidating,
         isError: error,

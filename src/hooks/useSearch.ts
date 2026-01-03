@@ -1,25 +1,42 @@
 import useSWR from 'swr';
 import { api } from '@/lib/api';
 
-interface SearchResult {
+export type SearchMode = 'news' | 'articles' | 'global' | 'admin';
+
+export interface SearchResult {
     id: string;
-    title: string;
-    content: string;
-    category: string | null;
-    published_at: string | null;
-    created_at: string;
-    image_url: string | null;
+    title: string; // or name/email for users
+    subtitle?: string; // for articles/news
+    content?: string;
+    category?: string | { name: string };
+    published_at?: string | null;
+    created_at?: string;
+    image_url?: string | null;
+    type?: 'news' | 'article' | 'category' | 'user'; // For global/admin results
+    // User specific
+    email?: string;
+    display_name?: string;
+    role?: string;
 }
 
 const searchFetcher = (url: string) => api.get<SearchResult[]>(url).then(res => res.data);
 
-export function useSearch(query: string) {
+export function useSearch(query: string, mode: SearchMode = 'news') {
+    const endpoints = {
+        news: '/search/news',
+        articles: '/search/articles',
+        global: '/search/global',
+        admin: '/search/admin'
+    };
+
+    const endpoint = endpoints[mode];
+
     const { data, error, isLoading } = useSWR(
-        query.trim() ? `/news/search?q=${encodeURIComponent(query.trim())}` : null,
+        query.trim() ? `${endpoint}?q=${encodeURIComponent(query.trim())}` : null,
         searchFetcher,
         {
-            keepPreviousData: false, // Don't show old results for new query
-            dedupingInterval: 60000, // Cache results for same query for 1 min
+            keepPreviousData: false,
+            dedupingInterval: 60000,
         }
     );
 

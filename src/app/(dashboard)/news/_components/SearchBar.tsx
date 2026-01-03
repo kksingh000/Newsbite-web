@@ -9,17 +9,7 @@ import { Button } from '@/components/ui/button';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Input } from '@/components/ui/input';
 import { useDebounce } from '@/hooks/useDebounce';
-import { useSearch } from '@/hooks/useSearch';
-
-interface SearchResult {
-  id: string;
-  title: string;
-  content: string;
-  category: string | null;
-  published_at: string | null;
-  created_at: string;
-  image_url: string | null;
-}
+import { useSearch, SearchResult } from '@/hooks/useSearch';
 
 export default function SearchBar() {
   const [query, setQuery] = useState('');
@@ -112,12 +102,12 @@ export default function SearchBar() {
                     </h3>
                     {result.category && (
                       <span className="shrink-0 px-2 py-1 text-[9px] font-black uppercase tracking-widest rounded-md bg-primary/10 text-primary border border-primary/20">
-                        {result.category}
+                        {typeof result.category === 'object' ? result.category?.name : result.category}
                       </span>
                     )}
                   </div>
                   <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed font-inter">
-                    {highlightText(result.content, query)}
+                    {highlightText(result.content || '', query)}
                   </p>
                   <div className="flex items-center gap-3 mt-3 opacity-0 group-hover/item:opacity-100 transition-opacity">
                     <span className="text-[9px] font-mono text-primary uppercase tracking-widest font-bold">Read More</span>

@@ -5,6 +5,7 @@ import { NewsShorts } from "./articles/_components/NewsShorts";
 import { LayoutSection } from "@/components/LayoutSection";
 import { DispatchStream } from "@/components/dashboard/DispatchStream";
 import { SectorAnalysis } from "@/components/dashboard/SectorAnalysis";
+import { GlobalSearchBar } from "@/components/dashboard/GlobalSearchBar";
 import { Article } from "@/types/article";
 
 export const dynamic = 'force-dynamic'; // Ensure fresh data on each request
@@ -31,6 +32,13 @@ export default async function Home() {
 
             {/* Hero Magazine Block */}
             <LayoutSection className="pt-32 md:pt-40 pb-12">
+                {/* Global Search Injection */}
+                <div className="mb-12">
+                    <GlobalSearchBar
+                        className="max-w-xl mx-auto"
+                        placeholder="Search Intelligence Database..."
+                    />
+                </div>
                 <HeroMagazine articles={featuredArticles} />
             </LayoutSection>
 
@@ -47,7 +55,7 @@ export default async function Home() {
             {/* Sectional Archives */}
             <SectorAnalysis
 
-                categories= {categories}
+                categories={categories}
                 groupedArticles={groupedArticles}
             />
         </main>

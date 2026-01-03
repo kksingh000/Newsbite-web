@@ -4,7 +4,11 @@ import { Article } from '@/types/article';
 export const articlesService = {
     async getArticles(params?: any) {
         try {
-            const queryParams = new URLSearchParams(params as Record<string, string>);
+            const cleanParams = Object.entries(params || {})
+                .filter(([_, v]) => v !== undefined && v !== null && v !== '')
+                .reduce((acc, [k, v]) => ({ ...acc, [k]: String(v) }), {});
+
+            const queryParams = new URLSearchParams(cleanParams);
             const queryString = params ? '?' + queryParams.toString() : '';
 
             // Parallel execution for better performance
@@ -55,10 +59,13 @@ export const articlesService = {
                 }
             }
 
-            return articles;
+            return {
+                articles,
+                pagination: (articlesResult.status === 'fulfilled' && articlesResult.value.data.pagination) || { page: 1, totalPages: 1, total: articles.length }
+            };
         } catch (error) {
             console.error('Failed to fetch articles:', error);
-            return [];
+            return { articles: [], pagination: { page: 1, totalPages: 1, total: 0 } };
         }
     },
 
