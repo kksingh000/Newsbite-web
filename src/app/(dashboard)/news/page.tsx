@@ -1,5 +1,6 @@
 'use client';
-import { Suspense, useState } from 'react';
+import { Suspense, useState, useEffect } from 'react';
+import { useSearchParams } from 'next/navigation';
 import HeroSection from './_components/HeroSection';
 import { GlobalSearchBar } from '@/components/dashboard/GlobalSearchBar';
 import CategoryFilter from './_components/CategoryFilter';
@@ -17,11 +18,23 @@ const NewsFeed = dynamic(() => import('./_components/NewsFeed'), {
   ssr: false // Client side data fetching anyway
 });
 
+
+
 export default function NewsPage() {
+  const searchParams = useSearchParams();
+  const initialCategory = searchParams.get('category');
+
   const [filters, setFilters] = useState({
     date: undefined as Date | undefined,
-    category: 'All',
+    category: initialCategory || 'All',
   });
+
+  useEffect(() => {
+    const categoryParam = searchParams.get('category');
+    if (categoryParam) {
+      setFilters(prev => ({ ...prev, category: categoryParam }));
+    }
+  }, [searchParams]);
 
   const handleFilterChange = (newFilters: { date: Date | undefined; category: string }) => {
     setFilters(newFilters);
@@ -61,7 +74,7 @@ export default function NewsPage() {
           </div>
 
           <div className="flex items-center">
-            <CategoryFilter onFilterChange={handleFilterChange} />
+            <CategoryFilter filters={filters} onFilterChange={handleFilterChange} />
           </div>
         </div>
 
