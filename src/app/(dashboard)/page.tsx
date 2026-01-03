@@ -44,13 +44,13 @@ export default async function Home() {
 
             {/* Dispatch Stream: Featured Content */}
             <LayoutSection className="pt-0 pb-32">
+              
                 <DispatchStream articles={articles} />
             </LayoutSection>
 
             {/* Sectional Archives */}
             <SectorAnalysis
-
-                categories={categories}
+               categories={categories}
                 groupedArticles={groupedArticles}
             />
         </main>
