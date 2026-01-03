@@ -54,10 +54,10 @@ const Navbar: React.FC<NavbarProps> = ({ categories }) => {
         ? "bg-background/80 backdrop-blur-3xl py-2 shadow-[0_10px_40px_-15px_rgba(0,0,0,0.1)] border-border/40"
         : "bg-background py-6 border-transparent"
         }`}>
-        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-3 items-center">
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
 
           {/* Left Block: Menu + Logo (Mobile) / Bureau (Desktop) */}
-          <div className="flex items-center gap-2 lg:gap-4 shrink-0 overflow-hidden">
+          <div className="flex-1 flex items-center gap-2 lg:gap-4 overflow-hidden">
             <Button
               variant="ghost"
               size="icon"
@@ -99,7 +99,7 @@ const Navbar: React.FC<NavbarProps> = ({ categories }) => {
           </div>
 
           {/* Center Block: Branding (Desktop Only - Perfectly Centered) */}
-          <div className="hidden lg:flex justify-center flex-1">
+          <div className="flex-none hidden lg:flex justify-center px-4 lg:px-12">
             <Link href="/" className="flex flex-col items-center gap-0 group px-2 text-center">
               <motion.div
                 whileHover={{ scale: 1.02 }}
@@ -119,9 +119,9 @@ const Navbar: React.FC<NavbarProps> = ({ categories }) => {
           </div>
 
           {/* Right Block: Auto-Scrolling Categories (Desktop) & Actions */}
-          <div className="flex items-center justify-end gap-1 lg:gap-4 min-w-0">
+          <div className="flex-1 flex items-center justify-end gap-1 lg:gap-4 min-w-0">
             {/* Desktop Only: Infinite Marquee Categories (Maximized space on right) */}
-            <div className="hidden lg:flex flex-1 min-w-0 items-center overflow-hidden relative mx-2 h-full">
+            <div className="hidden lg:flex flex-1 min-w-0 items-center overflow-hidden relative mx-4 h-full">
               {/* Fade Masks for smooth entry/exit */}
               <div className="absolute inset-y-0 left-0 w-12 bg-gradient-to-r from-background via-background/80 to-transparent z-10" />
               <div className="absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-background via-background/80 to-transparent z-10" />
@@ -209,7 +209,7 @@ const Navbar: React.FC<NavbarProps> = ({ categories }) => {
                   onClick={() => router.push("/login")}
                   className="bg-zinc-950 dark:bg-accent text-white hover:bg-zinc-900 rounded-sm px-3 lg:px-6 py-2.5 lg:py-5 font-black text-[9px] lg:text-[10px] uppercase tracking-[0.2em] shadow-xl transition-all hover:scale-[1.02] active:scale-95 h-auto ml-1 lg:ml-2 flex shrink-0"
                 >
-                  Join Net
+                  Join NB
                 </Button>
               )}
             </div>
