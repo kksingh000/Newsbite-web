@@ -1,7 +1,7 @@
 'use client';
 import { Suspense, useState } from 'react';
 import HeroSection from './_components/HeroSection';
-import SearchBar from './_components/SearchBar';
+import { GlobalSearchBar } from '@/components/dashboard/GlobalSearchBar';
 import CategoryFilter from './_components/CategoryFilter';
 import { LayoutSection } from "@/components/LayoutSection";
 import dynamic from 'next/dynamic';
@@ -52,7 +52,10 @@ export default function NewsPage() {
             </h1>
             <div className="w-full max-w-xl">
               <Suspense fallback={<div className="w-full h-14 bg-muted/20 animate-pulse rounded-2xl"></div>}>
-                <SearchBar />
+                <GlobalSearchBar
+                  mode="news"
+                  placeholder="SEARCH GLOBAL NEWS..."
+                />
               </Suspense>
             </div>
           </div>

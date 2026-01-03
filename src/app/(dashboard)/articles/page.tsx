@@ -9,29 +9,18 @@ import { LayoutSection } from "@/components/LayoutSection";
 import { Article } from "@/types/article";
 import ArticleCard from './_components/article-card';
 import { useArticles } from '@/hooks/useArticles';
+import { GlobalSearchBar } from '@/components/dashboard/GlobalSearchBar';
 
 export default function ArticlesPage() {
   const [categories, setCategories] = useState<string[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>('');
-  const [searchQuery, setSearchQuery] = useState<string>('');
-  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState<string>('');
   const [page, setPage] = useState(1);
   const articlesPerPage = 10;
-
-  // Debounce search query
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedSearchQuery(searchQuery);
-    }, 500);
-
-    return () => clearTimeout(timer);
-  }, [searchQuery]);
 
   const { articles, pagination, isLoading, isError } = useArticles({
     page,
     limit: articlesPerPage,
-    category: selectedCategory === 'All Sectors' ? undefined : selectedCategory, // Corrected from 'All Categories' based on UI text
-    search: debouncedSearchQuery
+    category: selectedCategory === 'All Sectors' ? undefined : selectedCategory,
   });
 
   const totalPages = pagination?.totalPages || 1;
@@ -92,13 +81,10 @@ export default function ArticlesPage() {
 
           <div className="flex flex-col gap-6 w-full md:w-auto">
             <div className="relative group w-full md:w-96">
-              <Search className="absolute left-6 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-accent transition-colors" size={16} />
-              <input
-                type="text"
+              <GlobalSearchBar
+                mode="articles"
                 placeholder="SEARCH ARCHIVE..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-14 pr-6 py-4 bg-muted/30 border border-border/40 focus:border-accent/40 focus:ring-4 focus:ring-accent/5 rounded-2xl text-xs font-bold uppercase tracking-widest outline-none transition-all"
+                className="w-full"
               />
             </div>
             <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-hide">
