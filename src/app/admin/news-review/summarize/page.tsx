@@ -3,11 +3,13 @@
 import { useEffect, useState } from "react"
 
 interface Article {
+    id?: string
     title: string
     description: string
     url: string
     urlToImage: string | null
     source?: { name?: string }
+    summary?: string
 }
 
 interface Summary {
@@ -16,6 +18,8 @@ interface Summary {
     summary: string
     approved?: boolean
 }
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api"
 
 export default function SummarizePage() {
     const [articles, setArticles] = useState<Article[]>([])
@@ -26,7 +30,19 @@ export default function SummarizePage() {
     useEffect(() => {
         try {
             const stored = localStorage.getItem("selectedArticles")
-            if (stored) setArticles(JSON.parse(stored))
+            if (stored) {
+                const parsed = JSON.parse(stored)
+                setArticles(parsed)
+                // Pre-fill summaries if they exist in valid form
+                if (Array.isArray(parsed)) {
+                    const existing = parsed.filter((a: Article) => a.summary).map((a: Article) => ({
+                        title: a.title,
+                        source: a.source?.name || "Unknown",
+                        summary: a.summary! // Asserting summary exists due to filter
+                    }))
+                    if (existing.length > 0) setSummaries(existing)
+                }
+            }
         } catch { }
     }, [])
 
@@ -34,34 +50,29 @@ export default function SummarizePage() {
         if (articles.length === 0) return
         setLoading(true)
         try {
-            const res = await fetch(engine === "openai" ? "/api/admin/news-review/summarize" : "/api/admin/news-review/hf-summarize", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ articles }),
-            })
-            const data = await res.json()
+            // Process sequentially or parallel
+            const results: Summary[] = []
 
-            if (engine === "openai") {
-                const text: string = data.summaries || ""
-                const parsed = text
-                    .split(/\n+/)
-                    .filter((line: string) => /^\d+\.\s*/.test(line.trim()))
-                    .map((line: string) => line.replace(/^\d+\.\s*/, "").trim())
-                    .map((s: string, i: number) => ({
-                        title: articles[i]?.title || `Article ${i + 1}`,
-                        source: articles[i]?.source?.name || "Unknown",
-                        summary: s,
-                    }))
-                setSummaries(parsed)
-            } else {
-                const arr: string[] = Array.isArray(data.summaries) ? data.summaries : []
-                const parsed = arr.map((s: string, i: number) => ({
-                    title: articles[i]?.title || `Article ${i + 1}`,
-                    source: articles[i]?.source?.name || "Unknown",
-                    summary: s,
-                }))
-                setSummaries(parsed)
+            for (const article of articles) {
+                if (article.id) {
+                    const res = await fetch(`${API_URL}/admin/news-review/news/${article.id}/summarize`, {
+                        method: "POST",
+                        credentials: "include"
+                    })
+                    const data = await res.json()
+                    if (data.summary) {
+                        results.push({
+                            title: article.title,
+                            source: article.source?.name || "Unknown",
+                            summary: data.summary
+                        })
+                    }
+                } else {
+                    // Fallback for non-ID articles? Should be avoided in this flow.
+                    console.warn("Skipping article without ID", article.title)
+                }
             }
+            setSummaries(results)
         } catch (error) {
             console.error(error)
         } finally {
@@ -70,11 +81,13 @@ export default function SummarizePage() {
     }
 
     const approveSummary = async (s: Summary, article?: Article) => {
+        if (!article?.id) return;
         try {
-            const res = await fetch("/api/admin/news-review/post-to-x", {
+            const res = await fetch(`${API_URL}/admin/news-review/news/${article.id}/social`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ summary: s.summary, url: article?.url }),
+                body: JSON.stringify({ summary: s.summary }),
+                credentials: "include"
             })
             const data = await res.json()
             if (data?.url) window.open(data.url, "_blank")

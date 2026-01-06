@@ -16,7 +16,16 @@ const SourceChart = dynamic(() => import("./_components/source-chart").then(mod 
     ssr: false
 })
 
-const fetcher = (url: string) => fetch(url).then((r) => r.json())
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api"
+const fetcher = (url: string) => fetch(`${API_URL}${url}`, {
+    headers: {
+        'Content-Type': 'application/json',
+    },
+    credentials: 'include'
+}).then((r) => {
+    if (!r.ok) throw new Error("Failed to fetch");
+    return r.json();
+})
 
 function NewsPageContent() {
     const router = useRouter()
@@ -55,9 +64,8 @@ function NewsPageContent() {
         if (filters.category) sp.set("category", filters.category)
         if (filters.source) sp.set("source", filters.source)
         if (filters.sort) sp.set("sort", filters.sort)
-        sp.set("includeDefault", String(filters.includeDefault))
-        if (filters.customApi) sp.set("customApi", filters.customApi)
-        return `/api/admin/news-review/news?${sp.toString()}`
+        // Backend might not use includeDefault/customApi dynamically yet, but we keep params
+        return `/admin/news-review/news?${sp.toString()}`
     }, [filters, page])
 
     const { data, isLoading, error } = useSWR<{

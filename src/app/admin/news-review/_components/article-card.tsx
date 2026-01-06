@@ -1,6 +1,7 @@
 "use client"
 
 export type Article = {
+	id?: string
 	title: string
 	description: string
 	url: string
@@ -8,6 +9,7 @@ export type Article = {
 	source: { name: string }
 	publishedAt?: string
 	category?: string
+	summary?: string
 }
 
 function toSafeText(value: unknown): string {

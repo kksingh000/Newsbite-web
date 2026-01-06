@@ -22,6 +22,7 @@ const navItems = [
   { name: "Overview", href: "/admin", icon: LayoutDashboard },
   { name: "Articles", href: "/admin/article", icon: FileText },
   { name: "News Items", href: "/admin/news", icon: Newspaper },
+  { name: "News Review", href: "/admin/news-review", icon: Newspaper },
   { name: "Categories", href: "/admin/categories", icon: Layers },
   { name: "Polls", href: "/admin/polls", icon: Vote },
   { name: "Reports", href: "/admin/reports", icon: Flag },
