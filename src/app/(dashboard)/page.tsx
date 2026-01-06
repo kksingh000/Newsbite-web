@@ -46,8 +46,7 @@ export default async function Home() {
             {/* Dispatch Stream: Featured Content */}
             <LayoutSection className="pt-0 pb-32">
               
-               
-                <DispatchStream articles={articles} />
+            <DispatchStream articles={articles} />
             </LayoutSection>
 
             {/* Sectional Archives */}
