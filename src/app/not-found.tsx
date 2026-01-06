@@ -80,7 +80,7 @@ export default function NotFound() {
                 className="absolute bottom-12 text-center"
             >
                 <p className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground">
-                    &copy; 2025 NEWSBITE DIGITAL NETWORK
+                    &copy; {new Date().getFullYear()} NEWSBITE DIGITAL NETWORK
                 </p>
             </motion.div>
         </div>

@@ -27,6 +27,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         );
     }
 
+    if (!user || user.role !== 'ADMIN') {
+        return null;
+    }
+
     return (
         <div className="flex h-screen overflow-hidden bg-background">
             {/* Sidebar */}

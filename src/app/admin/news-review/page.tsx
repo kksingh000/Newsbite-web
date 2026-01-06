@@ -16,7 +16,7 @@ const SourceChart = dynamic(() => import("./_components/source-chart").then(mod 
     ssr: false
 })
 
-const fetcher = (url: string) => fetch(url).then((r) => r.json())
+const fetcher = (url: string) => fetch(url, { credentials: 'include' }).then((r) => r.json())
 
 function NewsPageContent() {
     const router = useRouter()
@@ -57,7 +57,7 @@ function NewsPageContent() {
         if (filters.sort) sp.set("sort", filters.sort)
         sp.set("includeDefault", String(filters.includeDefault))
         if (filters.customApi) sp.set("customApi", filters.customApi)
-        return `/api/admin/news-review/news?${sp.toString()}`
+        return `/api/news-review/news?${sp.toString()}`
     }, [filters, page])
 
     const { data, isLoading, error } = useSWR<{

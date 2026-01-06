@@ -34,7 +34,7 @@ export default function SummarizePage() {
         if (articles.length === 0) return
         setLoading(true)
         try {
-            const res = await fetch(engine === "openai" ? "/api/admin/news-review/summarize" : "/api/admin/news-review/hf-summarize", {
+            const res = await fetch(engine === "openai" ? "/api/news-review/summarize" : "/api/news-review/hf-summarize", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ articles }),
@@ -71,7 +71,7 @@ export default function SummarizePage() {
 
     const approveSummary = async (s: Summary, article?: Article) => {
         try {
-            const res = await fetch("/api/admin/news-review/post-to-x", {
+            const res = await fetch("/api/news-review/post-to-x", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ summary: s.summary, url: article?.url }),

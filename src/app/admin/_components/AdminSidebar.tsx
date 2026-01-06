@@ -11,7 +11,8 @@ import {
   LogOut,
   ChevronRight,
   Megaphone,
-  Flag
+  Flag,
+  Rss
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -21,6 +22,7 @@ import { Button } from "@/components/ui/button";
 const navItems = [
   { name: "Overview", href: "/admin", icon: LayoutDashboard },
   { name: "Articles", href: "/admin/article", icon: FileText },
+  { name: "News Review", href: "/admin/news-review", icon: Rss },
   { name: "News Items", href: "/admin/news", icon: Newspaper },
   { name: "Categories", href: "/admin/categories", icon: Layers },
   { name: "Polls", href: "/admin/polls", icon: Vote },
