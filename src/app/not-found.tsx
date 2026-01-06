@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 
 export default function NotFound() {
     return (
-        <div className="min-h-screen bg-neutral-950 flex flex-col items-center justify-center p-6 selection:bg-accent selection:text-accent-foreground overflow-hidden relative">
+        <div className="min-h-screen bg-zinc-950 flex flex-col items-center p-6 selection:bg-accent selection:text-accent-foreground overflow-hidden relative">
             {/* Background elements */}
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full max-w-4xl opacity-20 pointer-events-none">
                 <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-accent/40 via-transparent to-transparent blur-3xl animate-pulse" />
@@ -17,10 +17,10 @@ export default function NotFound() {
                 initial={{ opacity: 0, scale: 0.8 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.8, ease: "easeOut" }}
-                className="relative z-10 text-center"
+                className="relative z-10 text-center flex-grow flex flex-col justify-center"
             >
-                <div className="relative inline-block mb-12">
-                    <h1 className="text-[12rem] md:text-[20rem] font-heading font-black leading-none tracking-tighter text-transparent bg-clip-text bg-gradient-to-b from-white to-neutral-800 opacity-20 select-none">
+                <div className="relative inline-block mb-8">
+                    <h1 className="text-[10rem] md:text-[18rem] font-heading font-black leading-none tracking-tighter text-transparent bg-clip-text bg-gradient-to-b from-white to-zinc-800 opacity-20 select-none">
                         404
                     </h1>
                     <div className="absolute inset-0 flex items-center justify-center">
@@ -48,10 +48,10 @@ export default function NotFound() {
                         The headlines you're looking for have vanished or the link is broken. Let's get you back to the latest updates.
                     </p>
 
-                    <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-8">
+                    <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
                         <Button
                             asChild
-                            className="h-14 px-8 rounded-2xl bg-primary text-primary-foreground hover:bg-primary/90 font-black uppercase tracking-widest text-xs gap-3 shadow-xl shadow-primary/20 w-full sm:w-auto"
+                            className="h-14 px-8 rounded-2xl bg-white text-black hover:bg-zinc-200 font-black uppercase tracking-widest text-[10px] gap-3 shadow-xl w-full sm:w-auto transition-all active:scale-95"
                         >
                             <Link href="/">
                                 <Home size={16} />
@@ -61,10 +61,10 @@ export default function NotFound() {
                         <Button
                             asChild
                             variant="outline"
-                            className="h-14 px-8 rounded-2xl bg-white/5 border-white/10 hover:bg-white/10 font-black uppercase tracking-widest text-xs gap-3 w-full sm:w-auto text-foreground"
+                            className="h-14 px-8 rounded-2xl bg-white/5 border-white/10 hover:bg-white/10 font-black uppercase tracking-widest text-[10px] gap-3 w-full sm:w-auto text-white transition-all active:scale-95"
                         >
                             <Link href="/news">
-                                <Search size={16} />
+                                <Compass size={16} />
                                 Explore Stories
                             </Link>
                         </Button>
@@ -77,9 +77,10 @@ export default function NotFound() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 1 }}
-                className="absolute bottom-12 text-center"
+                className="mt-auto pb-8 text-center z-10"
             >
-                <p className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground">
+                <div className="w-24 h-[1px] bg-gradient-to-r from-transparent via-white/20 to-transparent mx-auto mb-6" />
+                <p className="text-[10px] font-black uppercase tracking-[0.4em] text-zinc-600">
                     &copy; {new Date().getFullYear()} NEWSBITE DIGITAL NETWORK
                 </p>
             </motion.div>
