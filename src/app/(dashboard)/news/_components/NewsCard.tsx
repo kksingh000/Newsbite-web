@@ -19,6 +19,7 @@ interface News {
   id: string;
   title: string;
   content: string;
+  summary?: string; // Added optional summary
   category: string | null;
   created_at: string;
   published_at: string | null;
@@ -57,8 +58,11 @@ const NewsCard: React.FC<NewsCardProps> = ({ article, className }) => {
     );
   };
 
+  // PRIORITIZE SUMMARY IF AVAILABLE
+  const displayContent = article.summary || article.content;
+
   // Calculate reading time roughly
-  const readingTime = Math.max(1, Math.ceil(article.content.split(' ').length / 200));
+  const readingTime = Math.max(1, Math.ceil((displayContent || "").split(' ').length / 200));
 
   return (
     <motion.article
@@ -121,7 +125,7 @@ const NewsCard: React.FC<NewsCardProps> = ({ article, className }) => {
           "text-xs font-medium text-muted-foreground/80 mb-6 line-clamp-3 leading-[1.7] flex-grow font-sans",
           textSizeClasses[textSize as keyof typeof textSizeClasses]
         )}>
-          {article.content}
+          {displayContent}
         </p>
 
         <div className="pt-5 border-t border-border/40 flex items-center justify-between">

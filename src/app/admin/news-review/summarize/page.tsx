@@ -17,6 +17,7 @@ interface Summary {
     source: string
     summary: string
     approved?: boolean
+    published?: boolean
 }
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api"
@@ -156,14 +157,41 @@ export default function SummarizePage() {
                             <p className="mt-2">{s.summary}</p>
 
                             {!s.approved && (
-                                <div className="mt-3 flex gap-3">
+                                <div className="mt-3 flex gap-3 flex-wrap">
                                     <button
                                         onClick={() => approveSummary(s, articles[i])}
-                                        className="rounded-md bg-primary px-3 py-1 text-sm text-primary-foreground"
+                                        className="rounded-md bg-zinc-900 px-3 py-1 text-sm text-white hover:bg-zinc-800 transition-colors"
                                     >
-                                        Approve
+                                        Post to X
                                     </button>
-                                    <button onClick={() => rejectSummary(s)} className="rounded-md border px-3 py-1 text-sm">
+                                    <button
+                                        onClick={async () => {
+                                            const article = articles[i];
+                                            if (!article?.id) return;
+                                            try {
+                                                const res = await fetch(`${API_URL}/admin/news-review/news/${article.id}/publish`, {
+                                                    method: 'PUT',
+                                                    headers: { 'Content-Type': 'application/json' },
+                                                    body: JSON.stringify({ is_published: true }),
+                                                    credentials: 'include'
+                                                });
+                                                if (res.ok) {
+                                                    setSummaries((prev) => prev.map((x) => (x.title === s.title ? { ...x, published: true } : x)));
+                                                    alert('Published to Newsbite Platform!');
+                                                } else {
+                                                    alert('Failed to publish');
+                                                }
+                                            } catch (e) {
+                                                console.error(e);
+                                                alert('Error publishing news');
+                                            }
+                                        }}
+                                        disabled={s.published}
+                                        className={`rounded-md px-3 py-1 text-sm transition-colors ${s.published ? 'bg-green-100 text-green-700' : 'bg-blue-600 text-white hover:bg-blue-700'}`}
+                                    >
+                                        {s.published ? "Published" : "Publish to Newsbite"}
+                                    </button>
+                                    <button onClick={() => rejectSummary(s)} className="rounded-md border border-zinc-200 px-3 py-1 text-sm text-zinc-600 hover:bg-zinc-50">
                                         Reject
                                     </button>
                                 </div>
