@@ -90,13 +90,54 @@ export default function SummarizePage() {
         setSummaries((prev) => prev.filter((x) => x.title !== s.title))
     }
 
+    const [publishModal, setPublishModal] = useState<{ type: 'news' | 'article', summary: Summary, article: Article } | null>(null)
+    const [publishData, setPublishData] = useState<any>({})
+
+    const openPublishModal = (type: 'news' | 'article', s: Summary, a: Article) => {
+        setPublishModal({ type, summary: s, article: a })
+        setPublishData({
+            title: s.title,
+            content: s.summary,
+            imageUrl: a.urlToImage,
+            category: "General",
+            subtitle: type === 'article' ? s.summary : undefined,
+            authorName: type === 'article' ? "Newsbite" : undefined,
+        })
+    }
+
+    const handlePublish = async () => {
+        if (!publishModal) return
+        setLoading(true)
+        const endpoint = publishModal.type === 'news' ? '/api/news-review/publish/news' : '/api/news-review/publish/article'
+
+        try {
+            const res = await fetch(endpoint, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ ...publishData, sourceUrl: publishModal.article.url }),
+            })
+            if (res.ok) {
+                alert(`Published as ${publishModal.type} successfully!`)
+                setPublishModal(null)
+            } else {
+                alert("Failed to publish.")
+            }
+        } catch (e) {
+            console.error(e)
+            alert("Error publishing.")
+        } finally {
+            setLoading(false)
+        }
+    }
+
     return (
-        <main className="mx-auto max-w-4xl p-6">
+        <main className="mx-auto max-w-4xl p-6 relative">
             <header className="mb-6">
                 <h1 className="text-3xl font-bold">Review & Approve Summaries</h1>
-                <p className="text-sm text-muted-foreground">Generate tweet-length summaries and send approved ones to X.</p>
+                <p className="text-sm text-muted-foreground">Generate tweet-length summaries and send approved ones to X, or publish to Newsbite.</p>
             </header>
 
+            {/* ... Filters ... */}
             {summaries.length === 0 && (
                 <section className="mb-6 flex gap-6 rounded-lg border bg-card p-4">
                     <label className="flex items-center gap-2 text-sm">
@@ -142,22 +183,141 @@ export default function SummarizePage() {
                             <p className="text-xs text-muted-foreground">{s.source}</p>
                             <p className="mt-2">{s.summary}</p>
 
-                            {!s.approved && (
-                                <div className="mt-3 flex gap-3">
-                                    <button
-                                        onClick={() => approveSummary(s, articles[i])}
-                                        className="rounded-md bg-primary px-3 py-1 text-sm text-primary-foreground"
-                                    >
-                                        Approve
-                                    </button>
-                                    <button onClick={() => rejectSummary(s)} className="rounded-md border px-3 py-1 text-sm">
-                                        Reject
-                                    </button>
-                                </div>
-                            )}
+                            <div className="mt-4 flex flex-wrap gap-2">
+                                {!s.approved && (
+                                    <>
+                                        <button
+                                            onClick={() => approveSummary(s, articles[i])}
+                                            className="rounded-md bg-blue-600 px-3 py-1 text-sm text-white"
+                                        >
+                                            Post to X
+                                        </button>
+                                        <button
+                                            onClick={() => openPublishModal('news', s, articles[i])}
+                                            className="rounded-md bg-green-600 px-3 py-1 text-sm text-white"
+                                        >
+                                            Publish as News
+                                        </button>
+                                        <button
+                                            onClick={() => openPublishModal('article', s, articles[i])}
+                                            className="rounded-md bg-purple-600 px-3 py-1 text-sm text-white"
+                                        >
+                                            Publish as Article
+                                        </button>
+                                        <button onClick={() => rejectSummary(s)} className="rounded-md border px-3 py-1 text-sm">
+                                            Reject
+                                        </button>
+                                    </>
+                                )}
+                            </div>
                         </article>
                     ))}
                 </section>
+            )}
+
+            {/* Publishing Modal */}
+            {publishModal && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+                    <div className="w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-xl bg-background p-6 shadow-2xl border bg-white">
+                        <header className="mb-6 border-b pb-4">
+                            <h2 className="text-2xl font-bold capitalize">Publish to {publishModal.type}</h2>
+                            <p className="text-sm text-gray-500">Review and edit the content before publishing.</p>
+                        </header>
+
+                        <div className="space-y-6">
+                            <div className="grid gap-2">
+                                <label className="text-sm font-semibold">Title</label>
+                                <input
+                                    className="w-full rounded-md border p-3 focus:ring-2 focus:ring-black focus:outline-none"
+                                    placeholder="Enter a catchy title..."
+                                    value={publishData.title}
+                                    onChange={e => setPublishData({ ...publishData, title: e.target.value })}
+                                />
+                                <p className="text-xs text-gray-400 text-right">{publishData.title?.length || 0} chars</p>
+                            </div>
+
+                            {publishModal.type === 'article' && (
+                                <div className="grid gap-2">
+                                    <label className="text-sm font-semibold">Subtitle</label>
+                                    <input
+                                        className="w-full rounded-md border p-3 focus:ring-2 focus:ring-black focus:outline-none"
+                                        placeholder="Add a subtitle..."
+                                        value={publishData.subtitle || ''}
+                                        onChange={e => setPublishData({ ...publishData, subtitle: e.target.value })}
+                                    />
+                                </div>
+                            )}
+
+                            <div className="grid gap-2">
+                                <label className="text-sm font-semibold">
+                                    {publishModal.type === 'news' ? 'Content (Summary)' : 'Context / Initial Content'}
+                                </label>
+                                <textarea
+                                    className="w-full rounded-md border p-3 h-40 focus:ring-2 focus:ring-black focus:outline-none leading-relaxed"
+                                    value={publishData.content}
+                                    onChange={e => setPublishData({ ...publishData, content: e.target.value })}
+                                />
+                                {publishModal.type === 'news' && (
+                                    <p className="text-xs text-gray-400 text-right">
+                                        {(publishData.content?.match(/\S+/g) || []).length} words (Target: 60-70)
+                                    </p>
+                                )}
+                                {publishModal.type === 'article' && (
+                                    <p className="text-xs text-blue-600 bg-blue-50 p-2 rounded">
+                                        ✨ AI will automatically expand this into a long-form article with SEO tags upon publishing.
+                                    </p>
+                                )}
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-4">
+                                <div className="grid gap-2">
+                                    <label className="text-sm font-semibold">Category</label>
+                                    <input
+                                        className="w-full rounded-md border p-3 focus:ring-2 focus:ring-black focus:outline-none"
+                                        value={publishData.category}
+                                        onChange={e => setPublishData({ ...publishData, category: e.target.value })}
+                                    />
+                                </div>
+
+                                {publishModal.type === 'article' && (
+                                    <div className="grid gap-2">
+                                        <label className="text-sm font-semibold">Author Name</label>
+                                        <input
+                                            className="w-full rounded-md border p-3 focus:ring-2 focus:ring-black focus:outline-none"
+                                            value={publishData.authorName || ''}
+                                            onChange={e => setPublishData({ ...publishData, authorName: e.target.value })}
+                                        />
+                                    </div>
+                                )}
+                            </div>
+
+                            {publishData.imageUrl && (
+                                <div>
+                                    <p className="text-sm font-semibold mb-2">Image Preview</p>
+                                    <div className="relative aspect-video w-full rounded-lg overflow-hidden border bg-gray-100">
+                                        <img src={publishData.imageUrl} alt="Preview" className="h-full w-full object-cover" />
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+
+                        <div className="mt-8 flex justify-end gap-3 border-t pt-4">
+                            <button
+                                onClick={() => setPublishModal(null)}
+                                className="rounded-lg px-6 py-2 border hover:bg-gray-100 transition-colors"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                onClick={handlePublish}
+                                disabled={loading}
+                                className="rounded-lg px-6 py-2 bg-black text-white hover:bg-gray-800 disabled:opacity-50 transition-colors shadow-lg"
+                            >
+                                {loading ? 'Publishing...' : `Confirm & Publish ${publishModal.type === 'article' ? '(Auto-Generate)' : ''}`}
+                            </button>
+                        </div>
+                    </div>
+                </div>
             )}
         </main>
     )
