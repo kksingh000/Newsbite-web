@@ -21,10 +21,10 @@ import { Button } from "@/components/ui/button";
 
 const navItems = [
   { name: "Overview", href: "/admin", icon: LayoutDashboard },
-  { name: "Articles", href: "/admin/article", icon: FileText },
-  { name: "News Review", href: "/admin/news-review", icon: Rss },
-  { name: "News Items", href: "/admin/news", icon: Newspaper },
+  { name: "Get News/Articles", href: "/admin/news-review", icon: Rss },
   { name: "Drafts", href: "/admin/drafts", icon: FileText },
+  { name: "Articles", href: "/admin/article", icon: FileText },
+  { name: "News", href: "/admin/news", icon: Newspaper },
   { name: "Categories", href: "/admin/categories", icon: Layers },
   { name: "Polls", href: "/admin/polls", icon: Vote },
   { name: "Reports", href: "/admin/reports", icon: Flag },
