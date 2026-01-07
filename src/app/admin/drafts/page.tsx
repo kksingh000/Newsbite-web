@@ -276,7 +276,7 @@ export default function DraftsPage() {
                                                 <TableCell className="pr-8 py-6 text-right">
                                                     <div className="flex items-center justify-end gap-2">
                                                         <Button
-                                                            onClick={() => router.push(activeTab === 'news' ? `/admin/news?editId=${item.id}` : `/admin/article/edit?id=${item.id}`)}
+                                                            onClick={() => router.push(activeTab === 'news' ? `/admin/news?editId=${item.id}` : `/admin/article?editId=${item.id}`)}
                                                             variant="ghost"
                                                             size="icon"
                                                             className="h-9 w-9 rounded-xl hover:bg-background hover:text-accent"

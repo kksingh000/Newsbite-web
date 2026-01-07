@@ -25,6 +25,7 @@ const MenuBar = ({ editor }: { editor: any }) => {
   return (
     <div className="border-b border-gray-200 dark:border-gray-700 p-2 flex flex-wrap gap-2">
       <button
+        type="button"
         onClick={() => editor.chain().focus().toggleBold().run()}
         className={`p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700 ${editor.isActive('bold') ? 'bg-gray-200 dark:bg-gray-600' : ''
           }`}
@@ -33,6 +34,7 @@ const MenuBar = ({ editor }: { editor: any }) => {
         <strong>B</strong>
       </button>
       <button
+        type="button"
         onClick={() => editor.chain().focus().toggleItalic().run()}
         className={`p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700 ${editor.isActive('italic') ? 'bg-gray-200 dark:bg-gray-600' : ''
           }`}
@@ -41,6 +43,7 @@ const MenuBar = ({ editor }: { editor: any }) => {
         <em>I</em>
       </button>
       <button
+        type="button"
         onClick={() => editor.chain().focus().toggleUnderline().run()}
         className={`p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700 ${editor.isActive('underline') ? 'bg-gray-200 dark:bg-gray-600' : ''
           }`}
@@ -49,6 +52,7 @@ const MenuBar = ({ editor }: { editor: any }) => {
         <u>U</u>
       </button>
       <button
+        type="button"
         onClick={() => editor.chain().focus().toggleStrike().run()}
         className={`p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700 ${editor.isActive('strike') ? 'bg-gray-200 dark:bg-gray-600' : ''
           }`}
@@ -58,6 +62,7 @@ const MenuBar = ({ editor }: { editor: any }) => {
       </button>
       <div className="w-px h-6 bg-gray-200 dark:bg-gray-700 mx-1" />
       <button
+        type="button"
         onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
         className={`p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700 ${editor.isActive('heading', { level: 1 }) ? 'bg-gray-200 dark:bg-gray-600' : ''
           }`}
@@ -66,6 +71,7 @@ const MenuBar = ({ editor }: { editor: any }) => {
         H1
       </button>
       <button
+        type="button"
         onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
         className={`p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700 ${editor.isActive('heading', { level: 2 }) ? 'bg-gray-200 dark:bg-gray-600' : ''
           }`}
@@ -74,6 +80,7 @@ const MenuBar = ({ editor }: { editor: any }) => {
         H2
       </button>
       <button
+        type="button"
         onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
         className={`p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700 ${editor.isActive('heading', { level: 3 }) ? 'bg-gray-200 dark:bg-gray-600' : ''
           }`}
@@ -83,6 +90,7 @@ const MenuBar = ({ editor }: { editor: any }) => {
       </button>
       <div className="w-px h-6 bg-gray-200 dark:bg-gray-700 mx-1" />
       <button
+        type="button"
         onClick={() => editor.chain().focus().toggleBulletList().run()}
         className={`p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700 ${editor.isActive('bulletList') ? 'bg-gray-200 dark:bg-gray-600' : ''
           }`}
@@ -91,6 +99,7 @@ const MenuBar = ({ editor }: { editor: any }) => {
         • List
       </button>
       <button
+        type="button"
         onClick={() => editor.chain().focus().toggleOrderedList().run()}
         className={`p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700 ${editor.isActive('orderedList') ? 'bg-gray-200 dark:bg-gray-600' : ''
           }`}
@@ -100,6 +109,7 @@ const MenuBar = ({ editor }: { editor: any }) => {
       </button>
       <div className="w-px h-6 bg-gray-200 dark:bg-gray-700 mx-1" />
       <button
+        type="button"
         onClick={() => editor.chain().focus().setTextAlign('left').run()}
         className={`p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700 ${editor.isActive({ textAlign: 'left' }) ? 'bg-gray-200 dark:bg-gray-600' : ''
           }`}
@@ -108,6 +118,7 @@ const MenuBar = ({ editor }: { editor: any }) => {
         ←
       </button>
       <button
+        type="button"
         onClick={() => editor.chain().focus().setTextAlign('center').run()}
         className={`p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700 ${editor.isActive({ textAlign: 'center' }) ? 'bg-gray-200 dark:bg-gray-600' : ''
           }`}
@@ -116,6 +127,7 @@ const MenuBar = ({ editor }: { editor: any }) => {
         ↔
       </button>
       <button
+        type="button"
         onClick={() => editor.chain().focus().setTextAlign('right').run()}
         className={`p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700 ${editor.isActive({ textAlign: 'right' }) ? 'bg-gray-200 dark:bg-gray-600' : ''
           }`}
@@ -125,6 +137,7 @@ const MenuBar = ({ editor }: { editor: any }) => {
       </button>
       <div className="w-px h-6 bg-gray-200 dark:bg-gray-700 mx-1" />
       <button
+        type="button"
         onClick={() => editor.chain().focus().toggleCodeBlock().run()}
         className={`p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700 ${editor.isActive('codeBlock') ? 'bg-gray-200 dark:bg-gray-600' : ''
           }`}
@@ -133,6 +146,7 @@ const MenuBar = ({ editor }: { editor: any }) => {
         {'</>'}
       </button>
       <button
+        type="button"
         onClick={() => editor.chain().focus().toggleBlockquote().run()}
         className={`p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700 ${editor.isActive('blockquote') ? 'bg-gray-200 dark:bg-gray-600' : ''
           }`}
@@ -141,6 +155,7 @@ const MenuBar = ({ editor }: { editor: any }) => {
         Quote
       </button>
       <button
+        type="button"
         onClick={() => editor.chain().focus().setHorizontalRule().run()}
         className="p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700"
         title="Horizontal Rule"

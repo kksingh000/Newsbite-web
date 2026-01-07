@@ -16,12 +16,21 @@ import {
   CardDescription,
   CardContent
 } from "@/components/ui/card";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export default function NewsPage() {
   const [editingNews, setEditingNews] = useState<any>(null)
   const [listKey, setListKey] = useState(0)
   const searchParams = useSearchParams();
   const router = useRouter();
+  const [searchTerm, setSearchTerm] = useState(searchParams.get('search') || '');
 
   // Handle URL-based edit (e.g. from Drafts page)
   useEffect(() => {
@@ -40,6 +49,23 @@ export default function NewsPage() {
       fetchNewsToEdit();
     }
   }, [searchParams, router]);
+
+  // Debounced Search Effect
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      const params = new URLSearchParams(searchParams.toString());
+      if (searchTerm) {
+        params.set('search', searchTerm);
+        params.set('page', '1'); // Reset to page 1 for new search
+      } else {
+        params.delete('search');
+        params.delete('page'); // Also remove page if search is cleared
+      }
+      router.replace(`/admin/news?${params.toString()}`, { scroll: false });
+    }, 500); // 500ms delay
+
+    return () => clearTimeout(handler);
+  }, [searchTerm, router, searchParams]); // Include searchParams to ensure we're always working with the latest URL state
 
   const handleSuccess = () => {
     setListKey(prev => prev + 1)
@@ -63,10 +89,33 @@ export default function NewsPage() {
         </div>
 
         <div className="flex items-center gap-3">
-          <Button variant="outline" className="h-12 rounded-2xl gap-2 font-bold border-border/50">
-            <Filter size={18} />
-            Filters
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" className="h-12 rounded-2xl gap-2 font-bold border-border/50">
+                <Filter size={18} />
+                Filters
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-48 rounded-2xl p-2 border-border/50 shadow-2xl">
+              <DropdownMenuLabel className="text-[10px] font-black uppercase tracking-widest text-muted-foreground px-2 py-1.5">Filter Status</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              {['all', 'published', 'draft'].map((s) => (
+                <DropdownMenuItem
+                  key={s}
+                  onClick={() => {
+                    const params = new URLSearchParams(searchParams.toString());
+                    if (s === 'all') params.delete('status');
+                    else params.set('status', s);
+                    router.replace(`/admin/news?${params.toString()}`, { scroll: false });
+                  }}
+                  className="rounded-xl font-bold cursor-pointer capitalize"
+                >
+                  {s}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+
           <Button
             className="h-12 px-6 rounded-2xl bg-primary text-primary-foreground hover:bg-primary/90 font-black uppercase tracking-widest text-xs gap-3 shadow-xl shadow-primary/20"
             onClick={() => {
@@ -110,7 +159,9 @@ export default function NewsPage() {
             <div className="relative group flex-1">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-accent transition-colors" size={18} />
               <Input
-                placeholder="Search existing updates..."
+                placeholder="Search news..."
+                onChange={(e) => setSearchTerm(e.target.value)}
+                value={searchTerm}
                 className="h-12 pl-12 rounded-2xl bg-card border-border/50 focus:ring-2 focus:ring-accent/50 font-bold shadow-sm"
               />
             </div>
@@ -134,7 +185,9 @@ export default function NewsPage() {
             <CardContent className="p-0">
               <div className="max-h-[800px] overflow-y-auto custom-scrollbar p-6">
                 <NewsList
-                  key={listKey}
+                  key={listKey + (searchParams.get('search') || '') + (searchParams.get('page') || '')}
+                  search={searchParams.get('search') || ''}
+                  page={parseInt(searchParams.get('page') || '1')}
                   onEdit={(item) => {
                     setEditingNews(item)
                     window.scrollTo({ top: 0, behavior: 'smooth' })
