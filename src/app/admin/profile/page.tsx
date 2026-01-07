@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
+import { api } from '@/lib/api';
 import {
   Users,
   Search,
@@ -15,7 +16,8 @@ import {
   User as UserIcon,
   Loader2,
   Lock,
-  Unlock
+  Unlock,
+  Trash2
 } from 'lucide-react';
 import {
   Card,
@@ -28,6 +30,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { toast } from 'sonner';
 
 interface Profile {
@@ -43,36 +51,18 @@ export default function AdminProfilesPage() {
   const router = useRouter();
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [refreshKey, setRefreshKey] = useState(0);
 
   const fetchProfiles = async () => {
     setIsLoading(true);
-    setError(null);
 
     try {
-      const response = await fetch('/api/profile', {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error(`Failed to fetch profiles: ${response.status}`);
-      }
-
-      const data = await response.json();
-      setProfiles(Array.isArray(data) ? data : []);
-    } catch (err) {
-      // Fallback for demo if API fails
-      setProfiles([
-        { id: '1', display_name: 'Alex Rivera', avatar_url: null, role: 'ADMIN', email: 'alex@newsbite.in', updated_at: new Date().toISOString() },
-        { id: '2', display_name: 'Sarah Chen', avatar_url: null, role: 'EDITOR', email: 'sarah@newsbite.in', updated_at: new Date().toISOString() },
-        { id: '3', display_name: 'Jordan Smith', avatar_url: null, role: 'USER', email: 'jordan@gmail.com', updated_at: new Date().toISOString() },
-      ]);
-      toast.error("Connecting to local intelligence node failed. Using cached profile data.");
+      const { data } = await api.get('/auth/users');
+      setProfiles(data.users || []);
+    } catch (err: any) {
+      toast.error(err.response?.data?.message || "Failed to sync personnel registry");
+      setProfiles([]);
     } finally {
       setIsLoading(false);
     }
@@ -81,6 +71,28 @@ export default function AdminProfilesPage() {
   useEffect(() => {
     fetchProfiles();
   }, [refreshKey]);
+
+  const handleRoleChange = async (userId: string, newRole: string) => {
+    try {
+      await api.patch(`/auth/users/${userId}/role`, { role: newRole });
+      toast.success(`Role updated to ${newRole}`);
+      setProfiles(prev => prev.map(p => p.id === userId ? { ...p, role: newRole } : p));
+    } catch (err: any) {
+      toast.error(err.response?.data?.message || "Role update failed");
+    }
+  }
+
+  const handleDeleteUser = async (userId: string) => {
+    if (!confirm("Are you sure you want to permanently revoke this identity? This action cannot be undone.")) return;
+
+    try {
+      await api.delete(`/auth/users/${userId}`);
+      toast.success("Identity revoked");
+      setProfiles(prev => prev.filter(p => p.id !== userId));
+    } catch (err: any) {
+      toast.error(err.response?.data?.message || "Revocation failed");
+    }
+  }
 
   const filteredProfiles = profiles.filter((profile) =>
   (profile.display_name?.toLowerCase().includes(search.toLowerCase()) ||
@@ -163,6 +175,12 @@ export default function AdminProfilesPage() {
                         <Loader2 size={40} className="animate-spin mx-auto text-accent opacity-20" />
                       </td>
                     </tr>
+                  ) : filteredProfiles.length === 0 ? (
+                    <tr>
+                      <td colSpan={4} className="p-10 text-center text-muted-foreground font-bold">
+                        No identities found matching your criteria.
+                      </td>
+                    </tr>
                   ) : filteredProfiles.map((profile, idx) => (
                     <motion.tr
                       key={profile.id}
@@ -187,7 +205,7 @@ export default function AdminProfilesPage() {
                       </td>
                       <td className="p-6">
                         <Badge className={`rounded-xl px-4 py-1 font-black tracking-widest text-[9px] uppercase border-none shadow-lg shadow-accent/5 ${profile.role === 'ADMIN' ? 'bg-primary text-primary-foreground' :
-                            profile.role === 'EDITOR' ? 'bg-accent text-accent-foreground' : 'bg-muted text-muted-foreground'
+                          profile.role === 'EDITOR' ? 'bg-accent text-accent-foreground' : 'bg-muted text-muted-foreground'
                           }`}>
                           {profile.role}
                         </Badge>
@@ -200,14 +218,26 @@ export default function AdminProfilesPage() {
                       </td>
                       <td className="p-6 text-right">
                         <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                          <Button size="icon" variant="ghost" className="h-10 w-10 rounded-xl hover:bg-muted text-muted-foreground hover:text-foreground">
-                            <UserIcon size={16} />
-                          </Button>
-                          <Button size="icon" variant="ghost" className="h-10 w-10 rounded-xl hover:bg-muted text-muted-foreground hover:text-foreground">
-                            <ShieldCheck size={16} />
-                          </Button>
-                          <Button size="icon" variant="ghost" className="h-10 w-10 rounded-xl hover:bg-muted text-destructive hover:bg-destructive/10">
-                            <Lock size={16} />
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button size="icon" variant="ghost" className="h-10 w-10 rounded-xl hover:bg-muted text-muted-foreground hover:text-foreground">
+                                <ShieldCheck size={16} />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="rounded-xl p-2 font-bold">
+                              <DropdownMenuItem onClick={() => handleRoleChange(profile.id, 'USER')} className="cursor-pointer">User</DropdownMenuItem>
+                              <DropdownMenuItem disabled onClick={() => handleRoleChange(profile.id, 'EDITOR')} className="cursor-pointer">Editor (Coming Soon)</DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => handleRoleChange(profile.id, 'ADMIN')} className="text-primary cursor-pointer">Admin</DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+
+                          <Button
+                            onClick={() => handleDeleteUser(profile.id)}
+                            size="icon"
+                            variant="ghost"
+                            className="h-10 w-10 rounded-xl hover:bg-muted text-destructive hover:bg-destructive/10"
+                          >
+                            <Trash2 size={16} />
                           </Button>
                         </div>
                       </td>
