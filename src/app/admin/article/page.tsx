@@ -65,11 +65,13 @@ export default function AdminArticlesPage() {
     const searchParams = useSearchParams();
     const [articles, setArticles] = useState<Article[]>([]);
     const [isLoading, setIsLoading] = useState(true);
-    const [statusFilter, setStatusFilter] = useState('all');
+    // const [statusFilter, setStatusFilter] = useState('all'); // Removed local state
     const [pagination, setPagination] = useState<any>(null);
     const [editingArticle, setEditingArticle] = useState<Article | null>(null);
     const [searchTerm, setSearchTerm] = useState(searchParams.get('search') || '');
     const [listKey, setListKey] = useState(0);
+
+    const statusFilter = searchParams.get('status') || 'all'; // Derived from URL
 
     const fetchArticles = async () => {
         setIsLoading(true);
@@ -131,7 +133,7 @@ export default function AdminArticlesPage() {
 
     useEffect(() => {
         fetchArticles();
-    }, [statusFilter, searchParams, listKey]);
+    }, [searchParams, listKey]); // Re-fetch when URL params change
 
     const handlePageChange = (newPage: number) => {
         const params = new URLSearchParams(searchParams.toString());
@@ -299,7 +301,13 @@ export default function AdminArticlesPage() {
                                 {['all', 'publish', 'draft', 'scheduled'].map((s) => (
                                     <DropdownMenuItem
                                         key={s}
-                                        onClick={() => setStatusFilter(s)}
+                                        onClick={() => {
+                                            const params = new URLSearchParams(searchParams.toString());
+                                            if (s === 'all') params.delete('status');
+                                            else params.set('status', s);
+                                            params.set('page', '1'); // Reset page
+                                            router.replace(`/admin/article?${params.toString()}`, { scroll: false });
+                                        }}
                                         className="rounded-xl font-bold cursor-pointer capitalize"
                                     >
                                         {s}

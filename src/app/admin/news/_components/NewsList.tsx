@@ -31,9 +31,10 @@ interface NewsListProps {
     onEdit?: (item: NewsItem) => void;
     search?: string;
     page?: number;
+    status?: string;
 }
 
-export default function NewsList({ onEdit, search = '', page = 1 }: NewsListProps) {
+export default function NewsList({ onEdit, search = '', page = 1, status = '' }: NewsListProps) {
     const [news, setNews] = useState<NewsItem[]>([])
     const [loading, setLoading] = useState(true)
     const [pagination, setPagination] = useState<any>(null) // State for pagination
@@ -49,7 +50,8 @@ export default function NewsList({ onEdit, search = '', page = 1 }: NewsListProp
                 page: page.toString(),
                 sort: 'created_at',
                 order: 'desc',
-                ...(search && { search })
+                ...(search && { search }),
+                ...(status && { status })
             });
 
             const { data } = await api.get(`/news?${query.toString()}`)
@@ -66,7 +68,7 @@ export default function NewsList({ onEdit, search = '', page = 1 }: NewsListProp
     // Effect triggers re-fetch when props change (key on parent handles this too, but this is safer)
     useEffect(() => {
         fetchNews()
-    }, [search, page])
+    }, [search, page, status])
 
     const handlePageChange = (newPage: number) => {
         const params = new URLSearchParams(searchParams.toString());

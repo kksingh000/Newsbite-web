@@ -185,9 +185,10 @@ export default function NewsPage() {
             <CardContent className="p-0">
               <div className="max-h-[800px] overflow-y-auto custom-scrollbar p-6">
                 <NewsList
-                  key={listKey + (searchParams.get('search') || '') + (searchParams.get('page') || '')}
+                  key={listKey + (searchParams.get('search') || '') + (searchParams.get('page') || '') + (searchParams.get('status') || '')}
                   search={searchParams.get('search') || ''}
                   page={parseInt(searchParams.get('page') || '1')}
+                  status={searchParams.get('status') || ''}
                   onEdit={(item) => {
                     setEditingNews(item)
                     window.scrollTo({ top: 0, behavior: 'smooth' })

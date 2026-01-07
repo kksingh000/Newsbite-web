@@ -1,6 +1,17 @@
 'use client';
 
 import { useState, useEffect, FormEvent } from 'react';
+import { Trash2, Edit, Loader2, PlayCircle, StopCircle, BarChart } from 'lucide-react';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 
 interface Poll {
   id: string;
@@ -30,6 +41,8 @@ export default function PollList() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [editingPollId, setEditingPollId] = useState<string | null>(null);
+
+  // Edit States
   const [editQuestion, setEditQuestion] = useState('');
   const [editCategory, setEditCategory] = useState('');
   const [editExpiresAt, setEditExpiresAt] = useState('');
@@ -45,14 +58,10 @@ export default function PollList() {
     try {
       const response = await fetch('/api/polls', {
         method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
       });
 
-      if (!response.ok) {
-        throw new Error('Failed to fetch polls');
-      }
+      if (!response.ok) throw new Error('Failed to fetch polls');
 
       const data = await response.json();
       setPolls(data);
@@ -66,26 +75,27 @@ export default function PollList() {
   const fetchCategories = async () => {
     try {
       const response = await fetch('/api/categories');
-      if (!response.ok) throw new Error('Failed to fetch categories');
-      const data = await response.json();
-      setCategories(data);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load categories');
-    }
+      if (response.ok) {
+        setCategories(await response.json());
+      }
+    } catch (err) { console.error(err); }
   };
 
   const fetchNews = async () => {
     try {
       const response = await fetch('/api/news');
-      if (!response.ok) throw new Error('Failed to fetch news');
-      const data = await response.json();
-      // Handle response where data might be nested in a .data property
-      const items = Array.isArray(data) ? data : (data.data || []);
-      setNewsItems(items);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load news');
-    }
+      if (response.ok) {
+        const data = await response.json();
+        setNewsItems(Array.isArray(data) ? data : (data.data || []));
+      }
+    } catch (err) { console.error(err); }
   };
+
+  useEffect(() => {
+    fetchPolls();
+    fetchCategories();
+    fetchNews();
+  }, []);
 
   const handleEditClick = (poll: Poll) => {
     setEditingPollId(poll.id);
@@ -98,17 +108,6 @@ export default function PollList() {
     setEditAttachedNewsId(poll.attached_news_id || '');
   };
 
-  const handleCancelEdit = () => {
-    setEditingPollId(null);
-    setEditQuestion('');
-    setEditCategory('');
-    setEditExpiresAt('');
-    setEditIsActive(true);
-    setEditShowResultsBeforeVoting(false);
-    setEditTargetAudience('');
-    setEditAttachedNewsId('');
-  };
-
   const handleEditSubmit = async (e: FormEvent, id: string) => {
     e.preventDefault();
     setError(null);
@@ -116,9 +115,7 @@ export default function PollList() {
     try {
       const response = await fetch('/api/polls', {
         method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           id,
           question: editQuestion,
@@ -139,199 +136,116 @@ export default function PollList() {
       const updatedPoll = await response.json();
       setPolls(polls.map((poll) => (poll.id === id ? updatedPoll : poll)));
       setEditingPollId(null);
-      setEditQuestion('');
-      setEditCategory('');
-      setEditExpiresAt('');
-      setEditIsActive(true);
-      setEditShowResultsBeforeVoting(false);
-      setEditTargetAudience('');
-      setEditAttachedNewsId('');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred');
     }
   };
 
-  useEffect(() => {
-    fetchPolls();
-    fetchCategories();
-    fetchNews();
-  }, []);
+  const handleDelete = async (id: string) => {
+    if (!confirm('Are you sure you want to delete this poll?')) return;
+    try {
+      const response = await fetch(`/api/polls/${id}`, { method: 'DELETE' });
+      if (!response.ok) throw new Error('Failed to delete poll');
+      setPolls(polls.filter((poll) => poll.id !== id));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Delete failed');
+    }
+  };
+
+  if (isLoading) return <div className="p-8 text-center text-muted-foreground"><Loader2 className="w-6 h-6 animate-spin mx-auto mb-2" />Loading polls...</div>;
 
   return (
-    <div className="max-w-md mx-auto mt-8 p-6 bg-white rounded-lg shadow-md">
-      <h2 className="text-2xl font-bold mb-6 text-gray-800">Polls</h2>
+    <div className="w-full">
+      {error && <div className="p-4 mb-4 text-sm text-red-500 bg-red-50 rounded-xl">{error}</div>}
 
-      {isLoading && (
-        <div className="text-gray-500 text-sm">Loading polls...</div>
+      {polls.length === 0 ? (
+        <div className="text-center py-20 border-2 border-dashed border-border/50 rounded-2xl">
+          <BarChart className="w-12 h-12 text-muted-foreground mx-auto mb-4 opacity-20" />
+          <p className="text-muted-foreground font-medium">No active polls found</p>
+        </div>
+      ) : (
+        <div className="rounded-2xl border border-border/50 overflow-hidden bg-white/50">
+          <Table>
+            <TableHeader className="bg-muted/30">
+              <TableRow className="hover:bg-transparent border-border/50">
+                <TableHead className="w-[40%] pl-6 py-4 font-black uppercase tracking-widest text-[10px]">Question</TableHead>
+                <TableHead className="py-4 font-black uppercase tracking-widest text-[10px]">Status</TableHead>
+                <TableHead className="py-4 font-black uppercase tracking-widest text-[10px]">Votes</TableHead>
+                <TableHead className="py-4 font-black uppercase tracking-widest text-[10px]">Category</TableHead>
+                <TableHead className="text-right pr-6 py-4 font-black uppercase tracking-widest text-[10px]">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {polls.map((poll) => (
+                <TableRow key={poll.id} className="hover:bg-muted/30 border-border/50">
+                  <TableCell className="pl-6 py-4 font-medium">
+                    {editingPollId === poll.id ? (
+                      <form onSubmit={(e) => handleEditSubmit(e, poll.id)} className="space-y-3">
+                        <input
+                          className="w-full p-2 text-sm border rounded-lg"
+                          value={editQuestion}
+                          onChange={e => setEditQuestion(e.target.value)}
+                          placeholder="Poll Question"
+                        />
+                        <div className="flex gap-2">
+                          <select
+                            className="p-2 text-sm border rounded-lg"
+                            value={editCategory}
+                            onChange={e => setEditCategory(e.target.value)}
+                          >
+                            <option value="">Category...</option>
+                            {categories.map(c => <option key={c.name} value={c.name}>{c.name}</option>)}
+                          </select>
+                          <label className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide">
+                            <input type="checkbox" checked={editIsActive} onChange={e => setEditIsActive(e.target.checked)} />
+                            Active
+                          </label>
+                        </div>
+                        <div className="flex gap-2 pt-2">
+                          <Button size="sm" type="submit">Save</Button>
+                          <Button size="sm" variant="ghost" type="button" onClick={() => setEditingPollId(null)}>Cancel</Button>
+                        </div>
+                      </form>
+                    ) : (
+                      <div className="space-y-1">
+                        <p className="font-bold text-foreground">{poll.question}</p>
+                        {poll.target_audience && <p className="text-xs text-muted-foreground uppercase tracking-wider">Target: {poll.target_audience}</p>}
+                      </div>
+                    )}
+                  </TableCell>
+                  <TableCell className="py-4">
+                    <Badge variant="outline" className={`gap-1 pr-3 font-bold uppercase tracking-wider text-[10px] ${poll.is_active ? 'bg-green-500/10 text-green-600 border-green-200' : 'bg-gray-100 text-gray-500'}`}>
+                      {poll.is_active ? <PlayCircle size={12} /> : <StopCircle size={12} />}
+                      {poll.is_active ? 'Active' : 'Closed'}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="py-4">
+                    <div className="flex items-center gap-2 font-mono font-bold text-sm">
+                      <BarChart size={14} className="text-muted-foreground" />
+                      {poll.total_votes}
+                    </div>
+                  </TableCell>
+                  <TableCell className="py-4">
+                    {poll.category ? (
+                      <Badge variant="secondary" className="font-bold uppercase tracking-widest text-[10px]">{poll.category}</Badge>
+                    ) : <span className="text-muted-foreground text-xs">-</span>}
+                  </TableCell>
+                  <TableCell className="text-right pr-6 py-4">
+                    <div className="flex items-center justify-end gap-2">
+                      <Button size="sm" variant="ghost" onClick={() => handleEditClick(poll)} className="h-8 w-8 p-0 rounded-lg hover:bg-blue-50 hover:text-blue-500">
+                        <Edit size={16} />
+                      </Button>
+                      <Button size="sm" variant="ghost" onClick={() => handleDelete(poll.id)} className="h-8 w-8 p-0 rounded-lg hover:bg-red-50 hover:text-red-500 text-red-400">
+                        <Trash2 size={16} />
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
       )}
-
-      {error && (
-        <div className="text-red-500 text-sm mb-4">{error}</div>
-      )}
-
-      {!isLoading && !error && polls.length === 0 && (
-        <div className="text-gray-500 text-sm">No polls found.</div>
-      )}
-
-      {polls.length > 0 && (
-        <ul className="space-y-4">
-          {polls.map((poll) => (
-            <li
-              key={poll.id}
-              className="p-4 bg-gray-50 rounded-md text-gray-700"
-            >
-              {editingPollId === poll.id ? (
-                <form onSubmit={(e) => handleEditSubmit(e, poll.id)} className="space-y-4">
-                  <div>
-                    <label htmlFor="editQuestion" className="block text-sm font-medium text-gray-700">
-                      Question
-                    </label>
-                    <input
-                      type="text"
-                      id="editQuestion"
-                      value={editQuestion}
-                      onChange={(e) => setEditQuestion(e.target.value)}
-                      required
-                      className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                      placeholder="Enter poll question"
-                    />
-                  </div>
-
-                  <div>
-                    <label htmlFor="editCategory" className="block text-sm font-medium text-gray-700">
-                      Category (Optional)
-                    </label>
-                    <select
-                      id="editCategory"
-                      value={editCategory}
-                      onChange={(e) => setEditCategory(e.target.value)}
-                      className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                    >
-                      <option value="">Select a category</option>
-                      {categories.map((cat) => (
-                        <option key={cat.name} value={cat.name}>
-                          {cat.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label htmlFor="editExpiresAt" className="block text-sm font-medium text-gray-700">
-                      Expires At (Optional)
-                    </label>
-                    <input
-                      type="datetime-local"
-                      id="editExpiresAt"
-                      value={editExpiresAt}
-                      onChange={(e) => setEditExpiresAt(e.target.value)}
-                      className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="flex items-center">
-                      <input
-                        type="checkbox"
-                        checked={editIsActive}
-                        onChange={(e) => setEditIsActive(e.target.checked)}
-                        className="rounded border-gray-300 text-indigo-600 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                      />
-                      <span className="ml-2 text-sm text-gray-700">Is Active</span>
-                    </label>
-                  </div>
-
-                  <div>
-                    <label className="flex items-center">
-                      <input
-                        type="checkbox"
-                        checked={editShowResultsBeforeVoting}
-                        onChange={(e) => setEditShowResultsBeforeVoting(e.target.checked)}
-                        className="rounded border-gray-300 text-indigo-600 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                      />
-                      <span className="ml-2 text-sm text-gray-700">Show Results Before Voting</span>
-                    </label>
-                  </div>
-
-                  <div>
-                    <label htmlFor="editTargetAudience" className="block text-sm font-medium text-gray-700">
-                      Target Audience (Optional)
-                    </label>
-                    <input
-                      type="text"
-                      id="editTargetAudience"
-                      value={editTargetAudience}
-                      onChange={(e) => setEditTargetAudience(e.target.value)}
-                      className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                      placeholder="e.g., All users, Subscribers"
-                    />
-                  </div>
-
-                  <div>
-                    <label htmlFor="editAttachedNewsId" className="block text-sm font-medium text-gray-700">
-                      Attached News (Optional)
-                    </label>
-                    <select
-                      id="editAttachedNewsId"
-                      value={editAttachedNewsId}
-                      onChange={(e) => setEditAttachedNewsId(e.target.value)}
-                      className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                    >
-                      <option value="">Select a news article</option>
-                      {newsItems.map((news) => (
-                        <option key={news.id} value={news.id}>
-                          {news.title}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="flex space-x-2">
-                    <button
-                      type="submit"
-                      className="flex-1 py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                    >
-                      Save
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleCancelEdit}
-                      className="flex-1 py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                </form>
-              ) : (
-                <div className="space-y-2">
-                  <div className="flex justify-between items-center">
-                    <h3 className="text-lg font-medium">{poll.question}</h3>
-                    <button
-                      onClick={() => handleEditClick(poll)}
-                      className="py-1 px-3 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                    >
-                      Edit
-                    </button>
-                  </div>
-                  <p className="text-sm text-gray-500">
-                    Category: {poll.category || 'None'} | Active: {poll.is_active ? 'Yes' : 'No'} | Total Votes: {poll.total_votes}
-                  </p>
-                  <p className="text-sm text-gray-500">
-                    Target Audience: {poll.target_audience || 'None'} | Attached News: {poll.attached_news_id ? newsItems.find(n => n.id === poll.attached_news_id)?.title || 'Unknown' : 'None'}
-                  </p>
-                </div>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-
-      <button
-        onClick={fetchPolls}
-        className="mt-4 w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-      >
-        Refresh List
-      </button>
     </div>
   );
 }
