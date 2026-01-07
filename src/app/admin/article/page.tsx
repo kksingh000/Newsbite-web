@@ -68,10 +68,7 @@ export default function AdminArticlesPage() {
     const fetchArticles = async () => {
         setIsLoading(true);
         try {
-            let url = '/articles';
-            if (statusFilter !== 'all') {
-                url += `?status=${statusFilter}`;
-            }
+            const url = `/articles?status=${statusFilter}`;
 
             const response = await api.get(url);
             if (response.data?.data) {

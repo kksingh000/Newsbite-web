@@ -27,15 +27,20 @@ interface NewsItem {
     created_at: string
 }
 
-export default function NewsList() {
+interface NewsListProps {
+    onEdit?: (item: NewsItem) => void
+}
+
+export default function NewsList({ onEdit }: NewsListProps) {
     const [news, setNews] = useState<NewsItem[]>([])
     const [loading, setLoading] = useState(true)
 
     const fetchNews = async () => {
         try {
-            const { data } = await api.get("/news")
-            const newsItems = data.data || data;
-            setNews(Array.isArray(newsItems) ? newsItems : [])
+            const { data } = await api.get("/news?limit=50&sort=created_at&order=desc")
+            // Handle both structure types just in case
+            const newsItems = data.data || (Array.isArray(data) ? data : []);
+            setNews(newsItems)
         } catch (error) {
             toast.error("Network synchronization failed")
         } finally {
@@ -43,11 +48,17 @@ export default function NewsList() {
         }
     }
 
+    // Expose refresh functionality via global event or context if properly architected, 
+    // but here we might rely on parent forcing re-mount or ref fetching.
+    // For now we just fetch on mount.
+    // A better pattern would be `key` prop on NewsList from parent.
+
     useEffect(() => {
         fetchNews()
     }, [])
 
     const handleDelete = async (id: string) => {
+        if (!confirm("Are you sure you want to delete this news item?")) return;
         try {
             await api.delete(`/news/${id}`)
             setNews(news.filter((item) => item.id !== id))
@@ -106,7 +117,10 @@ export default function NewsList() {
                         initial={{ opacity: 0, x: -20 }}
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ delay: index * 0.05 }}
-                        className="group bg-card hover:bg-muted/30 border border-border/50 rounded-2xl p-5 flex flex-col md:flex-row gap-5 items-center justify-between transition-all duration-300 hover:shadow-xl hover:shadow-accent/5"
+                        className={cn(
+                            "group bg-card hover:bg-muted/30 border border-border/50 rounded-2xl p-5 flex flex-col md:flex-row gap-5 items-center justify-between transition-all duration-300 hover:shadow-xl hover:shadow-accent/5",
+                            !item.is_published && "opacity-75 border-dashed border-yellow-500/30"
+                        )}
                     >
                         <div className="flex gap-5 items-center flex-1 w-full">
                             <div className="relative w-20 h-20 rounded-xl overflow-hidden flex-shrink-0 border border-border/50 shadow-sm">
@@ -118,8 +132,8 @@ export default function NewsList() {
                                     unoptimized
                                 />
                                 {!item.is_published && (
-                                    <div className="absolute inset-0 bg-neutral-950/40 backdrop-blur-[2px] flex items-center justify-center">
-                                        <EyeOff size={16} className="text-white" />
+                                    <div className="absolute inset-0 bg-yellow-950/40 backdrop-blur-[2px] flex items-center justify-center">
+                                        <span className="text-[10px] font-black uppercase tracking-widest text-yellow-500 bg-black/50 px-2 py-1 rounded">Draft</span>
                                     </div>
                                 )}
                             </div>
@@ -152,7 +166,7 @@ export default function NewsList() {
                                         : "bg-accent text-accent-foreground hover:bg-accent/90"
                                 )}
                             >
-                                {item.is_published ? "Retract" : "Broadcast"}
+                                {item.is_published ? "Retract" : "Publish"}
                             </Button>
 
                             <DropdownMenu>
@@ -162,7 +176,10 @@ export default function NewsList() {
                                     </Button>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent align="end" className="w-48 rounded-2xl p-2 border-border/50 shadow-2xl">
-                                    <DropdownMenuItem className="rounded-xl font-bold gap-3 py-3 cursor-pointer">
+                                    <DropdownMenuItem
+                                        className="rounded-xl font-bold gap-3 py-3 cursor-pointer"
+                                        onClick={() => onEdit && onEdit(item)}
+                                    >
                                         <Pencil size={16} className="text-accent" /> Edit Update
                                     </DropdownMenuItem>
                                     <DropdownMenuItem className="rounded-xl font-bold gap-3 py-3 cursor-pointer">

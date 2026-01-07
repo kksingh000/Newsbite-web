@@ -1,11 +1,14 @@
 'use client';
 
 import { motion } from 'framer-motion';
+import { useState, useEffect } from 'react';
+import { useSearchParams, useRouter } from 'next/navigation';
 import { Newspaper, Plus, Search, Filter, RefreshCw } from 'lucide-react';
 import NewsForm from "./_components/NewsForm";
 import NewsList from "./_components/NewsList";
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { api } from '@/lib/api'; // Added api
 import {
   Card,
   CardHeader,
@@ -15,6 +18,34 @@ import {
 } from "@/components/ui/card";
 
 export default function NewsPage() {
+  const [editingNews, setEditingNews] = useState<any>(null)
+  const [listKey, setListKey] = useState(0)
+  const searchParams = useSearchParams();
+  const router = useRouter();
+
+  // Handle URL-based edit (e.g. from Drafts page)
+  useEffect(() => {
+    const editId = searchParams.get('editId');
+    if (editId) {
+      const fetchNewsToEdit = async () => {
+        try {
+          const { data } = await api.get(`/news/${editId}`);
+          setEditingNews(data);
+          // Clean URL without refresh
+          router.replace('/admin/news');
+        } catch (e) {
+          console.error("Failed to load news for editing", e);
+        }
+      };
+      fetchNewsToEdit();
+    }
+  }, [searchParams, router]);
+
+  const handleSuccess = () => {
+    setListKey(prev => prev + 1)
+    setEditingNews(null)
+  }
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -36,7 +67,14 @@ export default function NewsPage() {
             <Filter size={18} />
             Filters
           </Button>
-          <Button className="h-12 px-6 rounded-2xl bg-primary text-primary-foreground hover:bg-primary/90 font-black uppercase tracking-widest text-xs gap-3 shadow-xl shadow-primary/20">
+          <Button
+            className="h-12 px-6 rounded-2xl bg-primary text-primary-foreground hover:bg-primary/90 font-black uppercase tracking-widest text-xs gap-3 shadow-xl shadow-primary/20"
+            onClick={() => {
+              setEditingNews(null)
+              // Optionally scroll to form
+              window.scrollTo({ top: 0, behavior: 'smooth' })
+            }}
+          >
             <Plus size={18} />
             Create Update
           </Button>
@@ -48,13 +86,20 @@ export default function NewsPage() {
         <div className="xl:col-span-1 space-y-6">
           <Card className="rounded-[2.5rem] border-border/50 overflow-hidden shadow-2xl shadow-accent/5 bg-card/50 backdrop-blur-md sticky top-24">
             <CardHeader className="p-8 border-b border-border/50 bg-muted/20">
-              <CardTitle className="text-2xl font-black tracking-tighter">Draft Update</CardTitle>
+              <CardTitle className="text-2xl font-black tracking-tighter">
+                {editingNews ? "Edit Update" : "Draft Update"}
+              </CardTitle>
               <CardDescription className="text-xs font-bold uppercase tracking-widest text-muted-foreground/60">
-                Broadcast new information to the feed
+                {editingNews ? "Modify existing broadcast" : "Broadcast new information to the feed"}
               </CardDescription>
             </CardHeader>
             <CardContent className="p-8">
-              <NewsForm />
+              <NewsForm
+                key={editingNews ? editingNews.id : 'new'}
+                initialData={editingNews}
+                onSuccess={handleSuccess}
+                onCancel={() => setEditingNews(null)}
+              />
             </CardContent>
           </Card>
         </div>
@@ -69,7 +114,12 @@ export default function NewsPage() {
                 className="h-12 pl-12 rounded-2xl bg-card border-border/50 focus:ring-2 focus:ring-accent/50 font-bold shadow-sm"
               />
             </div>
-            <Button variant="ghost" size="icon" className="h-12 w-12 rounded-2xl hover:bg-muted shadow-sm border border-border/20">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-12 w-12 rounded-2xl hover:bg-muted shadow-sm border border-border/20"
+              onClick={() => setListKey(prev => prev + 1)}
+            >
               <RefreshCw size={18} />
             </Button>
           </div>
@@ -83,7 +133,13 @@ export default function NewsPage() {
             </CardHeader>
             <CardContent className="p-0">
               <div className="max-h-[800px] overflow-y-auto custom-scrollbar p-6">
-                <NewsList />
+                <NewsList
+                  key={listKey}
+                  onEdit={(item) => {
+                    setEditingNews(item)
+                    window.scrollTo({ top: 0, behavior: 'smooth' })
+                  }}
+                />
               </div>
             </CardContent>
           </Card>

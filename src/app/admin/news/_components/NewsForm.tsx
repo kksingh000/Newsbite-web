@@ -9,7 +9,13 @@ interface Category {
   name: string
 }
 
-export default function NewsForm() {
+interface NewsFormProps {
+  onSuccess?: () => void
+  initialData?: any
+  onCancel?: () => void
+}
+
+export default function NewsForm({ onSuccess, initialData, onCancel }: NewsFormProps) {
   const [title, setTitle] = useState("")
   const [content, setContent] = useState("")
   const [category, setCategory] = useState("")
@@ -19,6 +25,27 @@ export default function NewsForm() {
   const [imageFile, setImageFile] = useState<File | null>(null)
   const [categories, setCategories] = useState<Category[]>([])
   const [isLoading, setIsLoading] = useState(false)
+
+  // Initialization for Edit Mode
+  useEffect(() => {
+    if (initialData) {
+      setTitle(initialData.title || "")
+      setContent(initialData.content || "")
+      setCategory(initialData.category || "")
+      setIsPublished(initialData.is_published || false)
+      setPublishedAt(initialData.published_at ? new Date(initialData.published_at).toISOString().slice(0, 16) : "")
+      setImageUrl(initialData.image_url || "")
+    } else {
+      // Reset logic if needed or controlled by parent key
+      setTitle("")
+      setContent("")
+      setCategory("")
+      setIsPublished(false)
+      setPublishedAt("")
+      setImageUrl("")
+      setImageFile(null)
+    }
+  }, [initialData])
 
   useEffect(() => {
     const fetchCategories = async () => {
@@ -43,173 +70,197 @@ export default function NewsForm() {
     if (e.target.value) setImageFile(null)
   }
 
-  const handleSubmit = async (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent, forcedPublishState?: boolean) => {
     e.preventDefault()
     setIsLoading(true)
+
+    // Determine final publish state: argument > state > false
+    const finalIsPublished = forcedPublishState !== undefined ? forcedPublishState : isPublished;
 
     try {
       let finalImageUrl = imageUrl
 
       if (imageFile) {
-        // 1. Create FormData
         const formData = new FormData()
         formData.append('file', imageFile)
-
-        // 2. Upload to backend proxy
         const { data } = await api.post("/storage/upload", formData, {
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
+          headers: { "Content-Type": "multipart/form-data" },
         })
-
-        // 3. Backend returns the public URL
         finalImageUrl = data.url
       }
 
-      await api.post("/news", {
+      const payload = {
         title,
         content,
         category,
-        is_published: isPublished,
-        published_at: isPublished && publishedAt ? publishedAt : undefined,
+        is_published: finalIsPublished,
+        published_at: finalIsPublished ? (publishedAt || new Date().toISOString()) : null,
         image_url: finalImageUrl,
-      })
+      }
 
-      toast.success("News created successfully!")
-      // setTitle("")
-      // setContent("")
-      // setCategory("")
-      // setIsPublished(false)
-      // setPublishedAt("")
-      // setImageUrl("")
-      // setImageFile(null)
+      if (initialData?.id) {
+        await api.put(`/news/${initialData.id}`, payload)
+        toast.success("News updated successfully!")
+      } else {
+        await api.post("/news", payload)
+        toast.success("News created successfully!")
+      }
+
+      if (onSuccess) onSuccess()
+
+      // Clear form only if creating
+      if (!initialData) {
+        setTitle("")
+        setContent("")
+        setCategory("")
+        setIsPublished(false)
+        setPublishedAt("")
+        setImageUrl("")
+        setImageFile(null)
+      }
+
     } catch (err: any) {
-      toast.error(err.response?.data?.error || "Failed to create news")
+      toast.error(err.response?.data?.error || "Failed to save news")
     } finally {
       setIsLoading(false)
     }
   }
 
   return (
-    <div className="sticky top-8 bg-slate-800 border border-slate-700 rounded-xl shadow-2xl p-6 space-y-6">
-      <div>
-        <h2 className="text-xl font-bold text-white">Create News Article</h2>
-        <p className="text-slate-400 text-sm mt-1">Add a new article to your news feed</p>
+    <div className="bg-slate-800 border border-slate-700 rounded-xl shadow-2xl p-6 space-y-6">
+      <div className="flex justify-between items-center">
+        <div>
+          <h2 className="text-xl font-bold text-white">
+            {initialData ? "Edit News" : "Create News"}
+          </h2>
+          <p className="text-slate-400 text-sm mt-1">
+            {initialData ? "Update existing news details" : "Add a new article to your news feed"}
+          </p>
+        </div>
+        {initialData && (
+          <button onClick={onCancel} className="text-xs bg-slate-700 px-3 py-1 rounded text-white md:hidden">
+            Cancel
+          </button>
+        )}
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-5">
+      <form onSubmit={(e) => handleSubmit(e)} className="space-y-5">
         <div>
-          <label htmlFor="title" className="block text-sm font-semibold text-slate-200 mb-2">
-            Title *
-          </label>
+          <label htmlFor="title" className="block text-sm font-semibold text-slate-200 mb-2">Title *</label>
           <input
             type="text"
             id="title"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             required
-            className="w-full px-3 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition"
+            className="w-full px-3 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition"
             placeholder="Enter news title"
           />
         </div>
 
         <div>
-          <label htmlFor="content" className="block text-sm font-semibold text-slate-200 mb-2">
-            Content *
-          </label>
+          <label htmlFor="content" className="block text-sm font-semibold text-slate-200 mb-2">Content *</label>
           <textarea
             id="content"
             value={content}
             onChange={(e) => setContent(e.target.value)}
             required
             rows={5}
-            className="w-full px-3 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition resize-none"
+            className="w-full px-3 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition resize-none"
             placeholder="Enter news content"
           />
         </div>
 
         <div>
-          <label htmlFor="category" className="block text-sm font-semibold text-slate-200 mb-2">
-            Category
-          </label>
+          <label htmlFor="category" className="block text-sm font-semibold text-slate-200 mb-2">Category</label>
           <select
             id="category"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-            className="w-full px-3 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition"
+            className="w-full px-3 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 transition"
           >
             <option value="">Select a category</option>
             {categories.map((cat) => (
-              <option key={cat.name} value={cat.name}>
-                {cat.name}
-              </option>
+              <option key={cat.name} value={cat.name}>{cat.name}</option>
             ))}
           </select>
         </div>
 
         <div>
-          <label htmlFor="image_url" className="block text-sm font-semibold text-slate-200 mb-2">
-            Image URL
-          </label>
-          <input
-            type="url"
-            id="image_url"
-            value={imageUrl}
-            onChange={handleUrlChange}
-            className="w-full px-3 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition disabled:opacity-50"
-            placeholder="https://example.com/image.jpg"
-            disabled={!!imageFile}
-          />
-        </div>
-
-        <div>
-          <label htmlFor="image_file" className="block text-sm font-semibold text-slate-200 mb-2">
-            Upload Image
-          </label>
-          <input
-            type="file"
-            id="image_file"
-            accept="image/*"
-            onChange={handleFileChange}
-            className="w-full text-sm text-slate-400 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700 transition disabled:opacity-50"
-            disabled={!!imageUrl}
-          />
+          <label className="block text-sm font-semibold text-slate-200 mb-2">Image</label>
+          <div className="flex gap-2">
+            <input
+              type="url"
+              value={imageUrl}
+              onChange={handleUrlChange}
+              className="flex-1 px-3 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition disabled:opacity-50"
+              placeholder="Image URL"
+              disabled={!!imageFile}
+            />
+            <input
+              type="file"
+              accept="image/*"
+              onChange={handleFileChange}
+              className="w-24 text-xs text-transparent file:mr-0 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700 transition disabled:opacity-50 cursor-pointer"
+              disabled={!!imageUrl}
+            />
+          </div>
         </div>
 
         <div className="pt-2">
-          <label className="flex items-center gap-3 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={isPublished}
-              onChange={(e) => setIsPublished(e.target.checked)}
-              className="w-4 h-4 rounded bg-slate-700 border border-slate-600 accent-emerald-500 focus:ring-2 focus:ring-emerald-500 transition"
-            />
-            <span className="text-sm font-medium text-slate-200">Publish now</span>
-          </label>
+          {!initialData && (
+            <label className="flex items-center gap-3 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={isPublished}
+                onChange={(e) => setIsPublished(e.target.checked)}
+                className="w-4 h-4 rounded bg-slate-700 border border-slate-600 accent-emerald-500 focus:ring-2 focus:ring-emerald-500 transition"
+              />
+              <span className="text-sm font-medium text-slate-200">Publish immediately</span>
+            </label>
+          )}
         </div>
 
         {isPublished && (
           <div className="bg-slate-700/50 border border-slate-600 rounded-lg p-4">
-            <label htmlFor="publishedAt" className="block text-sm font-semibold text-slate-200 mb-2">
-              Publish Date
-            </label>
+            <label htmlFor="publishedAt" className="block text-sm font-semibold text-slate-200 mb-2">Publish Date</label>
             <input
               type="datetime-local"
               id="publishedAt"
               value={publishedAt}
               onChange={(e) => setPublishedAt(e.target.value)}
-              className="w-full px-3 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition"
+              className="w-full px-3 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 transition"
             />
           </div>
         )}
 
-        <button
-          type="submit"
-          disabled={isLoading}
-          className="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-600/50 text-white font-semibold rounded-lg transition focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 focus:ring-offset-slate-800"
-        >
-          {isLoading ? "Creating..." : "Create News"}
-        </button>
+        <div className="flex gap-3">
+          <button
+            type="button"
+            onClick={(e) => handleSubmit(e, false)}
+            disabled={isLoading}
+            className="flex-1 py-2.5 px-4 bg-slate-600 hover:bg-slate-500 disabled:opacity-50 text-white font-semibold rounded-lg transition"
+          >
+            {initialData && !initialData.is_published ? "Update Draft" : "Save as Draft"}
+          </button>
+          <button
+            type="button"
+            onClick={(e) => handleSubmit(e, true)}
+            disabled={isLoading}
+            className="flex-1 py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-semibold rounded-lg transition shadow-lg shadow-emerald-900/20"
+          >
+            {initialData ? (initialData.is_published ? "Update & Publish" : "Publish Now") : "Create & Publish"}
+          </button>
+        </div>
+        {initialData && (
+          <button
+            type="button"
+            onClick={onCancel}
+            className="w-full text-sm text-slate-400 hover:text-white py-2 transition"
+          >
+            Cancel Edit
+          </button>
+        )}
       </form>
     </div>
   )

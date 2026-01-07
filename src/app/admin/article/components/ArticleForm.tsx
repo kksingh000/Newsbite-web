@@ -105,10 +105,9 @@ const ArticleForm: React.FC = () => {
 
     const fetchArticle = async () => {
       try {
-        // Use api.get which uses the configured baseURL (http://localhost:3001/api)
-        // so we request '/articles' instead of '/api/articles'
-        const response = await api.get(`/articles?id=${articleId}`);
-        const { article } = response.data;
+        // Use standard REST path: /articles/:id
+        const response = await api.get(`/articles/${articleId}`);
+        const article = response.data; // response.data IS the article
         setFormData({
           title: article.title || '',
           subtitle: article.subtitle || '',
@@ -130,9 +129,11 @@ const ArticleForm: React.FC = () => {
             : '',
         });
         setImagePreview(getImageUrl(article.image_url));
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to fetch article');
-        toast.error('Error fetching article');
+      } catch (err: any) {
+        console.error('Fetch error:', err);
+        const errMsg = err.response?.data?.error || err.message;
+        setError(`Failed to fetch article: ${errMsg}`);
+        toast.error(`Error fetching article: ${errMsg}`);
       }
     };
     fetchArticle();
@@ -204,7 +205,7 @@ const ArticleForm: React.FC = () => {
             scheduled_date: formData.status === 'scheduled' ? formData.scheduled_date : undefined,
           };
 
-          await api.put(`/articles?id=${articleId}`, submissionData);
+          await api.put(`/articles/${articleId}`, submissionData);
 
           setLastSaved(new Date());
         } catch (err) {
@@ -361,7 +362,7 @@ const ArticleForm: React.FC = () => {
       };
 
       if (articleId) {
-        await api.put(`/articles?id=${articleId}`, submissionData);
+        await api.put(`/articles/${articleId}`, submissionData);
       } else {
         await api.post('/articles', submissionData);
       }

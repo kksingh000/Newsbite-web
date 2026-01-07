@@ -102,6 +102,7 @@ export default function SummarizePage() {
             category: "General",
             subtitle: type === 'article' ? s.summary : undefined,
             authorName: type === 'article' ? "Newsbite" : undefined,
+            isDraft: true, // Default to Draft (true). Checkbox will be unchecked.
         })
     }
 
@@ -111,10 +112,17 @@ export default function SummarizePage() {
         const endpoint = publishModal.type === 'news' ? '/api/news-review/publish/news' : '/api/news-review/publish/article'
 
         try {
+            const payload = {
+                ...publishData,
+                sourceUrl: publishModal.article.url,
+                is_published: !publishData.isDraft,
+                status: publishData.isDraft ? 'draft' : 'published'
+            }
+
             const res = await fetch(endpoint, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ ...publishData, sourceUrl: publishModal.article.url }),
+                body: JSON.stringify(payload),
             })
             if (res.ok) {
                 alert(`Published as ${publishModal.type} successfully!`)
@@ -257,16 +265,28 @@ export default function SummarizePage() {
                                     value={publishData.content}
                                     onChange={e => setPublishData({ ...publishData, content: e.target.value })}
                                 />
-                                {publishModal.type === 'news' && (
-                                    <p className="text-xs text-gray-400 text-right">
-                                        {(publishData.content?.match(/\S+/g) || []).length} words (Target: 60-70)
-                                    </p>
-                                )}
+                                <p className="text-xs text-gray-400 text-right">
+                                    {(publishData.content?.match(/\S+/g) || []).length} words (Target: 60-70)
+                                </p>
                                 {publishModal.type === 'article' && (
                                     <p className="text-xs text-blue-600 bg-blue-50 p-2 rounded">
                                         ✨ AI will automatically expand this into a long-form article with SEO tags upon publishing.
                                     </p>
                                 )}
+                            </div>
+
+                            {/* Draft / Publish Toggle */}
+                            <div className="flex items-center gap-2 mb-4">
+                                <label className="text-sm font-semibold flex items-center gap-2 cursor-pointer">
+                                    <input
+                                        type="checkbox"
+                                        checked={!publishData.isDraft}
+                                        onChange={(e) => setPublishData({ ...publishData, isDraft: !e.target.checked })}
+                                        className="w-4 h-4 accent-black"
+                                    />
+                                    Publish immediately
+                                    <span className="text-xs font-normal text-muted-foreground ml-1">(Uncheck to save as Draft)</span>
+                                </label>
                             </div>
 
                             <div className="grid grid-cols-2 gap-4">
@@ -313,7 +333,9 @@ export default function SummarizePage() {
                                 disabled={loading}
                                 className="rounded-lg px-6 py-2 bg-black text-white hover:bg-gray-800 disabled:opacity-50 transition-colors shadow-lg"
                             >
-                                {loading ? 'Publishing...' : `Confirm & Publish ${publishModal.type === 'article' ? '(Auto-Generate)' : ''}`}
+                                {loading ? 'Processing...' : (
+                                    publishData.isDraft ? 'Save as Draft' : `Confirm & Publish ${publishModal.type === 'article' ? '(Auto-Generate)' : ''}`
+                                )}
                             </button>
                         </div>
                     </div>
