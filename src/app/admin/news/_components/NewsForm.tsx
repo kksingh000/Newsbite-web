@@ -4,10 +4,7 @@ import type React from "react"
 import { useState, useEffect, type FormEvent } from "react"
 import { api } from "@/lib/api"
 import { toast } from "sonner"
-
-interface Category {
-  name: string
-}
+import { useCategories } from "@/hooks/use-categories"
 
 interface NewsFormProps {
   onSuccess?: () => void
@@ -23,7 +20,7 @@ export default function NewsForm({ onSuccess, initialData, onCancel }: NewsFormP
   const [publishedAt, setPublishedAt] = useState("")
   const [imageUrl, setImageUrl] = useState("")
   const [imageFile, setImageFile] = useState<File | null>(null)
-  const [categories, setCategories] = useState<Category[]>([])
+  const { categories: fetchedCategories } = useCategories();
   const [isLoading, setIsLoading] = useState(false)
 
   // Initialization for Edit Mode
@@ -46,18 +43,6 @@ export default function NewsForm({ onSuccess, initialData, onCancel }: NewsFormP
       setImageFile(null)
     }
   }, [initialData])
-
-  useEffect(() => {
-    const fetchCategories = async () => {
-      try {
-        const { data } = await api.get("/categories")
-        setCategories(data || [])
-      } catch (err) {
-        toast.error("Failed to load categories")
-      }
-    }
-    fetchCategories()
-  }, [])
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0] || null
@@ -180,8 +165,8 @@ export default function NewsForm({ onSuccess, initialData, onCancel }: NewsFormP
             className="w-full px-3 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 transition"
           >
             <option value="">Select a category</option>
-            {categories.map((cat) => (
-              <option key={cat.name} value={cat.name}>{cat.name}</option>
+            {fetchedCategories.map((cat) => (
+              <option key={cat.id} value={cat.name}>{cat.name}</option>
             ))}
           </select>
         </div>

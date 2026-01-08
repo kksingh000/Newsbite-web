@@ -7,6 +7,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { slugify } from '@/lib/utils';
 import RichTextEditor from './RichTextEditor';
 import { getImageUrl } from '@/lib/image-utils';
+import { useCategories } from '@/hooks/use-categories';
 
 interface FormData {
   title: string;
@@ -60,7 +61,7 @@ const ArticleForm: React.FC<ArticleFormProps> = ({ initialData, onSuccess, onCan
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(initialData?.image_url ? getImageUrl(initialData.image_url) : null);
   const [uploadProgress, setUploadProgress] = useState(0);
-  const [categories, setCategories] = useState<string[]>(['News', 'Technology', 'Lifestyle']);
+  const { categories: fetchedCategories, createCategory } = useCategories();
   const [availableTags, setAvailableTags] = useState<string[]>(['tech', 'news', 'trending']);
   const [showNewCategoryModal, setShowNewCategoryModal] = useState(false);
   const [newCategory, setNewCategory] = useState('');
@@ -227,12 +228,17 @@ const ArticleForm: React.FC<ArticleFormProps> = ({ initialData, onSuccess, onCan
     }));
   };
 
-  const handleAddCategory = () => {
-    if (newCategory && !categories.includes(newCategory)) {
-      setCategories((prev) => [...prev, newCategory]);
-      setFormData((prev) => ({ ...prev, category: newCategory }));
-      setNewCategory('');
-      setShowNewCategoryModal(false);
+  const handleAddCategory = async () => {
+    if (newCategory) {
+      try {
+        await createCategory(newCategory);
+        setFormData((prev) => ({ ...prev, category: newCategory }));
+        setNewCategory('');
+        setShowNewCategoryModal(false);
+        toast.success('Category created successfully');
+      } catch (e: any) {
+        toast.error(e.response?.data?.message || 'Failed to create category');
+      }
     }
   };
 
@@ -369,8 +375,8 @@ const ArticleForm: React.FC<ArticleFormProps> = ({ initialData, onSuccess, onCan
               className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
             >
               <option value="">Select a category</option>
-              {categories.map((cat) => (
-                <option key={cat} value={cat}>{cat}</option>
+              {fetchedCategories.map((cat) => (
+                <option key={cat.id} value={cat.name}>{cat.name}</option>
               ))}
             </select>
             <button
