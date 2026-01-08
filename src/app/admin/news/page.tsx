@@ -53,6 +53,9 @@ export default function NewsPage() {
   // Debounced Search Effect
   useEffect(() => {
     const handler = setTimeout(() => {
+      const currentSearch = searchParams.get('search') || '';
+      if (searchTerm === currentSearch) return;
+
       const params = new URLSearchParams(searchParams.toString());
       if (searchTerm) {
         params.set('search', searchTerm);
@@ -65,7 +68,7 @@ export default function NewsPage() {
     }, 500); // 500ms delay
 
     return () => clearTimeout(handler);
-  }, [searchTerm, router, searchParams]); // Include searchParams to ensure we're always working with the latest URL state
+  }, [searchTerm, router, searchParams]);
 
   const handleSuccess = () => {
     setListKey(prev => prev + 1)
@@ -185,7 +188,7 @@ export default function NewsPage() {
             <CardContent className="p-0">
               <div className="max-h-[800px] overflow-y-auto custom-scrollbar p-6">
                 <NewsList
-                  key={listKey + (searchParams.get('search') || '') + (searchParams.get('page') || '') + (searchParams.get('status') || '')}
+                  key={listKey}
                   search={searchParams.get('search') || ''}
                   page={parseInt(searchParams.get('page') || '1')}
                   status={searchParams.get('status') || ''}

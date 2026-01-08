@@ -118,6 +118,9 @@ export default function AdminArticlesPage() {
     // Debounced Search
     useEffect(() => {
         const handler = setTimeout(() => {
+            const currentSearch = searchParams.get('search') || '';
+            if (searchTerm === currentSearch) return;
+
             const params = new URLSearchParams(searchParams.toString());
             if (searchTerm) {
                 params.set('search', searchTerm);

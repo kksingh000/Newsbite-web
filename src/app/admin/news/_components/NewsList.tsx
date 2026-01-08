@@ -73,7 +73,7 @@ export default function NewsList({ onEdit, search = '', page = 1, status = '' }:
     const handlePageChange = (newPage: number) => {
         const params = new URLSearchParams(searchParams.toString());
         params.set('page', newPage.toString());
-        router.replace(`/admin/news?${params.toString()}`);
+        router.replace(`/admin/news?${params.toString()}`, { scroll: false });
     }
 
     // ... handle delete/publish ...
