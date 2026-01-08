@@ -13,35 +13,42 @@ async function getAuthHeaders() {
     };
 }
 
-type DashboardResponse = 
-    | { success: true; data: { news: any[], categories: any[], polls: any[], articles: any[] } }
+export interface DashboardData {
+    counts: {
+        users: number;
+        news: number;
+        articles: number;
+        categories: number;
+        polls: number;
+    };
+    recentActivity: Array<{
+        id: string;
+        title: string;
+        type: 'news' | 'article' | 'poll';
+        created_at: string;
+        category?: string;
+    }>;
+    systemStatus: string;
+}
+
+type DashboardResponse =
+    | { success: true; data: DashboardData }
     | { success: false; error: string };
 
 export async function getDashboardStatsAction(): Promise<DashboardResponse> {
     const headers = await getAuthHeaders();
     try {
-        // Fetch all data in parallel from Backend
-        const [newsRes, categoriesRes, pollsRes, articlesRes] = await Promise.all([
-            fetch(`${API_URL}/news`, { headers }),
-            fetch(`${API_URL}/categories`, { headers }),
-            fetch(`${API_URL}/polls`, { headers }),
-            fetch(`${API_URL}/articles`, { headers }),
-        ]);
+        const res = await fetch(`${API_URL}/dashboard`, { headers, cache: 'no-store' });
 
-        // Handle potential failures gracefully (admin dashboard should load partial data if possible)
-        const newsData = newsRes.ok ? await newsRes.json() : { data: [] };
-        const categoriesData = categoriesRes.ok ? await categoriesRes.json() : [];
-        const pollsData = pollsRes.ok ? await pollsRes.json() : [];
-        const articlesData = articlesRes.ok ? await articlesRes.json() : { data: [] };
+        if (!res.ok) {
+            throw new Error(`API error: ${res.status}`);
+        }
+
+        const data = await res.json();
 
         return {
             success: true,
-            data: {
-                news: newsData.ids ? [] : (newsData.data || newsData || []), // Handle different response structures
-                categories: categoriesData,
-                polls: pollsData,
-                articles: articlesData.data || articlesData || [],
-            }
+            data
         };
     } catch (error: any) {
         return { success: false, error: 'Failed to fetch dashboard data: ' + error.message };
