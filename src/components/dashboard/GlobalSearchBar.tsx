@@ -46,7 +46,6 @@ export function GlobalSearchBar({
     const handleResultClick = (result: SearchResult) => {
         if (onResultSelect) {
             onResultSelect(result);
-            return;
         }
 
         setIsOpen(false);
