@@ -15,13 +15,15 @@ interface GlobalSearchBarProps {
     placeholder?: string;
     className?: string;
     onResultSelect?: (result: SearchResult) => void;
+    autoFocus?: boolean;
 }
 
 export function GlobalSearchBar({
     mode = 'global',
     placeholder = "Search across Newsbite...",
     className,
-    onResultSelect
+    onResultSelect,
+    autoFocus = false
 }: GlobalSearchBarProps) {
     const [query, setQuery] = useState('');
     const [isOpen, setIsOpen] = useState(false);
@@ -32,6 +34,15 @@ export function GlobalSearchBar({
     const router = useRouter();
 
     const { results, isLoading } = useSearch(debouncedQuery, mode);
+
+    useEffect(() => {
+        if (autoFocus && inputRef.current) {
+            // Small delay to ensure mount/animation completion
+            setTimeout(() => {
+                inputRef.current?.focus();
+            }, 100);
+        }
+    }, [autoFocus]);
 
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {

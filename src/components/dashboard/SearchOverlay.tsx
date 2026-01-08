@@ -77,6 +77,7 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, onClose })
                             className="w-full shadow-none border-none bg-transparent"
                             placeholder="Type keyword, sector, or analyst name..."
                             onResultSelect={onClose}
+                            autoFocus={true}
                         />
 
                         <div className="mt-4 px-6 py-4 border-t border-border/20 flex items-center justify-between text-muted-foreground">
