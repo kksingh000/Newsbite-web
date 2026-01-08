@@ -1,12 +1,10 @@
-"use client"
-
-import { Search, Bell, User, Settings as SettingsIcon } from "lucide-react";
+import { Search, Bell, User, Settings as SettingsIcon, Menu, PanelLeftClose, PanelLeft } from "lucide-react";
 
 import { GlobalSearchBar } from "@/components/dashboard/GlobalSearchBar";
 import { NotificationPopover } from "@/components/NotificationPopover";
 import { ModeToggle } from "@/components/mode-toggle";
 import { useAuthContext } from "@/providers/AuthProvider";
-import { getImageUrl } from "@/lib/utils";
+import { getImageUrl, cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import {
   DropdownMenu,
@@ -19,37 +17,81 @@ import {
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
-export default function Header() {
+interface HeaderProps {
+  isSidebarCollapsed: boolean;
+  setIsSidebarCollapsed: (value: boolean) => void;
+  isSidebarOpen: boolean;
+  setIsSidebarOpen: (value: boolean) => void;
+}
+
+export default function Header({
+  isSidebarCollapsed,
+  setIsSidebarCollapsed,
+  isSidebarOpen,
+  setIsSidebarOpen
+}: HeaderProps) {
   const { user } = useAuthContext();
   const router = useRouter();
 
   return (
-    <header className="h-20 bg-background/80 backdrop-blur-md border-b border-border/50 px-8 flex items-center justify-between sticky top-0 z-40">
-      {/* Search Bar - Sophisticated Layout */}
-      {/* Search Bar - Sophisticated Layout */}
-      <div className="flex-1 max-w-xl group">
+    <header className="h-20 bg-background/80 backdrop-blur-xl border-b border-border/50 px-4 md:px-8 flex items-center justify-between sticky top-0 z-40 transition-all duration-300">
+      {/* Left Section: Toggles & Logo (Logo on Mobile) */}
+      <div className="flex items-center gap-4">
+        {/* Mobile Menu Toggle */}
+        <Button
+          variant="ghost"
+          size="icon"
+          className="lg:hidden h-10 w-10 rounded-xl hover:bg-muted"
+          onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+        >
+          <Menu size={20} className="text-foreground" />
+        </Button>
+
+        {/* Desktop Collapse Toggle */}
+        <Button
+          variant="ghost"
+          size="icon"
+          className="hidden lg:flex h-10 w-10 rounded-xl hover:bg-muted text-muted-foreground hover:text-foreground transition-all duration-300"
+          onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
+        >
+          {isSidebarCollapsed ? <PanelLeft size={20} /> : <PanelLeftClose size={20} />}
+        </Button>
+
+        <div className="h-6 w-px bg-border/50 hidden lg:block mx-2" />
+
+        {/* Mobile Logo Visibility */}
+        <div className="flex lg:hidden items-center gap-2">
+          <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center shadow-lg shadow-primary/20">
+            <span className="text-white font-heading font-black text-sm">N</span>
+          </div>
+          <span className="text-sm font-black tracking-tighter hidden sm:block">ADMIN</span>
+        </div>
+      </div>
+
+      {/* Search Bar - Hidden on very small screens */}
+      <div className="flex-1 max-w-xl group mx-4 hidden md:block">
         <GlobalSearchBar
           mode="admin"
-          placeholder="Search dashboard, articles, or users..."
+          placeholder="Search reports, articles, users..."
           className="w-full"
         />
       </div>
 
-      {/* Right Actions - Icons & Profile */}
-      <div className="flex items-center gap-6">
-        <div className="flex items-center gap-2">
+      {/* Right Actions */}
+      <div className="flex items-center gap-2 md:gap-6">
+        <div className="flex items-center gap-1 md:gap-2">
           <NotificationPopover />
 
           <Button
             variant="ghost"
             size="icon"
-            className="h-11 w-11 rounded-2xl hover:bg-muted text-muted-foreground hover:text-foreground hidden sm:flex"
+            className="h-10 w-10 md:h-11 md:w-11 rounded-2xl hover:bg-muted text-muted-foreground hover:text-foreground hidden sm:flex"
             onClick={() => router.push("/admin/settings")}
           >
             <SettingsIcon size={20} />
           </Button>
 
-          <div className="h-6 w-px bg-border/50 mx-2" />
+          <div className="h-6 w-px bg-border/50 mx-1 md:mx-2" />
           <ModeToggle />
         </div>
 
@@ -57,7 +99,7 @@ export default function Header() {
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" className="p-1 rounded-2xl hover:bg-muted transition-all">
               <div className="flex items-center gap-3">
-                <Avatar className="h-10 w-10 rounded-xl border-2 border-background shadow-lg">
+                <Avatar className="h-9 w-9 md:h-10 md:w-10 rounded-xl border-2 border-background shadow-lg">
                   <AvatarImage src={getImageUrl(user?.avatar_url)} />
                   <AvatarFallback className="bg-accent/10 text-accent font-black">
                     {user?.name?.[0] || user?.email?.[0] || "A"}
@@ -70,18 +112,19 @@ export default function Header() {
               </div>
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-56 mt-2 p-2 rounded-2xl border-border/50 shadow-2xl">
-            <DropdownMenuLabel className="px-2 py-2">
-              <p className="text-xs font-black uppercase tracking-widest text-muted-foreground">My Account</p>
+          <DropdownMenuContent align="end" className="w-56 mt-2 p-2 rounded-2xl bg-popover/95 backdrop-blur-xl border border-border/50 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+            <DropdownMenuLabel className="px-3 py-2">
+              <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60 mb-1">Authenticated As</p>
+              <p className="text-sm font-black truncate">{user?.email}</p>
             </DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem className="rounded-xl flex items-center gap-3 cursor-pointer py-3">
+            <DropdownMenuSeparator className="bg-border/50" />
+            <DropdownMenuItem className="rounded-xl flex items-center gap-3 cursor-pointer py-3 hover:bg-accent/10 transition-colors" onClick={() => router.push('/admin/profile')}>
               <User size={18} className="text-accent" />
-              <span className="font-bold">Profile Settings</span>
+              <span className="font-bold">Profile Dashboard</span>
             </DropdownMenuItem>
-            <DropdownMenuItem className="rounded-xl flex items-center gap-3 cursor-pointer py-3">
+            <DropdownMenuItem className="rounded-xl flex items-center gap-3 cursor-pointer py-3 hover:bg-accent/10 transition-colors" onClick={() => router.push('/admin/settings')}>
               <SettingsIcon size={18} className="text-accent" />
-              <span className="font-bold">System Config</span>
+              <span className="font-bold">System Management</span>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
