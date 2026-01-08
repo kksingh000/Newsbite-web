@@ -5,7 +5,7 @@ import { motion } from 'framer-motion';
 import { Radio, RefreshCcw, Home } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
-export const MaintenancePage = ({ onRetry }: { onRetry: () => void }) => {
+export const MaintenancePage = ({ onRetry, message }: { onRetry: () => void, message?: string }) => {
     return (
         <div className="min-h-screen bg-zinc-950 flex flex-col items-center p-6 selection:bg-accent selection:text-accent-foreground overflow-hidden relative">
             {/* Background Layers */}
@@ -60,7 +60,7 @@ export const MaintenancePage = ({ onRetry }: { onRetry: () => void }) => {
                             Signal <span className="text-accent">Lost</span>
                         </h1>
                         <p className="mt-4 text-zinc-400 font-medium max-w-md mx-auto leading-relaxed">
-                            We've lost connection to the primary news array. Our engineers are currently recalibrating the data stream.
+                            {message || "We've lost connection to the primary news array. Our engineers are currently recalibrating the data stream."}
                         </p>
                     </motion.div>
 

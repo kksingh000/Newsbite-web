@@ -864,6 +864,27 @@ function ConfigurationSection({ config, onUpdate }: any) {
                                     placeholder="System is under maintenance..."
                                 />
                             </div>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div className="space-y-2">
+                                    <Label className="text-destructive/80 font-bold text-xs uppercase tracking-wider">Scheduled Start (Local Time)</Label>
+                                    <Input
+                                        type="datetime-local"
+                                        value={localConfig.general.maintenanceScheduledStart ? new Date(localConfig.general.maintenanceScheduledStart).toISOString().slice(0, 16) : ''}
+                                        onChange={(e) => handleChange('general.maintenanceScheduledStart', new Date(e.target.value).toISOString())}
+                                        className="rounded-xl border-destructive/20"
+                                    />
+                                    <p className="text-[10px] text-muted-foreground">Must be at least 10 hours in the future</p>
+                                </div>
+                                <div className="space-y-2">
+                                    <Label className="text-destructive/80 font-bold text-xs uppercase tracking-wider">Scheduled End (Local Time)</Label>
+                                    <Input
+                                        type="datetime-local"
+                                        value={localConfig.general.maintenanceScheduledEnd ? new Date(localConfig.general.maintenanceScheduledEnd).toISOString().slice(0, 16) : ''}
+                                        onChange={(e) => handleChange('general.maintenanceScheduledEnd', new Date(e.target.value).toISOString())}
+                                        className="rounded-xl border-destructive/20"
+                                    />
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </CardContent>

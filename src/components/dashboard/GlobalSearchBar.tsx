@@ -26,7 +26,9 @@ export function GlobalSearchBar({
     const [query, setQuery] = useState('');
     const [isOpen, setIsOpen] = useState(false);
     const debouncedQuery = useDebounce(query, 300);
+
     const containerRef = useRef<HTMLDivElement>(null);
+    const inputRef = useRef<HTMLInputElement>(null);
     const router = useRouter();
 
     const { results, isLoading } = useSearch(debouncedQuery, mode);
@@ -90,9 +92,13 @@ export function GlobalSearchBar({
         <div ref={containerRef} className={cn("relative w-full max-w-2xl mx-auto", className)}>
             <div className="relative group">
                 <div className="absolute inset-0 bg-accent/20 rounded-2xl blur-xl opacity-0 group-focus-within:opacity-100 transition-opacity duration-500" />
-                <div className="relative flex items-center bg-background/80 backdrop-blur-xl border border-border/50 rounded-2xl shadow-lg ring-1 ring-white/10 group-focus-within:ring-accent/50 transition-all">
-                    <Search className="ml-4 text-muted-foreground w-5 h-5" />
+                <div
+                    className="relative flex items-center bg-background/80 backdrop-blur-xl border border-border/50 rounded-2xl shadow-lg ring-1 ring-white/10 group-focus-within:ring-accent/50 transition-all cursor-text z-10"
+                    onClick={() => inputRef.current?.focus()}
+                >
+                    <Search className="ml-4 text-muted-foreground w-5 h-5 cursor-text" onClick={() => inputRef.current?.focus()} />
                     <Input
+                        ref={inputRef}
                         value={query}
                         onChange={(e) => {
                             setQuery(e.target.value);
@@ -130,7 +136,10 @@ export function GlobalSearchBar({
                             {results.map((result) => (
                                 <div
                                     key={result.id + result.type}
-                                    onClick={() => handleResultClick(result)}
+                                    onMouseDown={(e) => {
+                                        e.preventDefault(); // Prevent input blur
+                                        handleResultClick(result);
+                                    }}
                                     className="group px-4 py-3 hover:bg-accent/5 cursor-pointer transition-colors flex items-start gap-4 border-b border-border/5 last:border-0"
                                 >
                                     <div className={cn(

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { MaintenancePage } from './MaintenancePage';
+import { usePathname } from 'next/navigation';
 
 interface ServiceStatusGateProps {
     children: React.ReactNode;
@@ -10,7 +11,9 @@ interface ServiceStatusGateProps {
 
 export const ServiceStatusGate = ({ children, onStatusChange }: ServiceStatusGateProps) => {
     const [isOnline, setIsOnline] = useState<boolean | null>(null);
+    const [maintenanceMessage, setMaintenanceMessage] = useState<string | undefined>(undefined);
     const [isChecking, setIsChecking] = useState(true);
+    const pathname = usePathname();
 
     const checkStatus = useCallback(async () => {
         setIsChecking(true);
@@ -32,8 +35,15 @@ export const ServiceStatusGate = ({ children, onStatusChange }: ServiceStatusGat
                 setIsOnline(true);
                 onStatusChange?.(true);
             } else {
-                // Even if degraded (e.g. 503), if we get a response it's better than nothing
-                // But for health check specifically, if it's not ok, maybe it's down
+                // If 503, try to parse message
+                if (response.status === 503) {
+                    try {
+                        const data = await response.json();
+                        if (data.maintenance && data.message) {
+                            setMaintenanceMessage(data.message);
+                        }
+                    } catch (e) { }
+                }
                 setIsOnline(response.ok);
                 onStatusChange?.(response.ok);
             }
@@ -50,8 +60,11 @@ export const ServiceStatusGate = ({ children, onStatusChange }: ServiceStatusGat
         checkStatus();
     }, [checkStatus]);
 
-    if (isOnline === false) {
-        return <MaintenancePage onRetry={checkStatus} />;
+    // Check if current path is exempt from maintenance screen
+    const isExempt = pathname?.startsWith('/admin') || pathname?.startsWith('/login') || pathname?.startsWith('/auth');
+
+    if (isOnline === false && !isExempt) {
+        return <MaintenancePage onRetry={checkStatus} message={maintenanceMessage} />;
     }
 
     return <>{children}</>;

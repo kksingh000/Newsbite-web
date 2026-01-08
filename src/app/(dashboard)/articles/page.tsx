@@ -87,7 +87,7 @@ export default function ArticlesPage() {
                 className="w-full"
               />
             </div>
-            <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-hide">
+            <div className="flex items-center gap-2 flex-wrap pb-2">
               <button
                 onClick={() => handleCategoryChange('')}
                 className={cn(
