@@ -52,7 +52,7 @@ export default function Error({
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
                     <Button
                         onClick={() => reset()}
-                        className="h-14 px-10 rounded-2xl bg-primary text-primary-foreground hover:bg-primary/90 font-black uppercase tracking-widest text-xs gap-3 shadow-xl shadow-primary/20 w-full sm:w-auto"
+                        className="h-14 px-10  rounded-2xl bg-primary text-primary-foreground hover:bg-primary/90 font-black uppercase tracking-widest text-xs gap-3 shadow-xl shadow-primary/20 w-full sm:w-auto"
                     >
                         <RotateCw size={16} />
                         Attempt Recovery
@@ -75,7 +75,7 @@ export default function Error({
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 1 }}
-                className="absolute bottom-12 text-center"
+                className="absolute bottom-12  text-center"
             >
                 <div className="flex items-center gap-2 text-xs font-bold text-muted-foreground bg-muted/50 px-4 py-2 rounded-full border border-border/50">
                     <AlertCircle size={14} className="text-destructive" />
