@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Search, Bell, User, Settings as SettingsIcon, Menu, PanelLeftClose, PanelLeft } from "lucide-react";
 
 import { GlobalSearchBar } from "@/components/dashboard/GlobalSearchBar";
@@ -32,11 +33,33 @@ export default function Header({
 }: HeaderProps) {
   const { user } = useAuthContext();
   const router = useRouter();
+  const [showMobileSearch, setShowMobileSearch] = useState(false);
 
   return (
     <header className="h-20 bg-background/80 backdrop-blur-xl border-b border-border/50 px-4 md:px-8 flex items-center justify-between sticky top-0 z-40 transition-all duration-300">
+      {/* Mobile Search Overlay */}
+      {showMobileSearch && (
+        <div className="absolute inset-x-0 inset-y-0 bg-background z-50 px-4 flex items-center gap-2 md:hidden animate-in slide-in-from-top duration-300">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setShowMobileSearch(false)}
+            className="shrink-0 rounded-xl"
+          >
+            <PanelLeftClose size={20} className="rotate-180 text-muted-foreground" />
+          </Button>
+          <div className="flex-1">
+            <GlobalSearchBar
+              mode="admin"
+              placeholder="Search admin portal..."
+              className="w-full h-11"
+              autoFocus={true}
+            />
+          </div>
+        </div>
+      )}
       {/* Left Section: Toggles & Logo (Logo on Mobile) */}
-      <div className="flex items-center gap-4">
+      <div className={cn("flex items-center gap-4 transition-opacity", showMobileSearch ? "opacity-0 invisible md:opacity-100 md:visible" : "opacity-100 visible")}>
         {/* Mobile Menu Toggle */}
         <Button
           variant="ghost"
@@ -78,8 +101,18 @@ export default function Header({
       </div>
 
       {/* Right Actions */}
-      <div className="flex items-center gap-2 md:gap-6">
+      <div className={cn("flex items-center gap-2 md:gap-6 transition-opacity", showMobileSearch ? "opacity-0 invisible md:opacity-100 md:visible" : "opacity-100 visible")}>
         <div className="flex items-center gap-1 md:gap-2">
+          {/* Mobile Search Toggle */}
+          <Button
+            variant="ghost"
+            size="icon"
+            className="md:hidden h-10 w-10 rounded-xl hover:bg-muted text-muted-foreground hover:text-foreground"
+            onClick={() => setShowMobileSearch(true)}
+          >
+            <Search size={20} />
+          </Button>
+
           <NotificationPopover />
 
           <Button
