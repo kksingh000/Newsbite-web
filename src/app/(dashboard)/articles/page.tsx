@@ -65,8 +65,8 @@ export default function ArticlesPage() {
     <main className="min-h-screen bg-background pb-32 overflow-x-hidden">
       {/* Editorial Header */}
       <LayoutSection className="pt-32 md:pt-40 pb-12">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-10 border-b border-border/40 pb-16">
-          <div className="max-w-2xl space-y-6">
+        <div className="flex flex-col gap-12 border-b border-border/40 pb-16">
+          <div className="max-w-3xl space-y-6">
             <div className="flex items-center gap-4">
               <div className="w-12 h-[2px] bg-accent" />
               <span className="text-[10px] font-black uppercase tracking-[0.4em] text-accent">Editorial Bureau</span>
@@ -79,8 +79,8 @@ export default function ArticlesPage() {
             </p>
           </div>
 
-          <div className="flex flex-col gap-6 w-full md:w-auto">
-            <div className="relative group w-full md:w-96">
+          <div className="flex flex-col gap-6 w-full">
+            <div className="relative group w-full max-w-xl">
               <GlobalSearchBar
                 mode="articles"
                 placeholder="SEARCH ARCHIVE..."
