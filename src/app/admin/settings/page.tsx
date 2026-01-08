@@ -93,6 +93,8 @@ export default function ControlCenterPage() {
     const [systemStatus, setSystemStatus] = useState<SystemStatus | null>(null);
     const [cacheStats, setCacheStats] = useState<CacheStats | null>(null);
     const [dbStats, setDbStats] = useState<DatabaseStats | null>(null);
+    const [config, setConfig] = useState<any>(null);
+    const [jobsStatus, setJobsStatus] = useState<any>(null);
     const [loading, setLoading] = useState(true);
     const [autoRefresh, setAutoRefresh] = useState(true);
 
@@ -123,13 +125,33 @@ export default function ControlCenterPage() {
         }
     };
 
+    const fetchConfig = async () => {
+        try {
+            const { data } = await api.get('/system/config');
+            setConfig(data);
+        } catch (error) {
+            console.error('Failed to fetch config');
+        }
+    };
+
+    const fetchJobsStatus = async () => {
+        try {
+            const { data } = await api.get('/system/jobs/status');
+            setJobsStatus(data);
+        } catch (error) {
+            console.error('Failed to fetch jobs status');
+        }
+    };
+
     useEffect(() => {
         const loadData = async () => {
             setLoading(true);
             await Promise.all([
                 fetchSystemStatus(),
                 fetchCacheStats(),
-                fetchDatabaseStats()
+                fetchDatabaseStats(),
+                fetchConfig(),
+                fetchJobsStatus()
             ]);
             setLoading(false);
         };
@@ -170,11 +192,47 @@ export default function ControlCenterPage() {
         }
     };
 
+    const handleUpdateConfig = async (updates: any) => {
+        try {
+            await api.patch('/system/config', updates);
+            toast.success('Configuration updated');
+            fetchConfig();
+        } catch (error) {
+            toast.error('Failed to update configuration');
+        }
+    };
+
+    const handleToggleMaintenance = async () => {
+        if (!config) return;
+        const newState = !config.general.maintenanceMode;
+        try {
+            await api.post('/system/maintenance', {
+                enabled: newState,
+                message: config.general.maintenanceMessage
+            });
+            toast.success(`Maintenance mode ${newState ? 'enabled' : 'disabled'}`);
+            fetchConfig();
+        } catch (error) {
+            toast.error('Failed to toggle maintenance mode');
+        }
+    };
+
+    const handleRetryJobs = async (jobId?: string) => {
+        try {
+            await api.post('/system/jobs/retry', { jobId });
+            toast.success('Retry signal sent');
+            fetchJobsStatus();
+        } catch (error) {
+            toast.error('Failed to retry jobs');
+        }
+    };
+
     const getStatusColor = (status: string) => {
         switch (status) {
             case 'healthy':
             case 'operational':
             case 'connected':
+            case 'running':
             case 'running':
                 return 'text-green-500 bg-green-500/10 border-green-500/20';
             case 'degraded':
@@ -294,6 +352,8 @@ export default function ControlCenterPage() {
                         status={systemStatus}
                         onClearCache={handleClearCache}
                         onOptimizeDB={handleOptimizeDatabase}
+                        onToggleMaintenance={handleToggleMaintenance}
+                        onRetryJobs={handleRetryJobs}
                         formatUptime={formatUptime}
                         getStatusColor={getStatusColor}
                         getStatusIcon={getStatusIcon}
@@ -327,7 +387,7 @@ export default function ControlCenterPage() {
 }
 
 // Overview Section Component
-function OverviewSection({ status, onClearCache, onOptimizeDB, formatUptime, getStatusColor, getStatusIcon }: any) {
+function OverviewSection({ status, onClearCache, onOptimizeDB, onToggleMaintenance, onRetryJobs, formatUptime, getStatusColor, getStatusIcon }: any) {
     return (
         <motion.div
             key="overview"
@@ -431,6 +491,7 @@ function OverviewSection({ status, onClearCache, onOptimizeDB, formatUptime, get
                         </Button>
                         <Button
                             variant="outline"
+                            onClick={() => onRetryJobs()}
                             className="h-20 rounded-2xl flex-col gap-2 hover:border-accent/50"
                         >
                             <RefreshCw size={20} />
@@ -438,6 +499,7 @@ function OverviewSection({ status, onClearCache, onOptimizeDB, formatUptime, get
                         </Button>
                         <Button
                             variant="outline"
+                            onClick={onToggleMaintenance}
                             className="h-20 rounded-2xl flex-col gap-2 hover:border-destructive/50 text-destructive"
                         >
                             <Power size={20} />
