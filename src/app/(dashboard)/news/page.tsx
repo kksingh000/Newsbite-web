@@ -43,7 +43,7 @@ export default function NewsPage() {
   return (
     <main className="min-h-screen bg-background pb-32 overflow-x-hidden">
       {/* Hero Section */}
-      <LayoutSection className="pt-32 md:pt-40 pb-12">
+      <LayoutSection className="pt-24 md:pt-32 pb-12">
         <HeroSection />
       </LayoutSection>
 

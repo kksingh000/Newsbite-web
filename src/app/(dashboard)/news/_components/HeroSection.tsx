@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Clock, Share2, Plus, ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
+import { toast } from 'sonner';
 
 interface NewsItem {
   id: string;
@@ -39,6 +40,37 @@ export default function HeroSection() {
     setDirection(newDirection);
     setCurrentIndex((prev) => (prev + newDirection + (news.length === 0 ? 1 : news.length)) % (news.length === 0 ? 1 : news.length));
   }, [news.length]);
+
+  const handleShare = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const url = `${window.location.origin}/news/${current.id}`;
+
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: current.title,
+          text: current.content.substring(0, 100) + '...',
+          url: url,
+        });
+      } catch (err) {
+        if ((err as Error).name !== 'AbortError') {
+          toast.error('Could not share dispatch');
+        }
+      }
+    } else {
+      try {
+        await navigator.clipboard.writeText(url);
+        toast.success('Link copied to clipboard', {
+          description: 'Share it with your network.',
+          className: "bg-background border-border rounded-xl font-bold"
+        });
+      } catch (err) {
+        toast.error('Failed to copy link');
+      }
+    }
+  };
 
   useEffect(() => {
     if (news.length > 0) {
@@ -89,7 +121,7 @@ export default function HeroSection() {
   };
 
   return (
-    <div className="relative h-[650px] md:h-[700px] w-full overflow-hidden rounded-[2.5rem] bg-zinc-950 shadow-2xl border border-white/10 group">
+    <div className="relative h-[450px] md:h-[550px] lg:h-[600px] w-full overflow-hidden rounded-[2.5rem] bg-zinc-950 shadow-2xl border border-white/10 group">
       {/* Background Image & Overlays */}
       <AnimatePresence initial={false} custom={direction} mode="wait">
         <motion.div
@@ -138,7 +170,7 @@ export default function HeroSection() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.4 }}
               >
-                <h1 className="text-4xl md:text-6xl lg:text-7xl font-serif font-black text-white leading-[1.05] tracking-tight drop-shadow-xl">
+                <h1 className="text-3xl md:text-5xl lg:text-6xl font-serif font-black text-white leading-[1.1] tracking-tight drop-shadow-xl text-balance">
                   {current.title}
                 </h1>
               </motion.div>
@@ -169,12 +201,10 @@ export default function HeroSection() {
                 </Button>
 
                 <button
-                  onClick={() => {
-                    window.navigator.clipboard.writeText(`${window.location.origin}/news/${current.id}`);
-                  }}
+                  onClick={handleShare}
                   className="flex items-center gap-3 text-white/50 hover:text-white transition-all group/share"
                 >
-                  <div className="w-12 h-12 rounded-sm bg-white/5 flex items-center justify-center border border-white/10 group-hover/share:bg-white/10 group-hover/share:scale-105 transition-all">
+                  <div className="w-10 h-10 md:w-12 md:h-12 rounded-sm bg-white/5 flex items-center justify-center border border-white/10 group-hover/share:bg-white/10 group-hover/share:scale-105 transition-all">
                     <Share2 size={18} />
                   </div>
                   <span className="text-[10px] font-black uppercase tracking-widest hidden sm:block">Share Dispatch</span>
