@@ -121,10 +121,7 @@ const Navbar: React.FC<NavbarProps> = ({ categories }) => {
           {/* Right Block: Auto-Scrolling Categories (Desktop) & Actions */}
           <div className="flex-1 flex items-center justify-end gap-1 lg:gap-4 min-w-0">
             {/* Desktop Only: Infinite Marquee Categories (Maximized space on right) */}
-            <div className="hidden lg:flex flex-1 min-w-0 items-center overflow-hidden relative mx-4 h-full">
-              {/* Fade Masks for smooth entry/exit */}
-              <div className="absolute inset-y-0 left-0 w-12 bg-gradient-to-r from-background via-background/80 to-transparent z-10" />
-              <div className="absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-background via-background/80 to-transparent z-10" />
+            <div className="hidden lg:flex flex-1 min-w-0 items-center overflow-hidden relative mx-4 h-full [mask-image:linear-gradient(to_right,transparent,black_5%,black_95%,transparent)]">
 
               <div className="flex items-center gap-6 animate-marquee whitespace-nowrap">
                 {/* Double the categories for seamless looping 0% -> -50% */}
@@ -224,12 +221,9 @@ const Navbar: React.FC<NavbarProps> = ({ categories }) => {
             <TrendingUp size={12} className="text-accent" />
             <span className="text-[9px] font-black uppercase tracking-widest text-foreground">Trending:</span>
           </div>
-          <div className="flex-1 relative flex items-center overflow-hidden">
-            {/* Fade masks for the sub-bar */}
-            <div className="absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-background/40 to-transparent z-10 lg:hidden" />
-            <div className="absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-background/40 to-transparent z-10 lg:hidden" />
+          <div className="flex-1 relative flex items-center overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_5%,black_95%,transparent)]">
 
-            <div className="flex items-center gap-4 lg:gap-8 overflow-x-auto no-scrollbar scroll-smooth flex-1 mask-fade-right">
+            <div className="flex items-center gap-4 lg:gap-8 overflow-x-auto no-scrollbar scroll-smooth flex-1">
               {[...categories]
                 .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
                 .slice(0, 15)
