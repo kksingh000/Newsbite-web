@@ -2,11 +2,15 @@
 
 import { useState, useEffect } from "react"
 import { Trash2, Edit2, Check, X, Loader2 } from "lucide-react"
+import { cn } from "@/lib/utils"
 
 interface Category {
   id: string
   name: string
   created_at: string
+  _count?: {
+    news: number
+  }
 }
 
 export default function CategoryList() {
@@ -69,7 +73,7 @@ export default function CategoryList() {
       }
 
       const updatedCategory = await response.json()
-      setCategories(categories.map((cat) => (cat.id === id ? updatedCategory : cat)))
+      setCategories(categories.map((cat) => (cat.id === id ? { ...updatedCategory, _count: cat._count } : cat)))
       setEditingCategory(null)
       setEditName("")
     } catch (error) {
@@ -134,6 +138,7 @@ export default function CategoryList() {
             <thead>
               <tr className="border-b border-border/10">
                 <th className="px-8 py-5 text-left text-[10px] font-black text-muted-foreground/60 uppercase tracking-[0.2em]">Category Name</th>
+                <th className="px-8 py-5 text-left text-[10px] font-black text-muted-foreground/60 uppercase tracking-[0.2em]">Volume</th>
                 <th className="px-8 py-5 text-left text-[10px] font-black text-muted-foreground/60 uppercase tracking-[0.2em]">Created Date</th>
                 <th className="px-8 py-5 text-right text-[10px] font-black text-muted-foreground/60 uppercase tracking-[0.2em]">Actions</th>
               </tr>
@@ -153,10 +158,24 @@ export default function CategoryList() {
                       />
                     ) : (
                       <div className="flex items-center gap-4">
-                        <div className="h-2 w-2 rounded-full bg-accent shadow-[0_0_10px_rgba(var(--accent),0.5)]"></div>
+                        <div className={cn(
+                          "h-2 w-2 rounded-full",
+                          (category._count?.news || 0) > 0 ? "bg-accent shadow-[0_0_10px_rgba(var(--accent),0.5)]" : "bg-muted-foreground/30"
+                        )}></div>
                         <span className="font-bold text-foreground tracking-tight text-lg">{category.name}</span>
+                        {(category._count?.news || 0) > 0 && (
+                          <span className="px-2 py-0.5 bg-accent/10 text-accent text-[8px] font-black uppercase rounded-full border border-accent/20">Active</span>
+                        )}
                       </div>
                     )}
+                  </td>
+                  <td className="px-8 py-6">
+                    <div className="flex flex-col">
+                      <span className="text-xl font-black text-foreground tracking-tighter">
+                        {category._count?.news || 0}
+                      </span>
+                      <span className="text-[8px] font-bold text-muted-foreground uppercase">Articles Indexed</span>
+                    </div>
                   </td>
                   <td className="px-8 py-6">
                     <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
@@ -199,7 +218,7 @@ export default function CategoryList() {
                         <button
                           onClick={() => handleDelete(category.id)}
                           disabled={isDeleting === category.id}
-                          className="px-4 py-2 bg-destructive/5 hover:bg-destructive hover:text-destructive-foreground text-destructive text-[10px] font-black uppercase tracking-widest rounded-xl transition-all duration-300 transform active:scale-95 flex items-center gap-2 border border-destructive/20 shadow-sm"
+                          className="px-4 py-2 bg-destructive/5 hover:bg-destructive/10 text-destructive text-[10px] font-black uppercase tracking-widest rounded-xl transition-all duration-300 transform active:scale-95 flex items-center gap-2 border border-destructive/20 shadow-sm"
                         >
                           {isDeleting === category.id ? (
                             <Loader2 className="h-3 w-3 animate-spin" />

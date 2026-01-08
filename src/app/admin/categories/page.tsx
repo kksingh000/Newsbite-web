@@ -4,6 +4,7 @@ import { useState, useEffect } from "react"
 import CategoryForm from "./_components/CategoryForm"
 import CategoryList from "./_components/CategoryList"
 import { motion } from 'framer-motion';
+import { cn } from "@/lib/utils"
 import {
   Layers,
   Database,
@@ -45,13 +46,19 @@ export default function CategoriesPage() {
       if (!response.ok) throw new Error("Synchronization failure")
 
       const categories = await response.json()
+
+      // Real Data metrics calculation
+      const activeCount = categories.filter((c: any) => c._count?.news > 0).length
+      const latestUpdate = categories.length > 0
+        ? new Date(Math.max(...categories.map((c: any) => new Date(c.updated_at || c.created_at).getTime())))
+        : null
+
       setMetrics({
         totalCategories: categories.length,
-        lastUpdated:
-          categories.length > 0
-            ? new Date(Math.max(...categories.map((c: any) => new Date(c.created_at).getTime()))).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
-            : "Never",
-        activeCategories: categories.length,
+        lastUpdated: latestUpdate
+          ? latestUpdate.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+          : "Never",
+        activeCategories: activeCount,
       })
     } catch (error) {
       setError(error instanceof Error ? error.message : "Failed to fetch metrics")
@@ -98,9 +105,9 @@ export default function CategoriesPage() {
       {/* Metrics Row */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {[
-          { label: 'Total Index', value: metrics.totalCategories, icon: Hash, desc: 'Root classifications', color: 'text-blue-500' },
-          { label: 'Last Sync', value: metrics.lastUpdated, icon: Clock, desc: 'Last structure change', color: 'text-purple-500' },
-          { label: 'Operational', value: metrics.activeCategories, icon: Activity, desc: 'Live in news stream', color: 'text-green-500' }
+          { label: 'Total Index', value: metrics.totalCategories, icon: Hash, desc: 'Root classifications', color: 'text-primary' },
+          { label: 'Last Sync', value: metrics.lastUpdated, icon: Clock, desc: 'Last structure change', color: 'text-accent' },
+          { label: 'Operational', value: metrics.activeCategories, icon: Activity, desc: 'Live in news stream', color: 'text-green-600 dark:text-green-400' }
         ].map((m, i) => (
           <Card key={i} className="rounded-[2rem] border-border/50 bg-card/50 backdrop-blur-md overflow-hidden relative group hover:border-accent/30 transition-all duration-500 shadow-sm">
             <CardContent className="p-8 flex items-center justify-between">
@@ -160,8 +167,4 @@ export default function CategoriesPage() {
       </div>
     </motion.div>
   )
-}
-
-function cn(...classes: any[]) {
-  return classes.filter(Boolean).join(' ');
 }
