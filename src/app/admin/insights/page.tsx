@@ -7,11 +7,12 @@ import {
   Layers,
   FileText,
   TrendingUp,
-  Calendar,
-  Eye,
-  CheckCircle2,
+  TrendingDown,
+  Minus,
   Activity,
-  LineChart as LineChartIcon
+  LineChart as LineChartIcon,
+  BarChart3,
+  Zap
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import {
@@ -25,6 +26,8 @@ import { Button } from '@/components/ui/button';
 import { Badge } from "@/components/ui/badge";
 import dynamic from 'next/dynamic';
 import { ChartData } from 'chart.js';
+import { api } from '@/lib/api';
+import { toast } from 'sonner';
 
 // Lazy load the chart component
 const InsightsChart = dynamic(() => import('./_components/InsightsChart'), {
@@ -37,11 +40,23 @@ interface TimeFrame {
   value: 'day' | 'week' | 'month';
 }
 
-interface InsightStats {
-  news: { total: number; published: number; views: number; };
-  articles: { total: number; published: number; views: number; };
-  polls: { total: number; active: number; totalVotes: number; };
-  categories: { total: number; mostUsed: string; };
+interface AnalyticsData {
+  stats: {
+    news: { total: number; published: number; growth: number; };
+    articles: { total: number; published: number; growth: number; };
+    polls: { total: number; active: number; totalVotes: number; growth: number; };
+    categories: { total: number; mostUsed: string; };
+  };
+  timeSeries: {
+    labels: string[];
+    news: number[];
+    articles: number[];
+  };
+  metrics: {
+    contentThroughput: number;
+    publishRate: number;
+    pollEngagement: number;
+  };
 }
 
 const timeFrames: TimeFrame[] = [
@@ -51,13 +66,8 @@ const timeFrames: TimeFrame[] = [
 ];
 
 const AdminInsights = () => {
-  const [selectedTimeFrame, setSelectedTimeFrame] = useState<TimeFrame>(timeFrames[0]);
-  const [stats, setStats] = useState<InsightStats>({
-    news: { total: 0, published: 0, views: 0 },
-    articles: { total: 0, published: 0, views: 0 },
-    polls: { total: 0, active: 0, totalVotes: 0 },
-    categories: { total: 0, mostUsed: '' },
-  });
+  const [selectedTimeFrame, setSelectedTimeFrame] = useState<TimeFrame>(timeFrames[1]); // Default to week
+  const [data, setData] = useState<AnalyticsData | null>(null);
   const [trendData, setTrendData] = useState<ChartData<'line'>>({
     labels: [],
     datasets: [],
@@ -71,82 +81,46 @@ const AdminInsights = () => {
         setLoading(true);
         setError(null);
 
-        const [newsRes, articlesRes, pollsRes, categoriesRes] = await Promise.all([
-          fetch(`/api/news?timeframe=${selectedTimeFrame.value}`),
-          fetch(`/api/articles?timeframe=${selectedTimeFrame.value}`),
-          fetch(`/api/polls?timeframe=${selectedTimeFrame.value}`),
-          fetch(`/api/categories?timeframe=${selectedTimeFrame.value}`),
-        ]);
+        const response = await api.get(`/analytics/insights?timeframe=${selectedTimeFrame.value}`);
+        const analyticsData: AnalyticsData = response.data;
 
-        if (!newsRes.ok || !articlesRes.ok || !pollsRes.ok || !categoriesRes.ok) {
-          throw new Error('Analytics synchronization failed');
-        }
+        setData(analyticsData);
 
-        const [newsData, articlesData, pollsData, categoriesData] = await Promise.all([
-          newsRes.json(),
-          articlesRes.json(),
-          pollsRes.json(),
-          categoriesRes.json(),
-        ]);
-
-        const news = Array.isArray(newsData) ? newsData : (newsData.data || []);
-        const articles = Array.isArray(articlesData) ? articlesData : (articlesData.data || articlesData.articles || []);
-        const polls = Array.isArray(pollsData) ? pollsData : (pollsData.data || []);
-        const categories = Array.isArray(categoriesData) ? categoriesData : (categoriesData.data || []);
-
-        setStats({
-          news: {
-            total: news.length,
-            published: news.filter((item: any) => item.is_published).length,
-            views: news.reduce((sum: number, item: any) => sum + (item.views || 0), 0),
-          },
-          articles: {
-            total: articles.length,
-            published: articles.filter((item: any) => item.status === 'publish').length,
-            views: articles.reduce((sum: number, item: any) => sum + (item.views || 0), 0),
-          },
-          polls: {
-            total: polls.length,
-            active: polls.filter((poll: any) => poll.is_active).length,
-            totalVotes: polls.reduce((sum: number, poll: any) => sum + (poll.total_votes || 0), 0),
-          },
-          categories: {
-            total: categories.length,
-            mostUsed: getMostUsedCategory(categories),
-          },
-        });
-
-        const trendLabels = generateTimeLabels(selectedTimeFrame.value);
+        // Transform data for chart
         setTrendData({
-          labels: trendLabels,
+          labels: analyticsData.timeSeries.labels,
           datasets: [
             {
               label: 'Editorial Articles',
-              data: generateTrendData(articles, trendLabels),
+              data: analyticsData.timeSeries.articles,
               borderColor: '#e11d48',
               backgroundColor: 'rgba(225, 29, 72, 0.1)',
               tension: 0.4,
               borderWidth: 3,
               pointStyle: 'circle',
-              pointRadius: 4,
+              pointRadius: 5,
+              pointHoverRadius: 7,
               fill: true,
             },
             {
               label: 'News Updates',
-              data: generateTrendData(news, trendLabels),
+              data: analyticsData.timeSeries.news,
               borderColor: '#0f172a',
               backgroundColor: 'rgba(15, 23, 42, 0.05)',
               tension: 0.4,
               borderWidth: 3,
               pointStyle: 'circle',
-              pointRadius: 4,
+              pointRadius: 5,
+              pointHoverRadius: 7,
               fill: true,
             }
           ],
         });
 
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Telemetry failure');
+      } catch (err: any) {
+        const errorMsg = err.response?.data?.error || err.message || 'Failed to load analytics';
+        setError(errorMsg);
+        toast.error(errorMsg);
       } finally {
         setLoading(false);
       }
@@ -155,23 +129,16 @@ const AdminInsights = () => {
     fetchInsightsData();
   }, [selectedTimeFrame]);
 
-  const getMostUsedCategory = (categories: any[]): string => {
-    if (!categories.length) return 'N/A';
-    const counts = categories.reduce((acc: any, c: any) => { acc[c.name] = (acc[c.name] || 0) + 1; return acc; }, {});
-    return Object.entries(counts).sort(([, a]: any, [, b]: any) => b - a)[0][0] as string;
+  const getGrowthIcon = (growth: number) => {
+    if (growth > 0) return <TrendingUp size={14} className="text-green-500" />;
+    if (growth < 0) return <TrendingDown size={14} className="text-red-500" />;
+    return <Minus size={14} className="text-muted-foreground" />;
   };
 
-  const generateTimeLabels = (timeFrame: string): string[] => {
-    const labels: string[] = [];
-    const now = new Date();
-    if (timeFrame === 'day') { for (let i = 0; i < 24; i += 2) labels.push(`${i}:00`); }
-    else if (timeFrame === 'week') { for (let i = 6; i >= 0; i--) { const d = new Date(now); d.setDate(d.getDate() - i); labels.push(d.toLocaleDateString('en-US', { weekday: 'short' })); } }
-    else { for (let i = 4; i >= 0; i--) { const d = new Date(now); d.setDate(d.getDate() - i * 6); labels.push(d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })); } }
-    return labels;
-  };
-
-  const generateTrendData = (data: any[], labels: string[]): number[] => {
-    return labels.map(() => Math.floor(Math.random() * 10) + 2); // Mock for visual polish as real data might be sparse
+  const getGrowthColor = (growth: number) => {
+    if (growth > 0) return 'text-green-500 border-green-500/20 bg-green-500/10';
+    if (growth < 0) return 'text-red-500 border-red-500/20 bg-red-500/10';
+    return 'text-muted-foreground border-border/20 bg-muted/10';
   };
 
   if (loading) {
@@ -179,6 +146,23 @@ const AdminInsights = () => {
       <div className="flex flex-col items-center justify-center min-h-[60vh] gap-6">
         <div className="w-16 h-16 rounded-[2rem] border-4 border-accent border-t-transparent animate-spin" />
         <p className="font-bold text-muted-foreground animate-pulse uppercase tracking-[0.2em] text-xs">Aggregating Insights</p>
+      </div>
+    );
+  }
+
+  if (error || !data) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[60vh] gap-6">
+        <div className="w-20 h-20 rounded-full bg-destructive/10 flex items-center justify-center">
+          <Activity size={40} className="text-destructive" />
+        </div>
+        <div className="text-center">
+          <h3 className="text-2xl font-black tracking-tighter mb-2">Analytics Unavailable</h3>
+          <p className="text-muted-foreground mb-6">{error || 'Failed to load insights'}</p>
+          <Button onClick={() => window.location.reload()} className="rounded-2xl">
+            Retry
+          </Button>
+        </div>
       </div>
     );
   }
@@ -218,10 +202,38 @@ const AdminInsights = () => {
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {[
-          { label: 'Broadcasts', value: stats.news.total, sub: `${stats.news.published} LIVE`, icon: Newspaper, color: 'text-blue-500' },
-          { label: 'Manuscripts', value: stats.articles.total, sub: `${stats.articles.views} VIEWS`, icon: FileText, color: 'text-rose-500' },
-          { label: 'Engagement', value: stats.polls.totalVotes, sub: `${stats.polls.active} POLLS`, icon: Vote, color: 'text-purple-500' },
-          { label: 'Taxonomy', value: stats.categories.total, sub: stats.categories.mostUsed, icon: Layers, color: 'text-amber-500' },
+          {
+            label: 'Broadcasts',
+            value: data.stats.news.total,
+            sub: `${data.stats.news.published} LIVE`,
+            icon: Newspaper,
+            color: 'text-blue-500',
+            growth: data.stats.news.growth
+          },
+          {
+            label: 'Manuscripts',
+            value: data.stats.articles.total,
+            sub: `${data.stats.articles.published} PUBLISHED`,
+            icon: FileText,
+            color: 'text-rose-500',
+            growth: data.stats.articles.growth
+          },
+          {
+            label: 'Engagement',
+            value: data.stats.polls.totalVotes,
+            sub: `${data.stats.polls.active} ACTIVE POLLS`,
+            icon: Vote,
+            color: 'text-purple-500',
+            growth: data.stats.polls.growth
+          },
+          {
+            label: 'Taxonomy',
+            value: data.stats.categories.total,
+            sub: data.stats.categories.mostUsed,
+            icon: Layers,
+            color: 'text-amber-500',
+            growth: 0
+          },
         ].map((s, i) => (
           <Card key={i} className="rounded-[2rem] border-border/50 bg-card/50 backdrop-blur-md overflow-hidden hover:border-accent/30 transition-all duration-500 group shadow-sm">
             <CardContent className="p-8">
@@ -229,10 +241,13 @@ const AdminInsights = () => {
                 <div className={cn("p-3 rounded-2xl bg-muted group-hover:bg-accent/10 group-hover:text-accent transition-colors", s.color)}>
                   <s.icon size={20} />
                 </div>
-                <Badge variant="outline" className="text-[10px] font-black tracking-widest uppercase border-border/50">+{Math.floor(Math.random() * 20)}%</Badge>
+                <Badge variant="outline" className={cn("text-[10px] font-black tracking-widest uppercase border flex items-center gap-1", getGrowthColor(s.growth))}>
+                  {getGrowthIcon(s.growth)}
+                  {s.growth > 0 ? '+' : ''}{s.growth}%
+                </Badge>
               </div>
               <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground mb-1">{s.label}</p>
-              <h3 className="text-3xl font-black tracking-tighter text-foreground">{s.value}</h3>
+              <h3 className="text-3xl font-black tracking-tighter text-foreground">{s.value.toLocaleString()}</h3>
               <p className="text-[10px] font-bold text-accent uppercase tracking-widest mt-2">{s.sub}</p>
             </CardContent>
           </Card>
@@ -261,25 +276,31 @@ const AdminInsights = () => {
         <div className="space-y-6">
           <Card className="rounded-[2rem] border-border/50 bg-card/50 backdrop-blur-md shadow-sm">
             <CardHeader className="p-6">
-              <CardTitle className="text-sm font-black uppercase tracking-widest text-muted-foreground">Pulse Diagnostics</CardTitle>
+              <CardTitle className="text-sm font-black uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+                <BarChart3 size={16} />
+                Performance Metrics
+              </CardTitle>
             </CardHeader>
             <CardContent className="px-6 pb-6 space-y-6">
               {[
-                { label: 'Editorial Throughput', val: 88, color: 'bg-rose-500' },
-                { label: 'Audience Retention', val: 74, color: 'bg-accent' },
-                { label: 'System Latency', val: 12, color: 'bg-green-500' },
-              ].map((diag, i) => (
+                { label: 'Content Throughput', val: data.metrics.contentThroughput, color: 'bg-rose-500', desc: 'Recent vs Total' },
+                { label: 'Publish Rate', val: data.metrics.publishRate, color: 'bg-accent', desc: 'Published vs Draft' },
+                { label: 'Poll Engagement', val: data.metrics.pollEngagement, color: 'bg-green-500', desc: 'Votes per Poll' },
+              ].map((metric, i) => (
                 <div key={i} className="space-y-2">
                   <div className="flex justify-between items-center text-[10px] font-black uppercase tracking-widest">
-                    <span>{diag.label}</span>
-                    <span>{diag.val}%</span>
+                    <div>
+                      <span className="block">{metric.label}</span>
+                      <span className="text-muted-foreground font-medium">{metric.desc}</span>
+                    </div>
+                    <span className="text-lg font-black">{metric.val}%</span>
                   </div>
                   <div className="h-2 w-full bg-muted rounded-full overflow-hidden">
                     <motion.div
                       initial={{ width: 0 }}
-                      animate={{ width: `${diag.val}%` }}
+                      animate={{ width: `${metric.val}%` }}
                       transition={{ duration: 1, delay: 0.5 + i * 0.1 }}
-                      className={cn("h-full rounded-full", diag.color)}
+                      className={cn("h-full rounded-full", metric.color)}
                     />
                   </div>
                 </div>
@@ -287,11 +308,25 @@ const AdminInsights = () => {
             </CardContent>
           </Card>
 
-          <div className="p-8 rounded-[2rem] bg-accent text-accent-foreground shadow-xl shadow-accent/20 relative overflow-hidden group">
+          <div className="p-8 rounded-[2rem] bg-gradient-to-br from-accent to-accent/80 text-accent-foreground shadow-xl shadow-accent/20 relative overflow-hidden group">
             <div className="relative z-10">
-              <h4 className="text-xl font-black tracking-tighter mb-2">Automated Optimization</h4>
-              <p className="text-xs font-bold opacity-80 leading-relaxed mb-6">Our AI engine has identified 3 categories that could benefit from fresh broadcast content today.</p>
-              <Button className="w-full bg-background text-foreground hover:bg-background/90 font-black uppercase tracking-widest text-[10px] rounded-xl">View Suggestions</Button>
+              <div className="flex items-center gap-2 mb-3">
+                <Zap size={20} className="animate-pulse" />
+                <h4 className="text-xl font-black tracking-tighter">Real-Time Data</h4>
+              </div>
+              <p className="text-xs font-bold opacity-90 leading-relaxed mb-6">
+                All metrics are calculated from live database queries and updated every 5 minutes for optimal performance.
+              </p>
+              <div className="grid grid-cols-2 gap-3 text-xs font-bold">
+                <div className="bg-white/10 rounded-xl p-3 backdrop-blur-sm">
+                  <div className="text-[10px] opacity-80 uppercase tracking-widest mb-1">Cache TTL</div>
+                  <div className="text-lg font-black">5 min</div>
+                </div>
+                <div className="bg-white/10 rounded-xl p-3 backdrop-blur-sm">
+                  <div className="text-[10px] opacity-80 uppercase tracking-widest mb-1">Data Points</div>
+                  <div className="text-lg font-black">{data.timeSeries.labels.length}</div>
+                </div>
+              </div>
             </div>
             <Activity className="absolute bottom-[-20%] right-[-10%] w-32 h-32 opacity-10 group-hover:scale-110 transition-transform duration-700" />
           </div>
