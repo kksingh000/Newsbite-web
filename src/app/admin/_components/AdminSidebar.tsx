@@ -12,7 +12,9 @@ import {
   ChevronRight,
   Megaphone,
   Flag,
-  Rss
+  Rss,
+  User,
+  NewspaperIcon
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -23,15 +25,15 @@ import { cn } from "@/lib/utils";
 const navItems = [
   { name: "Overview", href: "/admin", icon: LayoutDashboard },
   { name: "Get News/Articles", href: "/admin/news-review", icon: Rss },
-  { name: "Drafts", href: "/admin/drafts", icon: FileText },
+  { name: "Drafts", href: "/admin/drafts", icon: Newspaper },
+  { name: "News", href: "/admin/news", icon: FileText },
   { name: "Articles", href: "/admin/article", icon: FileText },
-  { name: "News", href: "/admin/news", icon: Newspaper },
   { name: "Categories", href: "/admin/categories", icon: Layers },
   { name: "Polls", href: "/admin/polls", icon: Vote },
   { name: "Reports", href: "/admin/reports", icon: Flag },
   { name: "Insights", href: "/admin/insights", icon: TrendingUp },
   { name: "Advertisements", href: "/admin/ads", icon: Megaphone },
-  { name: "Profiles", href: "/admin/profile", icon: FileText },
+  { name: "Profiles", href: "/admin/profile", icon: User },
 ];
 
 interface SidebarProps {
@@ -46,6 +48,10 @@ export function AdminSidebar({ isCollapsed, setIsCollapsed, isOpen, setIsOpen }:
   const router = useRouter();
   const { logout } = useAuthContext();
 
+  // effectiveCollapsed is only true if sidebar is collapsed AND we're on desktop (lg: screens)
+  // because isOpen is only true on mobile when the sidebar is toggled.
+  const effectiveCollapsed = isCollapsed && !isOpen;
+
   const handleLogout = async () => {
     await logout();
     router.push("/login");
@@ -54,33 +60,33 @@ export function AdminSidebar({ isCollapsed, setIsCollapsed, isOpen, setIsOpen }:
   return (
     <aside className={cn(
       "fixed inset-y-0 left-0 z-[60] flex flex-col bg-sidebar border-r border-sidebar-border transition-all duration-500 ease-in-out lg:static lg:translate-x-0 overflow-hidden",
-      isCollapsed ? "lg:w-24 w-80" : "w-80",
+      effectiveCollapsed ? "lg:w-24 w-80" : "w-80",
       isOpen ? "translate-x-0" : "-translate-x-full"
     )}>
       {/* Header - Brand Identity */}
       <div className={cn(
         "p-6 flex items-center border-b border-sidebar-border/50",
-        isCollapsed ? "justify-center" : "justify-between"
+        effectiveCollapsed ? "lg:justify-center justify-between" : "justify-between"
       )}>
         <Link href="/" className="flex items-center gap-4 group">
-          <div className="w-11 h-11 bg-primary rounded-2xl flex items-center justify-center transform group-hover:rotate-12 transition-all duration-500 shadow-xl shadow-primary/30">
+          <div className="w-11 h-11 shrink-0 bg-primary rounded-2xl flex items-center justify-center transform group-hover:rotate-12 transition-all duration-500 shadow-xl shadow-primary/30">
             <span className="text-white font-heading font-black text-2xl">N</span>
           </div>
-          {!isCollapsed && (
+          {!effectiveCollapsed && (
             <div className="animate-in fade-in slide-in-from-left-4 duration-500">
               <h1 className="text-xl font-heading font-black tracking-tighter text-sidebar-foreground">
                 NEWS<span className="text-accent">BITE</span>
               </h1>
-              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">Admin Portal</p>
+              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground whitespace-nowrap">Admin Portal</p>
             </div>
           )}
         </Link>
       </div>
 
       {/* Navigation - Premium List */}
-      <nav className="flex-1 overflow-y-auto px-4 py-8 custom-scrollbar space-y-8">
+      <nav className="flex-1 overflow-y-auto overflow-x-hidden px-4 py-8 custom-scrollbar space-y-8">
         <div>
-          {!isCollapsed && (
+          {!effectiveCollapsed && (
             <p className="px-4 text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground/50 mb-6 animate-in fade-in duration-500">
               System Console
             </p>
@@ -94,7 +100,8 @@ export function AdminSidebar({ isCollapsed, setIsCollapsed, isOpen, setIsOpen }:
                   href={item.href}
                   onClick={() => setIsOpen(false)}
                   className={cn(
-                    "flex items-center gap-4 px-4 py-4 rounded-2xl text-sm font-bold transition-all duration-300 group relative",
+                    "flex items-center rounded-2xl text-sm font-bold transition-all duration-300 group relative",
+                    effectiveCollapsed ? "lg:justify-center lg:h-14 lg:w-14 lg:mx-auto gap-4 px-4 py-4" : "gap-4 px-4 py-4",
                     isActive
                       ? "bg-primary text-primary-foreground shadow-2xl shadow-primary/30"
                       : "text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
@@ -104,20 +111,20 @@ export function AdminSidebar({ isCollapsed, setIsCollapsed, isOpen, setIsOpen }:
                     "w-5 h-5 transition-all duration-300 group-hover:scale-110 shrink-0",
                     isActive ? "text-white" : "text-accent"
                   )} />
-                  {!isCollapsed && (
-                    <span className="animate-in fade-in slide-in-from-left-2 duration-300">
+                  {!effectiveCollapsed && (
+                    <span className="animate-in fade-in slide-in-from-left-2 duration-300 truncate">
                       {item.name}
                     </span>
                   )}
-                  {isActive && !isCollapsed && (
+                  {isActive && !effectiveCollapsed && (
                     <div className="absolute right-4 animate-in fade-in zoom-in duration-300">
                       <ChevronRight size={16} className="opacity-50" />
                     </div>
                   )}
 
-                  {/* Tooltip for collapsed state */}
-                  {isCollapsed && (
-                    <div className="absolute left-full ml-4 px-3 py-2 bg-zinc-900 text-white text-[10px] font-black uppercase tracking-widest rounded-lg opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-300 translate-x-2 group-hover:translate-x-0 z-50 whitespace-nowrap border border-white/10 shadow-2xl">
+                  {/* Tooltip for collapsed state desktop only */}
+                  {effectiveCollapsed && (
+                    <div className="absolute left-full ml-4 px-3 py-2 bg-zinc-900 text-white text-[10px] font-black uppercase tracking-widest rounded-lg opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-300 translate-x-2 group-hover:translate-x-0 z-50 whitespace-nowrap border border-white/10 shadow-2xl hidden lg:block">
                       {item.name}
                     </div>
                   )}
@@ -128,7 +135,7 @@ export function AdminSidebar({ isCollapsed, setIsCollapsed, isOpen, setIsOpen }:
         </div>
 
         <div className="pt-8 border-t border-sidebar-border/50">
-          {!isCollapsed && (
+          {!effectiveCollapsed && (
             <p className="px-4 text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground/50 mb-6">
               Administrative
             </p>
@@ -136,35 +143,43 @@ export function AdminSidebar({ isCollapsed, setIsCollapsed, isOpen, setIsOpen }:
           <Link
             href="/admin/settings"
             className={cn(
-              "flex items-center gap-4 px-4 py-4 rounded-2xl text-sm font-bold transition-all duration-300 group relative",
+              "flex items-center rounded-2xl text-sm font-bold transition-all duration-300 group relative",
+              effectiveCollapsed ? "lg:justify-center lg:h-14 lg:w-14 lg:mx-auto gap-4 px-4 py-4" : "gap-4 px-4 py-4",
               pathname === "/admin/settings"
                 ? "bg-primary text-primary-foreground shadow-2xl shadow-primary/30"
                 : "text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
             )}
+            onClick={() => setIsOpen(false)}
           >
             <Settings className="w-5 h-5 text-accent shrink-0" />
-            {!isCollapsed && (
-              <span className="animate-in fade-in duration-300">Control Center</span>
+            {!effectiveCollapsed && (
+              <span className="animate-in fade-in duration-300 truncate">Control Center</span>
+            )}
+            {/* Tooltip for collapsed state desktop only */}
+            {effectiveCollapsed && (
+              <div className="absolute left-full ml-4 px-3 py-2 bg-zinc-900 text-white text-[10px] font-black uppercase tracking-widest rounded-lg opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-300 translate-x-2 group-hover:translate-x-0 z-50 whitespace-nowrap border border-white/10 shadow-2xl hidden lg:block">
+                Settings
+              </div>
             )}
           </Link>
         </div>
       </nav>
 
       {/* Footer - Professional Logout */}
-      <div className="p-6 border-t border-sidebar-border/50 bg-sidebar/50 backdrop-blur-md">
+      <div className="p-4 border-t border-sidebar-border/50 bg-sidebar/50 backdrop-blur-md">
         <Button
           variant="ghost"
           onClick={handleLogout}
           className={cn(
             "w-full flex items-center gap-4 h-14 rounded-2xl text-destructive hover:bg-destructive/10 transition-all duration-300 overflow-hidden",
-            isCollapsed ? "justify-center p-0" : "px-4"
+            effectiveCollapsed ? "lg:justify-center lg:px-0 px-4" : "px-4"
           )}
         >
           <div className="w-10 h-10 shrink-0 rounded-xl bg-destructive/10 flex items-center justify-center text-destructive transition-colors">
             <LogOut size={18} />
           </div>
-          {!isCollapsed && (
-            <span className="font-bold animate-in fade-in duration-300">End Session</span>
+          {!effectiveCollapsed && (
+            <span className="font-bold animate-in fade-in duration-300 truncate">End Session</span>
           )}
         </Button>
       </div>
