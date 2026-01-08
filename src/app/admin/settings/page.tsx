@@ -381,6 +381,20 @@ export default function ControlCenterPage() {
                         onOptimize={handleOptimizeDatabase}
                     />
                 )}
+
+                {activeSection === 'config' && config && (
+                    <ConfigurationSection
+                        config={config}
+                        onUpdate={handleUpdateConfig}
+                    />
+                )}
+
+                {activeSection === 'jobs' && jobsStatus && (
+                    <JobsSection
+                        status={jobsStatus}
+                        onRetry={handleRetryJobs}
+                    />
+                )}
             </AnimatePresence>
         </motion.div>
     );
@@ -704,4 +718,219 @@ function DatabaseSection({ stats, onOptimize }: any) {
 
 function cn(...classes: any[]) {
     return classes.filter(Boolean).join(' ');
+}
+
+function ConfigurationSection({ config, onUpdate }: any) {
+    const [localConfig, setLocalConfig] = useState(config);
+
+    const handleChange = (path: string, value: any) => {
+        const keys = path.split('.');
+        const newConfig = { ...localConfig };
+        let obj = newConfig;
+        for (let i = 0; i < keys.length - 1; i++) {
+            obj = obj[keys[i]];
+        }
+        obj[keys[keys.length - 1]] = value;
+        setLocalConfig(newConfig);
+    };
+
+    const handleSave = () => {
+        onUpdate(localConfig);
+    };
+
+    return (
+        <motion.div
+            key="config"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            className="space-y-6"
+        >
+            <Card className="rounded-[2.5rem] border-border/50 bg-card/50 backdrop-blur-md">
+                <CardHeader className="p-8 border-b border-border/50 flex flex-row items-center justify-between">
+                    <div>
+                        <CardTitle className="text-2xl font-black tracking-tighter">System Configuration</CardTitle>
+                        <CardDescription>Manage global system settings and features</CardDescription>
+                    </div>
+                    <Button onClick={handleSave} className="rounded-xl font-bold gap-2">
+                        <Save size={18} />
+                        Save Changes
+                    </Button>
+                </CardHeader>
+                <CardContent className="p-8 space-y-8">
+                    {/* General Settings */}
+                    <div className="space-y-4">
+                        <h3 className="text-lg font-black tracking-tighter flex items-center gap-2">
+                            <Settings size={20} className="text-accent" />
+                            General Settings
+                        </h3>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                                <Label>Site Name</Label>
+                                <Input
+                                    value={localConfig.general.siteName}
+                                    onChange={(e) => handleChange('general.siteName', e.target.value)}
+                                    className="rounded-xl"
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <Label>Site URL</Label>
+                                <Input
+                                    value={localConfig.general.siteUrl}
+                                    onChange={(e) => handleChange('general.siteUrl', e.target.value)}
+                                    className="rounded-xl"
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Features */}
+                    <div className="space-y-4">
+                        <h3 className="text-lg font-black tracking-tighter flex items-center gap-2">
+                            <Zap size={20} className="text-accent" />
+                            Feature Toggles
+                        </h3>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="flex items-center justify-between p-4 rounded-xl bg-muted/30 border border-border/20">
+                                <Label>Guest Polls</Label>
+                                <Switch
+                                    checked={localConfig.features.guestPolls}
+                                    onCheckedChange={(c) => handleChange('features.guestPolls', c)}
+                                />
+                            </div>
+                            <div className="flex items-center justify-between p-4 rounded-xl bg-muted/30 border border-border/20">
+                                <Label>Auto Archive</Label>
+                                <Switch
+                                    checked={localConfig.features.autoArchive}
+                                    onCheckedChange={(c) => handleChange('features.autoArchive', c)}
+                                />
+                            </div>
+                            <div className="flex items-center justify-between p-4 rounded-xl bg-muted/30 border border-border/20">
+                                <Label>Push Notifications</Label>
+                                <Switch
+                                    checked={localConfig.features.pushNotifications}
+                                    onCheckedChange={(c) => handleChange('features.pushNotifications', c)}
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Services Kill Switches */}
+                    {localConfig.features.services && (
+                        <div className="space-y-4">
+                            <h3 className="text-lg font-black tracking-tighter flex items-center gap-2 text-destructive">
+                                <Power size={20} />
+                                Service Kill Switches
+                            </h3>
+                            <CardDescription className="text-destructive">
+                                WARNING: Disabling these services will stop them instantly.
+                            </CardDescription>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                {Object.entries(localConfig.features.services).map(([service, enabled]: [string, any]) => (
+                                    <div key={service} className="flex items-center justify-between p-4 rounded-xl bg-destructive/10 border border-destructive/20">
+                                        <Label className="uppercase">{service}</Label>
+                                        <Switch
+                                            checked={enabled}
+                                            onCheckedChange={(c) => handleChange(`features.services.${service}`, c)}
+                                            className="data-[state=checked]:bg-destructive"
+                                        />
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Maintenance */}
+                    <div className="space-y-4">
+                        <h3 className="text-lg font-black tracking-tighter flex items-center gap-2 text-destructive">
+                            <AlertCircle size={20} />
+                            Maintenance Mode
+                        </h3>
+                        <div className="p-4 rounded-xl bg-destructive/10 border border-destructive/20 space-y-4">
+                            <div className="flex items-center justify-between">
+                                <Label className="text-destructive font-bold">Maintenance Mode Enabled</Label>
+                                <Switch
+                                    checked={localConfig.general.maintenanceMode}
+                                    onCheckedChange={(c) => handleChange('general.maintenanceMode', c)}
+                                    className="data-[state=checked]:bg-destructive"
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <Label>Maintenance Message</Label>
+                                <Input
+                                    value={localConfig.general.maintenanceMessage || ''}
+                                    onChange={(e) => handleChange('general.maintenanceMessage', e.target.value)}
+                                    className="rounded-xl border-destructive/20"
+                                    placeholder="System is under maintenance..."
+                                />
+                            </div>
+                        </div>
+                    </div>
+                </CardContent>
+            </Card>
+        </motion.div>
+    );
+}
+
+function JobsSection({ status, onRetry }: any) {
+    return (
+        <motion.div
+            key="jobs"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            className="space-y-6"
+        >
+            <Card className="rounded-[2.5rem] border-border/50 bg-card/50 backdrop-blur-md">
+                <CardHeader className="p-8 border-b border-border/50 flex flex-row items-center justify-between">
+                    <div>
+                        <CardTitle className="text-2xl font-black tracking-tighter">Background Jobs</CardTitle>
+                        <CardDescription>Monitor and manage BullMQ queues</CardDescription>
+                    </div>
+                    <Button onClick={() => onRetry()} className="rounded-xl font-bold gap-2" variant="outline">
+                        <RefreshCw size={18} />
+                        Retry All Failed
+                    </Button>
+                </CardHeader>
+                <CardContent className="p-8">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        {status.queues && Object.entries(status.queues).map(([name, queue]: [string, any]) => (
+                            <div key={name} className="p-6 rounded-2xl bg-muted/30 border border-border/20">
+                                <div className="flex items-center justify-between mb-4">
+                                    <h3 className="font-black text-lg capitalize">{name} Queue</h3>
+                                    <Badge variant={queue.failed > 0 ? "destructive" : "outline"} className="font-bold">
+                                        {queue.failed} Failed
+                                    </Badge>
+                                </div>
+                                <div className="grid grid-cols-3 gap-2 text-center">
+                                    <div className="p-3 rounded-xl bg-blue-500/10 text-blue-500">
+                                        <div className="text-2xl font-black">{queue.active}</div>
+                                        <div className="text-[10px] font-bold uppercase">Active</div>
+                                    </div>
+                                    <div className="p-3 rounded-xl bg-amber-500/10 text-amber-500">
+                                        <div className="text-2xl font-black">{queue.waiting}</div>
+                                        <div className="text-[10px] font-bold uppercase">Waiting</div>
+                                    </div>
+                                    <div className="p-3 rounded-xl bg-red-500/10 text-red-500">
+                                        <div className="text-2xl font-black">{queue.failed}</div>
+                                        <div className="text-[10px] font-bold uppercase">Failed</div>
+                                    </div>
+                                </div>
+                                {queue.failed > 0 && (
+                                    <Button
+                                        size="sm"
+                                        variant="ghost"
+                                        className="w-full mt-4 text-xs font-bold"
+                                        onClick={() => onRetry(name)}
+                                    >
+                                        Retry {name} Jobs
+                                    </Button>
+                                )}
+                            </div>
+                        ))}
+                    </div>
+                </CardContent>
+            </Card>
+        </motion.div>
+    );
 }
