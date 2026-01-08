@@ -43,62 +43,52 @@ export default function CategoryForm({ onCategoryAdded }: CategoryFormProps) {
   }
 
   return (
-    <div className="bg-slate-800/50 backdrop-blur border border-slate-700/50 rounded-xl overflow-hidden transition-all duration-300 hover:border-slate-600/50">
-      <div className="px-6 py-5 border-b border-slate-700/30 bg-gradient-to-r from-slate-800/80 to-slate-800/40">
-        <h3 className="text-lg font-semibold text-white">Add New Category</h3>
-        <p className="mt-1 text-sm text-slate-400">Create a new category to organize your content</p>
+    <form onSubmit={handleSubmit} className="space-y-6">
+      {error && (
+        <div className="p-4 bg-destructive/10 border border-destructive/20 rounded-2xl backdrop-blur">
+          <p className="text-sm font-bold text-destructive">{error}</p>
+        </div>
+      )}
+
+      {success && (
+        <div className="p-4 bg-green-500/10 border border-green-500/20 rounded-2xl backdrop-blur">
+          <p className="text-sm font-bold text-green-600 dark:text-green-400">Category created successfully!</p>
+        </div>
+      )}
+
+      <div className="space-y-3">
+        <label htmlFor="name" className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground ml-1">
+          Category Name <span className="text-accent">*</span>
+        </label>
+        <div className="relative group">
+          <input
+            type="text"
+            id="name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            className="w-full px-6 py-4 bg-background border border-border/50 rounded-2xl text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:border-accent/50 focus:ring-4 focus:ring-accent/5 transition-all duration-300 font-medium"
+            placeholder="e.g. Technology, Politics, Sports"
+            required
+          />
+        </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="p-6">
-        {error && (
-          <div className="mb-4 p-4 bg-red-500/10 border border-red-500/30 rounded-lg backdrop-blur">
-            <p className="text-sm text-red-400">{error}</p>
-          </div>
+      <button
+        type="submit"
+        disabled={isSubmitting}
+        className="w-full flex items-center justify-center gap-3 px-6 py-4 bg-accent text-accent-foreground disabled:opacity-50 disabled:cursor-not-allowed font-black uppercase tracking-widest text-xs rounded-2xl transition-all duration-300 shadow-xl shadow-accent/20 hover:shadow-accent/40 active:scale-[0.98]"
+      >
+        {isSubmitting ? (
+          <Loader2 className="h-5 w-5 animate-spin" />
+        ) : (
+          <Plus className="h-5 w-5" />
         )}
+        {isSubmitting ? "Processing..." : "Register Category"}
+      </button>
 
-        {success && (
-          <div className="mb-4 p-4 bg-green-500/10 border border-green-500/30 rounded-lg backdrop-blur">
-            <p className="text-sm text-green-400">Category created successfully!</p>
-          </div>
-        )}
-
-        <div className="space-y-4">
-          <div>
-            <label htmlFor="name" className="block text-sm font-medium text-slate-300 mb-2">
-              Category Name <span className="text-red-400">*</span>
-            </label>
-            <input
-              type="text"
-              id="name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="w-full px-4 py-3 bg-slate-700/50 border border-slate-600/50 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200"
-              placeholder="Enter category name (e.g., Technology, Politics)"
-              required
-            />
-          </div>
-        </div>
-
-        <div className="mt-6">
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 disabled:from-blue-600/50 disabled:to-cyan-600/50 disabled:cursor-not-allowed text-white font-semibold rounded-lg transition-all duration-200 shadow-lg hover:shadow-blue-500/25"
-          >
-            {isSubmitting ? (
-              <>
-                <Loader2 className="h-5 w-5 animate-spin" />
-                Creating...
-              </>
-            ) : (
-              <>
-                <Plus className="h-5 w-5" />
-                Add Category
-              </>
-            )}
-          </button>
-        </div>
-      </form>
-    </div>
+      <p className="text-[10px] font-bold text-muted-foreground/60 text-center uppercase tracking-tighter">
+        Finalize selection to update the global news stream
+      </p>
+    </form>
   )
 }

@@ -145,14 +145,15 @@ export default function CategoriesPage() {
           <Card className="rounded-[2.5rem] border-border/50 overflow-hidden shadow-2xl shadow-accent/5 bg-card/50 backdrop-blur-md">
             <CardHeader className="p-8 border-b border-border/10">
               <div className="flex items-center justify-between">
-                <CardTitle className="text-xl font-black tracking-tighter uppercase tracking-widest text-xs text-muted-foreground">Classified Categories</CardTitle>
-                <Badge className="bg-accent/10 text-accent font-black uppercase tracking-[0.1em]">Verified</Badge>
+                <div>
+                  <CardTitle className="text-2xl font-black tracking-tighter">Classified Categories</CardTitle>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60 mt-1">Global Taxonomy Records</p>
+                </div>
+                <Badge className="bg-accent/10 text-accent font-black uppercase tracking-[0.1em] px-4 py-1.5 rounded-full border border-accent/20">Verified</Badge>
               </div>
             </CardHeader>
             <CardContent className="p-0">
-              <div className="p-6">
-                <CategoryList key={refreshKey} />
-              </div>
+              <CategoryList key={refreshKey} />
             </CardContent>
           </Card>
         </div>

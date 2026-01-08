@@ -105,87 +105,61 @@ export default function CategoryList() {
 
   if (isLoading) {
     return (
-      <div className="bg-slate-800/50 backdrop-blur border border-slate-700/50 rounded-xl overflow-hidden">
-        <div className="px-6 py-5 border-b border-slate-700/30 bg-gradient-to-r from-slate-800/80 to-slate-800/40">
-          <h3 className="text-lg font-semibold text-white">Categories List</h3>
-          <p className="mt-1 text-sm text-slate-400">All your content categories</p>
-        </div>
-        <div className="p-12 flex flex-col items-center justify-center">
-          <Loader2 className="h-8 w-8 text-blue-400 animate-spin mb-3" />
-          <p className="text-slate-400 text-sm">Loading categories...</p>
-        </div>
+      <div className="p-12 flex flex-col items-center justify-center">
+        <Loader2 className="h-8 w-8 text-accent animate-spin mb-3" />
+        <p className="text-muted-foreground text-[10px] font-black uppercase tracking-widest">Architecting Categories...</p>
       </div>
     )
   }
 
   return (
-    <div className="bg-slate-800/50 backdrop-blur border border-slate-700/50 rounded-xl overflow-hidden">
-      <div className="px-6 py-5 border-b border-slate-700/30 bg-gradient-to-r from-slate-800/80 to-slate-800/40">
-        <h3 className="text-lg font-semibold text-white">Categories List</h3>
-        <p className="mt-1 text-sm text-slate-400">All your content categories</p>
-      </div>
-
+    <div className="w-full">
       {error && (
-        <div className="p-4 bg-red-500/10 border-b border-red-500/30">
-          <p className="text-sm text-red-400">{error}</p>
+        <div className="m-6 p-4 bg-destructive/10 border border-destructive/20 rounded-2xl text-destructive text-xs font-bold">
+          {error}
         </div>
       )}
 
       {categories.length === 0 && !error ? (
-        <div className="px-6 py-16 text-center">
-          <div className="inline-flex items-center justify-center h-12 w-12 rounded-lg bg-slate-700/50 mb-4">
-            <Loader2 className="h-6 w-6 text-slate-400" />
+        <div className="px-6 py-20 text-center">
+          <div className="inline-flex items-center justify-center h-16 w-16 rounded-[2rem] bg-muted/50 mb-6 group-hover:bg-accent/10 transition-colors">
+            <Loader2 className="h-6 w-6 text-muted-foreground" />
           </div>
-          <h3 className="mt-4 text-sm font-medium text-slate-300">No categories yet</h3>
-          <p className="mt-2 text-sm text-slate-500">Get started by creating your first category above.</p>
+          <h3 className="text-sm font-black uppercase tracking-widest text-muted-foreground">No categories yet</h3>
+          <p className="mt-2 text-xs font-bold text-muted-foreground/40 italic">The news taxonomy is currently empty.</p>
         </div>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full">
+        <div className="overflow-hidden">
+          <table className="w-full border-collapse">
             <thead>
-              <tr className="border-b border-slate-700/30 bg-slate-800/30">
-                <th
-                  scope="col"
-                  className="px-6 py-4 text-left text-xs font-semibold text-slate-300 uppercase tracking-wider"
-                >
-                  Category Name
-                </th>
-                <th
-                  scope="col"
-                  className="px-6 py-4 text-left text-xs font-semibold text-slate-300 uppercase tracking-wider"
-                >
-                  Created Date
-                </th>
-                <th
-                  scope="col"
-                  className="px-6 py-4 text-right text-xs font-semibold text-slate-300 uppercase tracking-wider"
-                >
-                  Actions
-                </th>
+              <tr className="border-b border-border/10">
+                <th className="px-8 py-5 text-left text-[10px] font-black text-muted-foreground/60 uppercase tracking-[0.2em]">Category Name</th>
+                <th className="px-8 py-5 text-left text-[10px] font-black text-muted-foreground/60 uppercase tracking-[0.2em]">Created Date</th>
+                <th className="px-8 py-5 text-right text-[10px] font-black text-muted-foreground/60 uppercase tracking-[0.2em]">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-700/30">
+            <tbody className="divide-y divide-border/5">
               {categories.map((category) => (
-                <tr key={category.id} className="hover:bg-slate-700/20 transition-colors duration-150">
-                  <td className="px-6 py-4">
+                <tr key={category.id} className="group hover:bg-muted/30 transition-all duration-300">
+                  <td className="px-8 py-6">
                     {editingCategory?.id === category.id ? (
                       <input
                         type="text"
                         value={editName}
                         onChange={(e) => setEditName(e.target.value)}
-                        className="w-full max-w-xs px-3 py-2 bg-slate-700/50 border border-blue-500/50 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+                        className="w-full max-w-xs px-4 py-2 bg-background border border-accent/30 rounded-xl text-foreground text-sm font-bold focus:outline-none focus:ring-4 focus:ring-accent/5 transition-all"
                         placeholder="Enter category name"
                         autoFocus
                       />
                     ) : (
-                      <div className="flex items-center gap-3">
-                        <div className="h-2 w-2 rounded-full bg-gradient-to-r from-blue-400 to-cyan-400"></div>
-                        <span className="font-medium text-white">{category.name}</span>
+                      <div className="flex items-center gap-4">
+                        <div className="h-2 w-2 rounded-full bg-accent shadow-[0_0_10px_rgba(var(--accent),0.5)]"></div>
+                        <span className="font-bold text-foreground tracking-tight text-lg">{category.name}</span>
                       </div>
                     )}
                   </td>
-                  <td className="px-6 py-4">
-                    <span className="text-sm text-slate-400">
+                  <td className="px-8 py-6">
+                    <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
                       {new Date(category.created_at).toLocaleDateString("en-US", {
                         year: "numeric",
                         month: "short",
@@ -193,46 +167,46 @@ export default function CategoryList() {
                       })}
                     </span>
                   </td>
-                  <td className="px-6 py-4 text-right">
+                  <td className="px-8 py-6 text-right">
                     {editingCategory?.id === category.id ? (
-                      <div className="flex items-center justify-end gap-2">
+                      <div className="flex items-center justify-end gap-3">
                         <button
                           onClick={() => handleUpdate(category.id)}
                           disabled={isSaving}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 bg-green-500/20 hover:bg-green-500/30 disabled:bg-green-500/10 text-green-400 rounded-lg text-sm font-medium transition-colors duration-150"
+                          className="p-2 bg-green-500/10 hover:bg-green-500/20 text-green-600 rounded-xl transition-all disabled:opacity-50"
+                          title="Save"
                         >
-                          {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
-                          Save
+                          {isSaving ? <Loader2 className="h-5 w-5 animate-spin" /> : <Check className="h-5 w-5" />}
                         </button>
                         <button
                           onClick={handleCancelEdit}
                           disabled={isSaving}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 bg-slate-600/20 hover:bg-slate-600/30 disabled:bg-slate-600/10 text-slate-400 rounded-lg text-sm font-medium transition-colors duration-150"
+                          className="p-2 bg-muted hover:bg-muted-foreground/10 text-muted-foreground rounded-xl transition-all"
+                          title="Cancel"
                         >
-                          <X className="h-4 w-4" />
-                          Cancel
+                          <X className="h-5 w-5" />
                         </button>
                       </div>
                     ) : (
-                      <div className="flex items-center justify-end gap-2">
+                      <div className="flex items-center justify-end gap-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300 translate-x-2 group-hover:translate-x-0">
                         <button
                           onClick={() => handleEdit(category)}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 rounded-lg text-sm font-medium transition-colors duration-150"
+                          className="px-4 py-2 bg-muted/80 hover:bg-accent hover:text-accent-foreground text-foreground text-[10px] font-black uppercase tracking-widest rounded-xl transition-all duration-300 transform active:scale-95 flex items-center gap-2 border border-border/50 shadow-sm"
                         >
-                          <Edit2 className="h-4 w-4" />
+                          <Edit2 className="h-3 w-3" />
                           Edit
                         </button>
                         <button
                           onClick={() => handleDelete(category.id)}
                           disabled={isDeleting === category.id}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 bg-red-500/20 hover:bg-red-500/30 disabled:bg-red-500/10 text-red-400 rounded-lg text-sm font-medium transition-colors duration-150"
+                          className="px-4 py-2 bg-destructive/5 hover:bg-destructive hover:text-destructive-foreground text-destructive text-[10px] font-black uppercase tracking-widest rounded-xl transition-all duration-300 transform active:scale-95 flex items-center gap-2 border border-destructive/20 shadow-sm"
                         >
                           {isDeleting === category.id ? (
-                            <Loader2 className="h-4 w-4 animate-spin" />
+                            <Loader2 className="h-3 w-3 animate-spin" />
                           ) : (
-                            <Trash2 className="h-4 w-4" />
+                            <Trash2 className="h-3 w-3" />
                           )}
-                          Delete
+                          Remove
                         </button>
                       </div>
                     )}
