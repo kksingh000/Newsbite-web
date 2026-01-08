@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { useCategories } from "@/hooks/use-categories"
 
 interface Article {
     title: string
@@ -91,6 +92,7 @@ export default function SummarizePage() {
     }
 
     const [publishModal, setPublishModal] = useState<{ type: 'news' | 'article', summary: Summary, article: Article } | null>(null)
+    const { categories } = useCategories() // Use the hook
     const [publishData, setPublishData] = useState<any>({})
 
     const openPublishModal = (type: 'news' | 'article', s: Summary, a: Article) => {
@@ -99,7 +101,7 @@ export default function SummarizePage() {
             title: s.title,
             content: s.summary,
             imageUrl: a.urlToImage,
-            category: "General",
+            category: categories.length > 0 ? categories[0].name : "", // Default to first available category
             subtitle: type === 'article' ? s.summary : undefined,
             authorName: type === 'article' ? "Newsbite" : undefined,
             isDraft: true, // Default to Draft (true). Checkbox will be unchecked.
@@ -292,11 +294,16 @@ export default function SummarizePage() {
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="grid gap-2">
                                     <label className="text-sm font-semibold">Category</label>
-                                    <input
-                                        className="w-full rounded-md border p-3 focus:ring-2 focus:ring-black focus:outline-none"
+                                    <select
+                                        className="w-full rounded-md border p-3 focus:ring-2 focus:ring-black focus:outline-none bg-background"
                                         value={publishData.category}
                                         onChange={e => setPublishData({ ...publishData, category: e.target.value })}
-                                    />
+                                    >
+                                        <option value="">Select a category</option>
+                                        {categories.map((cat) => (
+                                            <option key={cat.id} value={cat.name}>{cat.name}</option>
+                                        ))}
+                                    </select>
                                 </div>
 
                                 {publishModal.type === 'article' && (

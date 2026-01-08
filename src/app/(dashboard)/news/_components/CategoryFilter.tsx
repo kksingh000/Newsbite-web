@@ -11,16 +11,7 @@ import { cn } from '@/lib/utils';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 
-const categories = [
-  'All',
-  'Technology',
-  'Business',
-  'Science',
-  'Health',
-  'Entertainment',
-  'Sports',
-  'Politics',
-];
+import { useCategories } from '@/hooks/use-categories';
 
 interface CategoryFilterProps {
   filters: { date: Date | undefined; category: string };
@@ -28,6 +19,7 @@ interface CategoryFilterProps {
 }
 
 export default function CategoryFilter({ filters, onFilterChange }: CategoryFilterProps) {
+  const { categories } = useCategories();
 
   const handleDateChange = (newDate: Date | undefined) => {
     onFilterChange({ ...filters, date: newDate });
@@ -46,9 +38,10 @@ export default function CategoryFilter({ filters, onFilterChange }: CategoryFilt
             <SelectValue placeholder="All Categories" />
           </SelectTrigger>
           <SelectContent className="glass-morphism rounded-2xl border-border/40 luxury-shadow">
+            <SelectItem value="All" className="focus:bg-primary/5 cursor-pointer font-medium">All</SelectItem>
             {categories.map((cat) => (
-              <SelectItem key={cat} value={cat} className="focus:bg-primary/5 cursor-pointer font-medium">
-                {cat}
+              <SelectItem key={cat.id} value={cat.name} className="focus:bg-primary/5 cursor-pointer font-medium">
+                {cat.name}
               </SelectItem>
             ))}
           </SelectContent>

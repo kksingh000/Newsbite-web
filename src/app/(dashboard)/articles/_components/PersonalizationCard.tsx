@@ -6,17 +6,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 
-// Define categories for feed preferences
-const CATEGORIES = [
-  "Technology",
-  "Business",
-  "Politics",
-  "Science",
-  "Health",
-  "Entertainment",
-  "Sports",
-  "Environment",
-];
+import { useCategories } from "@/hooks/use-categories";
 
 interface PersonalizationCardProps {
   user: any;
@@ -24,6 +14,7 @@ interface PersonalizationCardProps {
 }
 
 export function PersonalizationCard({ user, onPreferencesUpdate }: PersonalizationCardProps) {
+  const { categories } = useCategories();
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
 
   const handleCategoryToggle = (category: string) => {
@@ -68,14 +59,14 @@ export function PersonalizationCard({ user, onPreferencesUpdate }: Personalizati
               </DialogHeader>
               <div className="grid gap-4 py-4">
                 <div className="grid grid-cols-2 gap-4">
-                  {CATEGORIES.map((category) => (
-                    <div key={category} className="flex items-center space-x-2">
+                  {categories.map((category) => (
+                    <div key={category.id} className="flex items-center space-x-2">
                       <Checkbox
-                        id={category}
-                        checked={selectedCategories.includes(category)}
-                        onCheckedChange={() => handleCategoryToggle(category)}
+                        id={category.name}
+                        checked={selectedCategories.includes(category.name)}
+                        onCheckedChange={() => handleCategoryToggle(category.name)}
                       />
-                      <Label htmlFor={category}>{category}</Label>
+                      <Label htmlFor={category.name}>{category.name}</Label>
                     </div>
                   ))}
                 </div>
