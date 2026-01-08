@@ -10,7 +10,7 @@ import { useAuthContext } from "@/providers/AuthProvider";
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
     const router = useRouter();
     const { user, isLoading } = useAuthContext();
-    const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+    const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(true);
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
     useEffect(() => {

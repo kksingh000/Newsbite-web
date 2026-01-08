@@ -54,7 +54,7 @@ export function AdminSidebar({ isCollapsed, setIsCollapsed, isOpen, setIsOpen }:
   return (
     <aside className={cn(
       "fixed inset-y-0 left-0 z-[60] flex flex-col bg-sidebar border-r border-sidebar-border transition-all duration-500 ease-in-out lg:static lg:translate-x-0 overflow-hidden",
-      isCollapsed ? "w-24" : "w-80",
+      isCollapsed ? "lg:w-24 w-80" : "w-80",
       isOpen ? "translate-x-0" : "-translate-x-full"
     )}>
       {/* Header - Brand Identity */}
