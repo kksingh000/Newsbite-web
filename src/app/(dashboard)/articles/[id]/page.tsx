@@ -54,7 +54,7 @@ export default async function ArticlePage({ params }: Props) {
         author_name: article.author_name,
         author_avatar: article.author_avatar,
         published_at: article.published_at || article.created_at,
-        category: article.category_name,
+        category: article.category || article.category_name,
         updated_at: article.updated_at
     };
 

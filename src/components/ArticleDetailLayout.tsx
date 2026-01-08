@@ -6,6 +6,7 @@ import { ArticleHeader } from "@/components/article/ArticleHeader";
 import { ArticleHeroImage } from "@/components/article/ArticleHeroImage";
 import { ArticleSidebar } from "@/components/article/ArticleSidebar";
 import { ArticleContent } from "@/components/article/ArticleContent";
+import PollWidget from "@/components/PollWidget";
 
 interface ArticleDetailLayoutProps {
     data: {
@@ -31,6 +32,10 @@ interface ArticleDetailLayoutProps {
 export function ArticleDetailLayout({ data, meta }: ArticleDetailLayoutProps) {
     const isNews = meta.type === "news";
     const shareUrl = `${process.env.NEXT_PUBLIC_APP_URL || 'https://www.newsbite.in'}/${isNews ? 'news' : 'articles'}/${data.id}`;
+
+    const pollProps = isNews
+        ? { newsId: data.id, category: data.category }
+        : { articleId: data.id, category: data.category }; // Map to data.category which seems to be category name
 
     return (
         <article className="min-h-screen bg-background pb-24 overflow-x-hidden">
@@ -73,10 +78,15 @@ export function ArticleDetailLayout({ data, meta }: ArticleDetailLayoutProps) {
                         shareUrl={shareUrl}
                         isNews={isNews}
                     />
-                    <ArticleContent
-                        content={data.content}
-                        isNews={isNews}
-                    />
+                    <div className="flex-1 min-w-0">
+                        <ArticleContent
+                            content={data.content}
+                            isNews={isNews}
+                        />
+                        <div className="mt-8">
+                            <PollWidget {...pollProps} />
+                        </div>
+                    </div>
                 </div>
             </LayoutSection>
         </article>
