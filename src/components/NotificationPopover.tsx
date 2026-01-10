@@ -30,6 +30,7 @@ export function NotificationPopover() {
                     body: newItem.body,
                     type: newItem.type || 'system',
                     reference_id: newItem.reference_id,
+                    image: newItem.image,
                     is_read: false,
                     created_at: new Date().toISOString()
                 }
@@ -116,6 +117,19 @@ export function NotificationPopover() {
                                         }`}
                                 >
                                     <div className="flex items-start gap-3">
+                                        {/* Image or Icon */}
+                                        <div className="h-10 w-10 shrink-0 rounded-lg bg-accent/50 flex items-center justify-center overflow-hidden">
+                                            {notification.image ? (
+                                                <img
+                                                    src={notification.image}
+                                                    alt=""
+                                                    className="h-full w-full object-cover"
+                                                />
+                                            ) : (
+                                                <Bell className="h-4 w-4 text-muted-foreground" />
+                                            )}
+                                        </div>
+
                                         <div className="flex-1 space-y-1">
                                             <p className={`text-sm leading-none ${!notification.is_read ? "font-semibold" : "font-medium"}`}>
                                                 {notification.title}

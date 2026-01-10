@@ -8,6 +8,7 @@ export interface NotificationItem {
     is_read: boolean;
     type: string;
     reference_id?: string;
+    image?: string;
 }
 
 export const notificationService = {
