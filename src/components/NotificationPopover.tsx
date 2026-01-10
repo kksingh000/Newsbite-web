@@ -130,14 +130,14 @@ export function NotificationPopover() {
                                             )}
                                         </div>
 
-                                        <div className="flex-1 space-y-1">
-                                            <p className={`text-sm leading-none ${!notification.is_read ? "font-semibold" : "font-medium"}`}>
+                                        <div className="flex-1 min-w-0 space-y-1.5">
+                                            <p className={`text-sm leading-snug ${!notification.is_read ? "font-semibold text-foreground" : "font-medium text-foreground/80"} line-clamp-2`}>
                                                 {notification.title}
                                             </p>
-                                            <p className="text-xs text-muted-foreground line-clamp-2">
+                                            <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
                                                 {notification.body}
                                             </p>
-                                            <p className="text-[10px] text-muted-foreground pt-1">
+                                            <p className="text-[10px] text-muted-foreground/60 font-medium pt-0.5">
                                                 {getRelativeTime(notification.created_at)}
                                             </p>
                                         </div>

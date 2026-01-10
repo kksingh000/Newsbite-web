@@ -76,16 +76,16 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
                             )}
                         </div>
                     </div>
-                    <div className="ml-4 flex-1">
-                        <div className="flex items-center justify-between">
-                            <p className="text-sm font-bold text-foreground">
+                    <div className="ml-4 flex-1 min-w-0">
+                        <div className="flex items-start justify-between gap-2">
+                            <p className="text-sm font-semibold text-foreground leading-snug line-clamp-2">
                                 {notificationTitle}
                             </p>
-                            <span className="text-[10px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-full uppercase">
+                            <span className="shrink-0 text-[10px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-full uppercase tracking-wide">
                                 {type || 'new'}
                             </span>
                         </div>
-                        <p className="mt-1 text-xs text-muted-foreground line-clamp-2">
+                        <p className="mt-1.5 text-xs text-muted-foreground leading-relaxed line-clamp-2">
                             {notificationBody}
                         </p>
                         <div className="mt-3 flex items-center gap-2">
