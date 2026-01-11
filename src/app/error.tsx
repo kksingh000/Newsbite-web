@@ -21,8 +21,8 @@ export default function Error({
     return (
         <div className="min-h-screen bg-background flex  flex-col items-center justify-center p-6 selection:bg-accent selection:text-accent-foreground overflow-hidden relative">
             {/* Background elements */}
-            <div className="absolute top-1/2  left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full max-w-4xl opacity-10 pointer-events-none">
-                <div className="absolute inset-0  bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-destructive/40 via-transparent to-transparent blur-3xl" />
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full max-w-4xl opacity-10 pointer-events-none">
+                <div className="absolute inset-0   bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-destructive/40 via-transparent to-transparent blur-3xl" />
             </div>
 
             <motion.div
