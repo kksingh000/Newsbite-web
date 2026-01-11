@@ -1,5 +1,5 @@
 import { NewsletterForm } from "@/components/forms/NewsletterForm";
-import { MessageCircle, Twitter, Instagram, Youtube, RedoDot as Reddit, Hexagon, Globe, ShieldCheck } from "lucide-react";
+import { MessageCircle, Twitter, Instagram, Youtube, RedoDot as Reddit, Hexagon, Globe, ShieldCheck, Apple, Play, Smartphone } from "lucide-react";
 import Link from "next/link";
 
 export const Footer = () => {
@@ -78,19 +78,56 @@ export const Footer = () => {
               </p>
             </div>
 
-            <div className="flex flex-wrap gap-3 mt-8">
-              {socialLinks.map(({ icon: Icon, href, label, style }) => (
-                <a
-                  key={label}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`w-10 h-10 rounded-sm bg-muted/20 border border-border/40 flex items-center justify-center text-muted-foreground transition-all duration-500 hover:bg-accent hover:text-white hover:border-accent`}
-                  title={label}
-                >
-                  <Icon className="w-4 h-4" strokeWidth={2.5} />
-                </a>
-              ))}
+            <div className="flex flex-row items-start gap-16 mt-10">
+              {/* Social Media */}
+              <div className="shrink-0">
+                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/50 mb-3">Connect</p>
+                <div className="grid grid-cols-4 gap-3">
+                  {socialLinks.map(({ icon: Icon, href, label, style }) => (
+                    <a
+                      key={label}
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`w-10 h-10 rounded-sm bg-muted/20 border border-border/40 flex items-center justify-center text-muted-foreground transition-all duration-500 hover:bg-accent hover:text-white hover:border-accent`}
+                      title={label}
+                    >
+                      <Icon className="w-4 h-4" strokeWidth={2.5} />
+                    </a>
+                  ))}
+                </div>
+              </div>
+
+              {/* Mobile App Downloads */}
+              <div>
+                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/50 mb-3">Mobile Edition</p>
+                <div className="flex flex-row gap-3">
+                  {/* App Store - Disabled/Upcoming */}
+                  <button
+                    disabled
+                    className="group flex items-center gap-3 px-4 py-2.5 bg-muted/10 border border-border/40 rounded-sm opacity-40 cursor-not-allowed select-none grayscale w-full sm:w-auto"
+                    title="Coming Soon to App Store"
+                  >
+                    <Apple className="w-5 h-5 opacity-70" />
+                    <div className="flex flex-col text-left leading-none">
+                      <span className="text-[8px] font-bold uppercase tracking-wider opacity-50 mb-0.5">Coming Soon</span>
+                      <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">App Store</span>
+                    </div>
+                  </button>
+
+                  {/* Google Play - Active */}
+                  <Link
+                    href="#"
+                    className="group flex items-center gap-3 px-4 py-2.5 bg-foreground text-background border border-foreground rounded-sm hover:bg-accent hover:border-accent hover:text-white transition-all duration-300 shadow-xl shadow-transparent hover:shadow-accent/20 w-full sm:w-auto"
+                  >
+                    <Play className="w-5 h-5 fill-current" />
+                    <div className="flex flex-col text-left leading-none">
+                      <span className="text-[8px] font-bold uppercase tracking-wider opacity-60 mb-0.5">Get it on</span>
+                      <span className="text-[10px] font-black uppercase tracking-widest">Google Play</span>
+                    </div>
+                  </Link>
+                </div>
+              </div>
             </div>
           </div>
 
