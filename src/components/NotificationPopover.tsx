@@ -8,8 +8,10 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import { notificationService, NotificationItem } from "@/services/notification.service"
 import { useRouter } from "next/navigation"
 import { useSocket } from "@/providers/NotificationProvider"
+import { useAuthContext } from "@/providers/AuthProvider"
 
 export function NotificationPopover() {
+    const { user } = useAuthContext()
     const [notifications, setNotifications] = useState<NotificationItem[]>([])
     const [isOpen, setIsOpen] = useState(false)
     const [unreadCount, setUnreadCount] = useState(0)
@@ -35,7 +37,12 @@ export function NotificationPopover() {
     const fetchUnreadCount = async () => {
         try {
             const count = await notificationService.getUnreadCount()
-            setUnreadCount(count)
+            if (!user) {
+                const readIds = JSON.parse(localStorage.getItem('guest_read_notifications') || '[]');
+                setUnreadCount(Math.max(0, count - readIds.length))
+            } else {
+                setUnreadCount(count)
+            }
         } catch (e) {
             console.error(e)
         }
@@ -48,13 +55,19 @@ export function NotificationPopover() {
             const cursor = reset ? undefined : notifications[notifications.length - 1]?.id
             const data = await notificationService.getNotifications(cursor, 10) || []
 
+            let processedData = data
+            if (!user) {
+                const readIds = JSON.parse(localStorage.getItem('guest_read_notifications') || '[]');
+                processedData = data.map(n => ({ ...n, is_read: readIds.includes(n.id) }));
+            }
+
             if (data.length < 10) setHasMore(false)
             else setHasMore(true)
 
             if (reset) {
-                setNotifications(data)
+                setNotifications(processedData)
             } else {
-                setNotifications(prev => [...prev, ...data])
+                setNotifications(prev => [...prev, ...processedData])
             }
         } catch (e) {
             console.error(e)
@@ -66,7 +79,15 @@ export function NotificationPopover() {
     const handleNotificationClick = async (notification: NotificationItem) => {
         if (!notification.is_read) {
             try {
-                await notificationService.markAsRead(notification.id)
+                if (user) {
+                    await notificationService.markAsRead(notification.id)
+                } else {
+                    const readIds = JSON.parse(localStorage.getItem('guest_read_notifications') || '[]');
+                    if (!readIds.includes(notification.id)) {
+                        readIds.push(notification.id);
+                        localStorage.setItem('guest_read_notifications', JSON.stringify(readIds));
+                    }
+                }
                 setNotifications(prev => prev.map(n => n.id === notification.id ? { ...n, is_read: true } : n))
                 setUnreadCount(prev => Math.max(0, prev - 1))
             } catch (e) { console.error(e) }
