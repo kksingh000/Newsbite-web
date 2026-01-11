@@ -166,7 +166,7 @@ export const Footer = () => {
         </div>
 
         {/* INTEL SIGNATURE & LEGAL */}
-        <div className="pt-8 border-t border-border/40 flex flex-col xl:flex-row items-center justify-between gap-8">
+        <div className="pt-8 border-t border-border/40 flex flex-col md:flex-row items-center justify-between gap-8">
           <div className="flex flex-wrap justify-center xl:justify-start gap-10">
             <Link href="/advertise" prefetch={false} className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground hover:text-accent transition-all duration-500">
               Advertise
