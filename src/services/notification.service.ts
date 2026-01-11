@@ -12,8 +12,10 @@ export interface NotificationItem {
 }
 
 export const notificationService = {
-    async getNotifications() {
-        const response = await api.get<NotificationItem[]>('/notifications');
+    async getNotifications(cursor?: string, limit: number = 20) {
+        const response = await api.get<NotificationItem[]>('/notifications', {
+            params: { cursor, limit }
+        });
         return response.data;
     },
 
