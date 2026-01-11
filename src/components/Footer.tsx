@@ -103,32 +103,32 @@ export const Footer = () => {
                 <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/50 mb-3">Mobile Edition</p>
                 <div className="flex flex-row gap-3">
                   {/* App Store - Temporarily Disabled */}
-                  <Link
-                    href="https://newsbite.in/"
-                    target="_blank"
-                    className="group flex items-center gap-3 px-4 py-2.5 bg-foreground text-background border border-foreground rounded-sm hover:bg-accent hover:border-accent hover:text-white transition-all duration-300 shadow-xl shadow-transparent hover:shadow-accent/20 w-full sm:w-auto"
-                    title="Download on the App Store"
+                  {/* App Store - Disabled/Coming Soon */}
+                  <button
+                    disabled
+                    className="group flex items-center gap-3 px-4 py-2.5 bg-muted/10 border border-border/40 rounded-sm opacity-40 cursor-not-allowed select-none grayscale w-full sm:w-auto relative z-20"
+                    title="Coming Soon to App Store"
                   >
-                    <Apple className="w-5 h-5 fill-current" />
+                    <Apple className="w-5 h-5 opacity-70" />
                     <div className="flex flex-col text-left leading-none">
-                      <span className="text-[8px] font-bold uppercase tracking-wider opacity-60 mb-0.5">Download on the</span>
-                      <span className="text-[10px] font-black uppercase tracking-widest">App Store</span>
+                      <span className="text-[8px] font-bold uppercase tracking-wider opacity-50 mb-0.5">Coming Soon</span>
+                      <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">App Store</span>
                     </div>
-                  </Link>
+                  </button>
 
-                  {/* Google Play */}
-                  <Link
+                  {/* Google Play - Active */}
+                  <a
                     href="https://play.google.com/store/apps/details?id=com.krishanx20033.newsbiteapp"
                     target="_blank"
-                    className="group flex items-center gap-3 px-4 py-2.5 bg-foreground text-background border border-foreground rounded-sm hover:bg-accent hover:border-accent hover:text-white transition-all duration-300 shadow-xl shadow-transparent hover:shadow-accent/20 w-full sm:w-auto"
-                    title="Download on the Play Store"
+                    rel="noopener noreferrer"
+                    className="group flex items-center gap-3 px-4 py-2.5 bg-foreground text-background border border-foreground rounded-sm hover:bg-accent hover:border-accent hover:text-white transition-all duration-300 shadow-xl shadow-transparent hover:shadow-accent/20 w-full sm:w-auto relative z-20 cursor-pointer"
                   >
                     <Play className="w-5 h-5 fill-current" />
                     <div className="flex flex-col text-left leading-none">
                       <span className="text-[8px] font-bold uppercase tracking-wider opacity-60 mb-0.5">Get it on</span>
                       <span className="text-[10px] font-black uppercase tracking-widest">Google Play</span>
                     </div>
-                  </Link>
+                  </a>
                 </div>
               </div>
             </div>
