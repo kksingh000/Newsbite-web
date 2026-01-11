@@ -29,6 +29,7 @@ interface AdFormData {
     redirect_url: string;
     type: 'banner' | 'fullscreen';
     position: 'feed' | 'bottom_card';
+    category: 'commercial' | 'festival';
     is_active: boolean;
 }
 
@@ -43,6 +44,7 @@ export default function AdminAdFormPage() {
         redirect_url: '',
         type: 'banner',
         position: 'feed',
+        category: 'commercial',
         is_active: true
     });
 
@@ -84,6 +86,7 @@ export default function AdminAdFormPage() {
                         redirect_url: ad.redirect_url || '',
                         type: ad.type,
                         position: ad.position || 'feed',
+                        category: ad.category || 'commercial',
                         is_active: ad.is_active
                     });
                     setImagePreview(ad.image_url);
@@ -260,6 +263,22 @@ export default function AdminAdFormPage() {
                                     <SelectContent>
                                         <SelectItem value="banner">Banner (News Card Bottom)</SelectItem>
                                         <SelectItem value="fullscreen">Fullscreen (Interstitial)</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+
+                            <div className="space-y-2">
+                                <Label className="font-bold">Campaign Category</Label>
+                                <Select
+                                    value={formData.category}
+                                    onValueChange={(val: any) => setFormData({ ...formData, category: val })}
+                                >
+                                    <SelectTrigger className="h-12 rounded-xl">
+                                        <SelectValue placeholder="Select Category" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="commercial">Commercial (Sponsored)</SelectItem>
+                                        <SelectItem value="festival">Festival / Celebration</SelectItem>
                                     </SelectContent>
                                 </Select>
                             </div>
