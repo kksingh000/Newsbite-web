@@ -21,5 +21,10 @@ export const notificationService = {
 
     async markAsRead(id: string) {
         await api.post(`/notifications/${id}/read`);
+    },
+
+    async getUnreadCount() {
+        const response = await api.get<{ count: number }>('/notifications/count');
+        return response.data.count;
     }
 };

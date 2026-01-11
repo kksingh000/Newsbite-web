@@ -21,8 +21,9 @@ export function NotificationPopover() {
     useEffect(() => {
         // Initial load
         fetchNotifications(true)
+        fetchUnreadCount()
         // Poll every minute as backup
-        const interval = setInterval(() => fetchNotifications(true), 60000)
+        const interval = setInterval(() => fetchUnreadCount(), 60000)
 
         // ... socket logic ...
         return () => {
@@ -30,6 +31,15 @@ export function NotificationPopover() {
             clearInterval(interval)
         }
     }, [socket])
+
+    const fetchUnreadCount = async () => {
+        try {
+            const count = await notificationService.getUnreadCount()
+            setUnreadCount(count)
+        } catch (e) {
+            console.error(e)
+        }
+    }
 
     const fetchNotifications = async (reset = false) => {
         if (loading && !reset) return
@@ -43,7 +53,6 @@ export function NotificationPopover() {
 
             if (reset) {
                 setNotifications(data)
-                setUnreadCount(data.filter(n => !n.is_read).length)
             } else {
                 setNotifications(prev => [...prev, ...data])
             }
