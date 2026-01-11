@@ -6,6 +6,8 @@ import {
   UsersIcon,
   QuestionMarkCircleIcon,
   CurrencyDollarIcon,
+  BookOpenIcon,
+  ChartBarIcon,
 } from "@heroicons/react/24/outline"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -25,11 +27,11 @@ import {
 
 const navItems = [
   { name: "Overview", href: "/admin", icon: HomeIcon },
-  { name: "Article", href: "/admin/article", icon: NewspaperIcon },
-  { name: "News", href: "/admin/news", icon: UsersIcon },
+  { name: "Article", href: "/admin/article", icon: BookOpenIcon },
+  { name: "News", href: "/admin/news", icon: NewspaperIcon },
   { name: "Category", href: "/admin/categories", icon: QuestionMarkCircleIcon },
-  { name: "Poll", href: "/admin/polls", icon: CurrencyDollarIcon },
-  { name: "Insight", href: "/admin/insights", icon: CurrencyDollarIcon },
+  { name: "Poll", href: "/admin/polls", icon: UsersIcon },
+  { name: "Insight", href: "/admin/insights", icon: ChartBarIcon },
 ]
 
 export function AppSidebar() {

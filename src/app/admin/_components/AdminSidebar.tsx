@@ -14,7 +14,8 @@ import {
   Flag,
   Rss,
   User,
-  NewspaperIcon
+  BookOpen,
+  FileEdit
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -25,9 +26,9 @@ import { cn } from "@/lib/utils";
 const navItems = [
   { name: "Overview", href: "/admin", icon: LayoutDashboard },
   { name: "Get News/Articles", href: "/admin/news-review", icon: Rss },
-  { name: "Drafts", href: "/admin/drafts", icon: Newspaper },
-  { name: "News", href: "/admin/news", icon: FileText },
-  { name: "Articles", href: "/admin/article", icon: FileText },
+  { name: "Drafts", href: "/admin/drafts", icon: FileEdit },
+  { name: "News", href: "/admin/news", icon: Newspaper },
+  { name: "Articles", href: "/admin/article", icon: BookOpen },
   { name: "Categories", href: "/admin/categories", icon: Layers },
   { name: "Polls", href: "/admin/polls", icon: Vote },
   { name: "Reports", href: "/admin/reports", icon: Flag },
