@@ -6,6 +6,10 @@ import Placeholder from '@tiptap/extension-placeholder';
 import TextAlign from '@tiptap/extension-text-align';
 import Underline from '@tiptap/extension-underline';
 import CodeBlockLowlight from '@tiptap/extension-code-block-lowlight';
+import Youtube from '@tiptap/extension-youtube';
+import { TextStyle } from '@tiptap/extension-text-style';
+import { Color } from '@tiptap/extension-color';
+import History from '@tiptap/extension-history';
 import { common, createLowlight } from 'lowlight';
 import React, { useCallback, useEffect } from 'react';
 import {
@@ -23,6 +27,10 @@ import {
   Image as ImageIcon,
   MessageSquareQuote,
   Minus,
+  Youtube as YoutubeIcon,
+  Undo,
+  Redo,
+  Palette
 } from 'lucide-react';
 
 interface RichTextEditorProps {
@@ -40,8 +48,14 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({ content, onChange, onIm
         heading: {
           levels: [1, 2, 3],
         },
+        history: false,
+      }),
+      History.configure({
+        depth: 100,
       }),
       Underline,
+      TextStyle,
+      Color,
       Link.configure({
         openOnClick: false,
         HTMLAttributes: {
@@ -52,6 +66,12 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({ content, onChange, onIm
         HTMLAttributes: {
           class: 'rounded-lg max-w-full h-auto shadow-md my-4',
         },
+      }),
+      Youtube.configure({
+        controls: false,
+        HTMLAttributes: {
+          class: 'w-full aspect-video rounded-lg shadow-md my-4',
+        }
       }),
       Placeholder.configure({
         placeholder: 'Tell your story...',
@@ -111,6 +131,18 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({ content, onChange, onIm
     input.click();
   }, [handleImageUpload]);
 
+  const addYoutube = useCallback(() => {
+    const url = prompt('Enter YouTube URL');
+
+    if (url) {
+      editor?.commands.setYoutubeVideo({
+        src: url,
+        width: 640,
+        height: 480,
+      });
+    }
+  }, [editor]);
+
   const setLink = useCallback(() => {
     if (!editor) return;
     const previousUrl = editor.getAttributes('link').href;
@@ -125,7 +157,13 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({ content, onChange, onIm
       return;
     }
 
-    editor.chain().focus().extendMarkRange('link').setLink({ href: url }).run();
+    // Fix: Ensure absolute URL
+    let finalUrl = url;
+    if (!/^https?:\/\//i.test(url)) {
+      finalUrl = `https://${url}`;
+    }
+
+    editor.chain().focus().extendMarkRange('link').setLink({ href: finalUrl }).run();
   }, [editor]);
 
   if (!editor) {
@@ -159,11 +197,33 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({ content, onChange, onIm
         }
       `}</style>
 
+      {/* Top Actions Bar (Undo/Redo) */}
+      <div className="absolute top-4 right-4 flex gap-2 z-10 opacity-20 hover:opacity-100 transition-opacity">
+        <button
+          type="button"
+          onClick={() => editor.chain().focus().undo().run()}
+          disabled={!editor.can().undo()}
+          className="p-1.5 rounded-full hover:bg-muted transition-colors disabled:opacity-50"
+          title="Undo"
+        >
+          <Undo size={16} />
+        </button>
+        <button
+          type="button"
+          onClick={() => editor.chain().focus().redo().run()}
+          disabled={!editor.can().redo()}
+          className="p-1.5 rounded-full hover:bg-muted transition-colors disabled:opacity-50"
+          title="Redo"
+        >
+          <Redo size={16} />
+        </button>
+      </div>
+
       {/* Bubble Menu - Appears on Selection */}
       <BubbleMenu
         editor={editor}
         tippyOptions={{ duration: 100 }}
-        className="flex items-center gap-1 bg-popover text-popover-foreground shadow-xl border border-border rounded-full p-1.5 px-3 backdrop-blur-sm"
+        className="flex items-center gap-1 bg-popover text-popover-foreground shadow-xl border border-border rounded-full p-1.5 px-3 backdrop-blur-sm overflow-x-auto max-w-[90vw] no-scrollbar"
       >
         <button
           type="button"
@@ -189,6 +249,17 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({ content, onChange, onIm
         >
           <Strikethrough size={16} />
         </button>
+        <div className="w-px h-4 bg-border mx-1" />
+
+        {/* Colors */}
+        <input
+          type="color"
+          onInput={event => editor.chain().focus().setColor((event.target as HTMLInputElement).value).run()}
+          value={editor.getAttributes('textStyle').color || '#000000'}
+          className="w-8 h-8 rounded-full cursor-pointer border-none bg-transparent"
+          title="Text Color"
+        />
+
         <div className="w-px h-4 bg-border mx-1" />
 
         <button
@@ -289,6 +360,14 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({ content, onChange, onIm
           title="Add Image"
         >
           <ImageIcon size={18} />
+        </button>
+        <button
+          type="button"
+          onClick={addYoutube}
+          className="p-2 rounded-md hover:bg-muted transition-colors"
+          title="Add Youtube Video"
+        >
+          <YoutubeIcon size={18} />
         </button>
         <button
           type="button"
