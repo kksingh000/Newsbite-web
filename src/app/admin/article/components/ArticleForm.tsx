@@ -440,7 +440,7 @@ const ArticleForm: React.FC<ArticleFormProps> = ({ initialData, onSuccess, onCan
           </div>
           {isPreviewMode ? (
             <div
-              className="prose dark:prose-invert max-w-none p-4 border border-input rounded-lg min-h-[300px] bg-background text-foreground"
+              className="prose dark:prose-invert max-w-none focus:outline-none min-h-[500px] outline-none border border-border rounded-xl bg-card p-8 md:p-12 shadow-sm"
               dangerouslySetInnerHTML={{ __html: formData.content }}
             />
           ) : (

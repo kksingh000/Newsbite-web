@@ -1,15 +1,29 @@
-import { useEditor, EditorContent } from '@tiptap/react';
+import { useEditor, EditorContent, BubbleMenu, FloatingMenu } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Link from '@tiptap/extension-link';
 import Image from '@tiptap/extension-image';
 import Placeholder from '@tiptap/extension-placeholder';
 import TextAlign from '@tiptap/extension-text-align';
 import Underline from '@tiptap/extension-underline';
-import Color from '@tiptap/extension-color';
-import Highlight from '@tiptap/extension-highlight';
 import CodeBlockLowlight from '@tiptap/extension-code-block-lowlight';
 import { common, createLowlight } from 'lowlight';
-import React, { useCallback } from 'react';
+import React, { useCallback, useEffect } from 'react';
+import {
+  Bold,
+  Italic,
+  Strikethrough,
+  Link as LinkIcon,
+  AlignLeft,
+  AlignCenter,
+  AlignRight,
+  Heading1,
+  Heading2,
+  List,
+  ListOrdered,
+  Image as ImageIcon,
+  MessageSquareQuote,
+  Minus,
+} from 'lucide-react';
 
 interface RichTextEditorProps {
   content: string;
@@ -17,188 +31,59 @@ interface RichTextEditorProps {
   onImageUpload?: (file: File) => Promise<string>;
 }
 
-const MenuBar = ({ editor }: { editor: any }) => {
-  if (!editor) {
-    return null;
-  }
-
-  return (
-    <div className="border-b border-gray-200 dark:border-gray-700 p-2 flex flex-wrap gap-2">
-      <button
-        type="button"
-        onClick={() => editor.chain().focus().toggleBold().run()}
-        className={`p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700 ${editor.isActive('bold') ? 'bg-gray-200 dark:bg-gray-600' : ''
-          }`}
-        title="Bold"
-      >
-        <strong>B</strong>
-      </button>
-      <button
-        type="button"
-        onClick={() => editor.chain().focus().toggleItalic().run()}
-        className={`p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700 ${editor.isActive('italic') ? 'bg-gray-200 dark:bg-gray-600' : ''
-          }`}
-        title="Italic"
-      >
-        <em>I</em>
-      </button>
-      <button
-        type="button"
-        onClick={() => editor.chain().focus().toggleUnderline().run()}
-        className={`p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700 ${editor.isActive('underline') ? 'bg-gray-200 dark:bg-gray-600' : ''
-          }`}
-        title="Underline"
-      >
-        <u>U</u>
-      </button>
-      <button
-        type="button"
-        onClick={() => editor.chain().focus().toggleStrike().run()}
-        className={`p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700 ${editor.isActive('strike') ? 'bg-gray-200 dark:bg-gray-600' : ''
-          }`}
-        title="Strikethrough"
-      >
-        <s>S</s>
-      </button>
-      <div className="w-px h-6 bg-gray-200 dark:bg-gray-700 mx-1" />
-      <button
-        type="button"
-        onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
-        className={`p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700 ${editor.isActive('heading', { level: 1 }) ? 'bg-gray-200 dark:bg-gray-600' : ''
-          }`}
-        title="Heading 1"
-      >
-        H1
-      </button>
-      <button
-        type="button"
-        onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
-        className={`p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700 ${editor.isActive('heading', { level: 2 }) ? 'bg-gray-200 dark:bg-gray-600' : ''
-          }`}
-        title="Heading 2"
-      >
-        H2
-      </button>
-      <button
-        type="button"
-        onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
-        className={`p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700 ${editor.isActive('heading', { level: 3 }) ? 'bg-gray-200 dark:bg-gray-600' : ''
-          }`}
-        title="Heading 3"
-      >
-        H3
-      </button>
-      <div className="w-px h-6 bg-gray-200 dark:bg-gray-700 mx-1" />
-      <button
-        type="button"
-        onClick={() => editor.chain().focus().toggleBulletList().run()}
-        className={`p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700 ${editor.isActive('bulletList') ? 'bg-gray-200 dark:bg-gray-600' : ''
-          }`}
-        title="Bullet List"
-      >
-        • List
-      </button>
-      <button
-        type="button"
-        onClick={() => editor.chain().focus().toggleOrderedList().run()}
-        className={`p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700 ${editor.isActive('orderedList') ? 'bg-gray-200 dark:bg-gray-600' : ''
-          }`}
-        title="Numbered List"
-      >
-        1. List
-      </button>
-      <div className="w-px h-6 bg-gray-200 dark:bg-gray-700 mx-1" />
-      <button
-        type="button"
-        onClick={() => editor.chain().focus().setTextAlign('left').run()}
-        className={`p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700 ${editor.isActive({ textAlign: 'left' }) ? 'bg-gray-200 dark:bg-gray-600' : ''
-          }`}
-        title="Align Left"
-      >
-        ←
-      </button>
-      <button
-        type="button"
-        onClick={() => editor.chain().focus().setTextAlign('center').run()}
-        className={`p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700 ${editor.isActive({ textAlign: 'center' }) ? 'bg-gray-200 dark:bg-gray-600' : ''
-          }`}
-        title="Align Center"
-      >
-        ↔
-      </button>
-      <button
-        type="button"
-        onClick={() => editor.chain().focus().setTextAlign('right').run()}
-        className={`p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700 ${editor.isActive({ textAlign: 'right' }) ? 'bg-gray-200 dark:bg-gray-600' : ''
-          }`}
-        title="Align Right"
-      >
-        →
-      </button>
-      <div className="w-px h-6 bg-gray-200 dark:bg-gray-700 mx-1" />
-      <button
-        type="button"
-        onClick={() => editor.chain().focus().toggleCodeBlock().run()}
-        className={`p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700 ${editor.isActive('codeBlock') ? 'bg-gray-200 dark:bg-gray-600' : ''
-          }`}
-        title="Code Block"
-      >
-        {'</>'}
-      </button>
-      <button
-        type="button"
-        onClick={() => editor.chain().focus().toggleBlockquote().run()}
-        className={`p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700 ${editor.isActive('blockquote') ? 'bg-gray-200 dark:bg-gray-600' : ''
-          }`}
-        title="Blockquote"
-      >
-        Quote
-      </button>
-      <button
-        type="button"
-        onClick={() => editor.chain().focus().setHorizontalRule().run()}
-        className="p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700"
-        title="Horizontal Rule"
-      >
-        —
-      </button>
-    </div>
-  );
-};
+const lowlight = createLowlight(common);
 
 const RichTextEditor: React.FC<RichTextEditorProps> = ({ content, onChange, onImageUpload }) => {
   const editor = useEditor({
     extensions: [
-      StarterKit,
+      StarterKit.configure({
+        heading: {
+          levels: [1, 2, 3],
+        },
+      }),
       Underline,
       Link.configure({
         openOnClick: false,
         HTMLAttributes: {
-          class: 'text-indigo-500 hover:text-indigo-600 underline',
+          class: 'text-primary underline cursor-pointer',
         },
       }),
       Image.configure({
         HTMLAttributes: {
-          class: 'max-w-full h-auto rounded-lg',
+          class: 'rounded-lg max-w-full h-auto shadow-md my-4',
         },
       }),
       Placeholder.configure({
-        placeholder: 'Start writing your article...',
+        placeholder: 'Tell your story...',
+        emptyEditorClass: 'is-editor-empty',
       }),
       TextAlign.configure({
         types: ['heading', 'paragraph'],
       }),
-      Color,
-      Highlight,
       CodeBlockLowlight.configure({
         lowlight,
+        HTMLAttributes: {
+          class: 'bg-muted p-4 rounded-lg font-mono text-sm my-4',
+        },
       }),
     ],
     content,
+    editorProps: {
+      attributes: {
+        class: 'prose dark:prose-invert max-w-none focus:outline-none min-h-[500px] outline-none',
+      },
+    },
     onUpdate: ({ editor }) => {
       onChange(editor.getHTML());
     },
   });
+
+  // Sync content updates from parent if needed (e.g. initial load)
+  useEffect(() => {
+    if (editor && content !== editor.getHTML()) {
+      editor.commands.setContent(content);
+    }
+  }, [content, editor]);
 
   const handleImageUpload = useCallback(
     async (file: File) => {
@@ -213,53 +98,219 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({ content, onChange, onIm
     [editor, onImageUpload]
   );
 
-  const handlePaste = useCallback(
-    (event: React.ClipboardEvent<HTMLDivElement>) => {
-      const items = event.clipboardData?.items;
-      if (!items) return;
-
-      for (const item of items) {
-        if (item.type.indexOf('image') === 0) {
-          event.preventDefault();
-          const file = item.getAsFile();
-          if (file) handleImageUpload(file);
-        }
+  const addImage = useCallback(() => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.onchange = async () => {
+      if (input.files?.length) {
+        const file = input.files[0];
+        await handleImageUpload(file);
       }
-    },
-    [handleImageUpload]
-  );
+    };
+    input.click();
+  }, [handleImageUpload]);
 
-  const handleDrop = useCallback(
-    (event: React.DragEvent<HTMLDivElement>) => {
-      event.preventDefault();
-      const files = event.dataTransfer?.files;
-      if (!files) return;
+  const setLink = useCallback(() => {
+    if (!editor) return;
+    const previousUrl = editor.getAttributes('link').href;
+    const url = window.prompt('URL', previousUrl);
 
-      for (const file of files) {
-        if (file.type.startsWith('image/')) {
-          handleImageUpload(file);
-        }
-      }
-    },
-    [handleImageUpload]
-  );
+    if (url === null) {
+      return;
+    }
+
+    if (url === '') {
+      editor.chain().focus().extendMarkRange('link').unsetLink().run();
+      return;
+    }
+
+    editor.chain().focus().extendMarkRange('link').setLink({ href: url }).run();
+  }, [editor]);
+
+  if (!editor) {
+    return null;
+  }
 
   return (
-    <div
-      className="border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden"
-      onPaste={handlePaste}
-      onDrop={handleDrop}
-      onDragOver={(e) => e.preventDefault()}
-    >
-      <MenuBar editor={editor} />
-      <EditorContent
+    <div className="relative border border-border rounded-xl bg-card min-h-[600px] p-8 md:p-12 shadow-sm focus-within:ring-2 focus-within:ring-primary/20 transition-all duration-300">
+      <style jsx global>{`
+        .ProseMirror p.is-editor-empty:first-child::before {
+          content: attr(data-placeholder);
+          float: left;
+          color: var(--muted-foreground);
+          pointer-events: none;
+          height: 0;
+        }
+        .ProseMirror p {
+            min-height: 1.5em; /* approximate line height to ensure empty lines are visible */
+        }
+        .is-active {
+            background-color: var(--primary);
+            color: var(--primary-foreground);
+        }
+        /* Hide scrollbar for menu but keep functionality */
+        .no-scrollbar::-webkit-scrollbar {
+          display: none;
+        }
+        .no-scrollbar {
+          -ms-overflow-style: none;  /* IE and Edge */
+          scrollbar-width: none;  /* Firefox */
+        }
+      `}</style>
+
+      {/* Bubble Menu - Appears on Selection */}
+      <BubbleMenu
         editor={editor}
-        className="prose dark:prose-invert max-w-none p-4 min-h-[300px] focus:outline-none"
-      />
+        tippyOptions={{ duration: 100 }}
+        className="flex items-center gap-1 bg-popover text-popover-foreground shadow-xl border border-border rounded-full p-1.5 px-3 backdrop-blur-sm"
+      >
+        <button
+          type="button"
+          onClick={() => editor.chain().focus().toggleBold().run()}
+          className={`p-2 rounded-full hover:bg-muted transition-colors ${editor.isActive('bold') ? 'is-active' : ''}`}
+          title="Bold"
+        >
+          <Bold size={16} />
+        </button>
+        <button
+          type="button"
+          onClick={() => editor.chain().focus().toggleItalic().run()}
+          className={`p-2 rounded-full hover:bg-muted transition-colors ${editor.isActive('italic') ? 'is-active' : ''}`}
+          title="Italic"
+        >
+          <Italic size={16} />
+        </button>
+        <button
+          type="button"
+          onClick={() => editor.chain().focus().toggleStrike().run()}
+          className={`p-2 rounded-full hover:bg-muted transition-colors ${editor.isActive('strike') ? 'is-active' : ''}`}
+          title="Strike"
+        >
+          <Strikethrough size={16} />
+        </button>
+        <div className="w-px h-4 bg-border mx-1" />
+
+        <button
+          type="button"
+          onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
+          className={`p-2 rounded-full hover:bg-muted transition-colors ${editor.isActive('heading', { level: 1 }) ? 'is-active' : ''}`}
+          title="H1"
+        >
+          <Heading1 size={16} />
+        </button>
+        <button
+          type="button"
+          onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
+          className={`p-2 rounded-full hover:bg-muted transition-colors ${editor.isActive('heading', { level: 2 }) ? 'is-active' : ''}`}
+          title="H2"
+        >
+          <Heading2 size={16} />
+        </button>
+
+        <div className="w-px h-4 bg-border mx-1" />
+
+        <button
+          type="button"
+          onClick={setLink}
+          className={`p-2 rounded-full hover:bg-muted transition-colors ${editor.isActive('link') ? 'is-active' : ''}`}
+          title="Link"
+        >
+          <LinkIcon size={16} />
+        </button>
+        <button
+          type="button"
+          onClick={() => editor.chain().focus().setTextAlign('left').run()}
+          className={`p-2 rounded-full hover:bg-muted transition-colors ${editor.isActive({ textAlign: 'left' }) ? 'is-active' : ''}`}
+          title="Align Left"
+        >
+          <AlignLeft size={16} />
+        </button>
+        <button
+          type="button"
+          onClick={() => editor.chain().focus().setTextAlign('center').run()}
+          className={`p-2 rounded-full hover:bg-muted transition-colors ${editor.isActive({ textAlign: 'center' }) ? 'is-active' : ''}`}
+          title="Align Center"
+        >
+          <AlignCenter size={16} />
+        </button>
+        <button
+          type="button"
+          onClick={() => editor.chain().focus().setTextAlign('right').run()}
+          className={`p-2 rounded-full hover:bg-muted transition-colors ${editor.isActive({ textAlign: 'right' }) ? 'is-active' : ''}`}
+          title="Align Right"
+        >
+          <AlignRight size={16} />
+        </button>
+      </BubbleMenu>
+
+      {/* Floating Menu - Appears on Empty Line */}
+      <FloatingMenu
+        editor={editor}
+        tippyOptions={{ duration: 100 }}
+        className="flex items-center gap-1 bg-popover text-popover-foreground shadow-xl border border-border rounded-lg p-1 px-2 backdrop-blur-sm -ml-8"
+      >
+        <button
+          type="button"
+          onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
+          className={`p-2 rounded-md hover:bg-muted transition-colors ${editor.isActive('heading', { level: 1 }) ? 'is-active' : ''}`}
+          title="Big Heading"
+        >
+          <Heading1 size={18} />
+        </button>
+        <button
+          type="button"
+          onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
+          className={`p-2 rounded-md hover:bg-muted transition-colors ${editor.isActive('heading', { level: 2 }) ? 'is-active' : ''}`}
+          title="Sub Heading"
+        >
+          <Heading2 size={18} />
+        </button>
+        <button
+          type="button"
+          onClick={() => editor.chain().focus().toggleBulletList().run()}
+          className={`p-2 rounded-md hover:bg-muted transition-colors ${editor.isActive('bulletList') ? 'is-active' : ''}`}
+          title="Bullet List"
+        >
+          <List size={18} />
+        </button>
+        <button
+          type="button"
+          onClick={() => editor.chain().focus().toggleOrderedList().run()}
+          className={`p-2 rounded-md hover:bg-muted transition-colors ${editor.isActive('orderedList') ? 'is-active' : ''}`}
+          title="Ordered List"
+        >
+          <ListOrdered size={18} />
+        </button>
+        <button
+          type="button"
+          onClick={addImage}
+          className="p-2 rounded-md hover:bg-muted transition-colors"
+          title="Add Image"
+        >
+          <ImageIcon size={18} />
+        </button>
+        <button
+          type="button"
+          onClick={() => editor.chain().focus().toggleBlockquote().run()}
+          className={`p-2 rounded-md hover:bg-muted transition-colors ${editor.isActive('blockquote') ? 'is-active' : ''}`}
+          title="Quote"
+        >
+          <MessageSquareQuote size={18} />
+        </button>
+        <button
+          type="button"
+          onClick={() => editor.chain().focus().setHorizontalRule().run()}
+          className="p-2 rounded-md hover:bg-muted transition-colors"
+          title="Divider"
+        >
+          <Minus size={18} />
+        </button>
+      </FloatingMenu>
+
+      <EditorContent editor={editor} />
     </div>
   );
 };
 
-const lowlight = createLowlight(common);
-
-export default RichTextEditor; 
+export default RichTextEditor;
