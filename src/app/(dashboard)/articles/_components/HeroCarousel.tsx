@@ -70,7 +70,7 @@ export const HeroCarousel = ({ articles = [] }: HeroCarouselProps) => {
       filter: "blur(0px)",
       transition: {
         duration: 0.8,
-        ease: [0.16, 1, 0.3, 1],
+        ease: [0.16, 1, 0.3, 1] as const,
       }
     },
     exit: (direction: number) => ({
@@ -80,7 +80,7 @@ export const HeroCarousel = ({ articles = [] }: HeroCarouselProps) => {
       filter: "blur(10px)",
       transition: {
         duration: 0.8,
-        ease: [0.16, 1, 0.3, 1],
+        ease: [0.16, 1, 0.3, 1] as const,
       }
     })
   };

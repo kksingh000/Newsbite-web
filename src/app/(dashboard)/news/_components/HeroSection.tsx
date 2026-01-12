@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNews } from '@/hooks/useNews';
 import { OptimizedImage } from '@/components/ui/optimized-image';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, Variants } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Clock, Share2, Plus, ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
@@ -95,7 +95,7 @@ export default function HeroSection() {
 
   const current = news[currentIndex];
 
-  const variants = {
+  const variants: Variants = {
     enter: (direction: number) => ({
       opacity: 0,
       scale: 1.05,
@@ -106,7 +106,7 @@ export default function HeroSection() {
       scale: 1,
       transition: {
         duration: 0.8,
-        ease: [0.16, 1, 0.3, 1],
+        ease: [0.16, 1, 0.3, 1] as const,
       }
     },
     exit: (direction: number) => ({
@@ -115,7 +115,7 @@ export default function HeroSection() {
       scale: 0.98,
       transition: {
         duration: 0.8,
-        ease: [0.16, 1, 0.3, 1],
+        ease: [0.16, 1, 0.3, 1] as const,
       }
     })
   };
