@@ -27,7 +27,17 @@ export function NotificationPopover() {
         // Poll every minute as backup
         const interval = setInterval(() => fetchUnreadCount(), 60000)
 
-        // ... socket logic ...
+        if (socket) {
+            socket.on('notification', (newItem: NotificationItem) => {
+                setUnreadCount(prev => prev + 1)
+                setNotifications(prev => {
+                    const exists = prev.find(n => n.id === newItem.id)
+                    if (exists) return prev
+                    return [{ ...newItem, is_read: false }, ...prev]
+                })
+            })
+        }
+
         return () => {
             if (socket) socket.off('notification')
             clearInterval(interval)

@@ -33,7 +33,8 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
         const newSocket = io(socketUrl, {
             path: '/socket.io',
             withCredentials: true,
-            transports: ["websocket", "polling"]
+            // Removing this because, we are getting errors like(with this enabled): WebSocket is closed before the connection is established
+            // transports: ["websocket", "polling"]
         });
 
         setSocket(newSocket);
