@@ -34,26 +34,27 @@ export default async function Home() {
 
             {/* Hero Magazine Block */}
             <LayoutSection className="pt-32 md:pt-40 pb-12">
-                <HeroMagazine articles={featuredArticles} />
+                <HeroMagazine
+                    articles={[
+                        ...featuredArticles,
+                        ...articles.filter(a => !featuredArticles.find(fa => fa.id === a.id))
+                    ]}
+                />
             </LayoutSection>
 
             {/* News Shorts Strip */}
             <section className="bg-muted/30 dark:bg-zinc-950 py-10 border-y border-border/40 mb-20">
-              
                 <NewsShorts articles={news} />
             </section>
 
             {/* Dispatch Stream: Featured Content */}
             <LayoutSection className="pt-0 pb-32">
-              
-               
                 <DispatchStream articles={articles} />
             </LayoutSection>
 
             {/* Sectional Archives */}
             <SectorAnalysis
-             
-             categories={categories}
+                categories={categories}
                 groupedArticles={groupedArticles}
             />
         </main>
