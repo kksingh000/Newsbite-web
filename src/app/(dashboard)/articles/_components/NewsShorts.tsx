@@ -129,9 +129,6 @@ export function NewsShorts({ articles, className }: NewsShortsProps) {
                                                 {story.title}
                                             </h3>
                                             <div className="space-y-4">
-                                                <p className="text-zinc-200 text-sm font-medium leading-relaxed font-serif">
-                                                    {story.subtitle}
-                                                </p>
                                                 <div
                                                     className="text-zinc-300 text-xs leading-relaxed opacity-90 prose prose-invert prose-sm"
                                                     dangerouslySetInnerHTML={{ __html: story.content || '' }}
