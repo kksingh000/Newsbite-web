@@ -42,10 +42,10 @@ export default function ContactPage() {
                             <h3 className="font-bold text-lg">Phone</h3>
                         </div>
                         <Link
-                            href="tel:+919837262798"
+                            href="tel:+919220871602"
                             className="text-muted-foreground hover:text-accent transition-colors"
                         >
-                            +91 9837-262-798
+                            +91 9220-871-602
                         </Link>
                         <p className="text-xs text-muted-foreground/60 mt-2">
                             Mon-Fri, 9am - 6pm IST
