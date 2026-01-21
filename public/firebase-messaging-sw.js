@@ -1,29 +1,27 @@
 importScripts('https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/9.0.0/firebase-messaging-compat.js');
 
-// Add your config here or inject via query params if dynamically loaded
 const firebaseConfig = {
-    apiKey: "REPLACE_WITH_YOUR_API_KEY",
-    authDomain: "REPLACE_WITH_YOUR_AUTH_DOMAIN",
-    projectId: "REPLACE_WITH_YOUR_PROJECT_ID",
-    storageBucket: "REPLACE_WITH_YOUR_STORAGE_BUCKET",
-    messagingSenderId: "REPLACE_WITH_YOUR_MESSAGING_SENDER_ID",
-    appId: "REPLACE_WITH_YOUR_APP_ID"
+    apiKey: "AIzaSyA544q-nw5IHcRuddM_n0jTDI4GW_QRHKc",
+    authDomain: "newsbite-81ed4.firebaseapp.com",
+    projectId: "newsbite-81ed4",
+    storageBucket: "newsbite-81ed4.firebasestorage.app",
+    messagingSenderId: "260912959351",
+    appId: "1:260912959351:web:7a7164b53062002418db72",
+    measurementId: "G-N278ZJ411K"
 };
 
-// Initialize only if config is valid
-if (firebaseConfig.apiKey !== "REPLACE_WITH_YOUR_API_KEY") {
-    firebase.initializeApp(firebaseConfig);
-    const messaging = firebase.messaging();
+// Initialize Firebase
+firebase.initializeApp(firebaseConfig);
+const messaging = firebase.messaging();
 
-    messaging.onBackgroundMessage((payload) => {
-        console.log('[firebase-messaging-sw.js] Received background message ', payload);
-        const notificationTitle = payload.notification.title;
-        const notificationOptions = {
-            body: payload.notification.body,
-            icon: '/icons/icon-192x192.png' // Modify path as needed
-        };
+messaging.onBackgroundMessage((payload) => {
+    console.log('[firebase-messaging-sw.js] Received background message ', payload);
+    const notificationTitle = payload.notification.title;
+    const notificationOptions = {
+        body: payload.notification.body,
+        icon: '/icons/icon-192x192.png' // Modify path as needed
+    };
 
-        self.registration.showNotification(notificationTitle, notificationOptions);
-    });
-}
+    self.registration.showNotification(notificationTitle, notificationOptions);
+});
