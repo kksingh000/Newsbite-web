@@ -125,6 +125,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             }),
           }}
         />
+
+        {/* ✅ EffectiveGate CPM */}
+        <script async data-cfasync="false" src="https://pl28582208.effectivegatecpm.com/e9c5b186945301d96cdddd437fb5afea/invoke.js"></script>
+        <div id="container-e9c5b186945301d96cdddd437fb5afea"></div>
       </head>
 
       <body
