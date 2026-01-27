@@ -105,6 +105,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           crossOrigin="anonymous"
           strategy="afterInteractive"
         />
+        {/* Google Amp Ads */}
+        <script async custom-element="amp-ad" src="https://cdn.ampproject.org/v0/amp-ad-0.1.js"></script>
+
+        {/* ✅ AMP Auto Ads */}
+        <script async custom-element="amp-auto-ads"
+          src="https://cdn.ampproject.org/v0/amp-auto-ads-0.1.js">
+        </script>
+
 
         {/* ✅ JSON-LD Structured Data */}
         <script
@@ -135,6 +143,22 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         className={`${montserrat.variable} ${inter.variable} ${playfair.variable} antialiased bg-background text-foreground font-sans`}
         suppressHydrationWarning
       >
+        {/* Google Amp Ads */}
+
+        <amp-ad width="100vw" height="320"
+          type="adsense"
+          data-ad-client="ca-pub-5036462410327359"
+          data-ad-slot="1678431523"
+          data-auto-format="rspv"
+          data-full-width="">
+          <div overflow=""></div>
+        </amp-ad>
+
+        {/* Amp Ads */}
+        <amp-auto-ads type="adsense"
+          data-ad-client="ca-pub-5036462410327359">
+        </amp-auto-ads>
+
         <AppProviders>
           {children}
           <Toaster />
