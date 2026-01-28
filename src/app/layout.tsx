@@ -8,6 +8,10 @@ import { SpeedInsights } from '@vercel/speed-insights/next';
 
 import { AppProviders } from '@/providers/AppProviders';
 
+// Bypass TypeScript checks for AMP elements
+const AmpAd = 'amp-ad' as any;
+const AmpAutoAds = 'amp-auto-ads' as any;
+
 // ✅ Fonts
 const montserrat = Montserrat({
   weight: ['400', '700', '900'],
@@ -134,7 +138,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         />
 
-        {/* ✅ EffectiveGate CPM */}
+        {/* AdsTerra -- EffectiveGate CPM */}
         <script async data-cfasync="false" src="https://pl28582208.effectivegatecpm.com/e9c5b186945301d96cdddd437fb5afea/invoke.js"></script>
         <div id="container-e9c5b186945301d96cdddd437fb5afea"></div>
       </head>
@@ -144,20 +148,23 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         suppressHydrationWarning
       >
         {/* Google Amp Ads */}
-
-        <amp-ad width="100vw" height="320"
+        <AmpAd width="100vw" height="320"
           type="adsense"
           data-ad-client="ca-pub-5036462410327359"
           data-ad-slot="1678431523"
           data-auto-format="rspv"
           data-full-width="">
+          {/* @ts-ignore */}
           <div overflow=""></div>
-        </amp-ad>
+        </AmpAd>
 
         {/* Amp Ads */}
-        <amp-auto-ads type="adsense"
+        <AmpAutoAds type="adsense"
           data-ad-client="ca-pub-5036462410327359">
-        </amp-auto-ads>
+        </AmpAutoAds>
+
+        {/* AdsTerra -- EffectiveGate */}
+        <div id="container-e9c5b186945301d96cdddd437fb5afea"></div>
 
         <AppProviders>
           {children}

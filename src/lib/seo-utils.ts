@@ -21,7 +21,7 @@ export async function generateSEOContent({
       : `Generate 5-7 relevant keywords for a news article titled "${title}". Content: ${content}`;
 
     const completion = await openai.chat.completions.create({
-      model: "gpt-4",
+      model: "gpt-5-nano",
       messages: [
         {
           role: "system",
@@ -34,7 +34,7 @@ export async function generateSEOContent({
           content: prompt
         }
       ],
-      temperature: 0.7,
+      // temperature: 0.7,
       max_tokens: type === 'description' ? 100 : 50,
     });
 
