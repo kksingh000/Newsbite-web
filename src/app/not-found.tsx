@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 
 export default function NotFound() {
     return (
-        <div className="min-h-screen bg-zinc-950 flex flex-col items-center p-6 selection:bg-accent selection:text-accent-foreground overflow-hidden relative">
+        <div className="min-h-screen   bg-zinc-950 flex flex-col items-center p-6 selection:bg-accent selection:text-accent-foreground overflow-hidden relative">
             {/* Background elements */}
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full max-w-4xl opacity-20 pointer-events-none">
                 <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-accent/40 via-transparent to-transparent blur-3xl animate-pulse" />
