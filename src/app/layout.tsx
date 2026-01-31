@@ -1,7 +1,7 @@
 import './globals.css';
 import { Montserrat, Inter, Playfair_Display } from 'next/font/google';
 import type { Metadata } from 'next';
-import Script from 'next/script';
+
 import { Toaster } from 'sonner';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
@@ -99,16 +99,14 @@ export const metadata: Metadata = {
 // ✅ Root Layout
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en"  className="scroll-smooth" suppressHydrationWarning>
+    <html lang="en" className="scroll-smooth" suppressHydrationWarning>
       <head>
         {/* ✅ Google AdSense Verification Script */}
-        <Script
-          id="google-adsense"
+        <script
           async
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5036462410327359"
           crossOrigin="anonymous"
-          strategy="afterInteractive"
-        />
+        ></script>
         {/* Google Amp Ads */}
         <script async custom-element="amp-ad" src="https://cdn.ampproject.org/v0/amp-ad-0.1.js"></script>
 
@@ -140,7 +138,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
         {/* AdsTerra -- EffectiveGate CPM */}
         <script async data-cfasync="false" src="https://pl28582208.effectivegatecpm.com/e9c5b186945301d96cdddd437fb5afea/invoke.js"></script>
-        <div id="container-e9c5b186945301d96cdddd437fb5afea"></div>
       </head>
 
       <body
@@ -153,14 +150,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           data-ad-client="ca-pub-5036462410327359"
           data-ad-slot="1678431523"
           data-auto-format="rspv"
-          data-full-width="">
+          data-full-width=""
+          suppressHydrationWarning>
           {/* @ts-ignore */}
-          <div overflow=""></div>
+          <div overflow="" suppressHydrationWarning></div>
         </AmpAd>
 
         {/* Amp Ads */}
         <AmpAutoAds type="adsense"
-          data-ad-client="ca-pub-5036462410327359">
+          data-ad-client="ca-pub-5036462410327359"
+          suppressHydrationWarning>
         </AmpAutoAds>
 
         {/* AdsTerra -- EffectiveGate */}
