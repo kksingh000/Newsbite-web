@@ -101,24 +101,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className="scroll-smooth" suppressHydrationWarning>
       <head>
-        {/* ✅ Google AdSense Verification Script */}
-        <script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5036462410327359"
-          crossOrigin="anonymous"
-        ></script>
-        {/* Google Amp Ads */}
-        <script async custom-element="amp-ad" src="https://cdn.ampproject.org/v0/amp-ad-0.1.js"></script>
-
-        {/* ✅ AMP Auto Ads */}
-        <script async custom-element="amp-auto-ads"
-          src="https://cdn.ampproject.org/v0/amp-auto-ads-0.1.js">
-        </script>
-
-
         {/* ✅ JSON-LD Structured Data */}
         <script
           type="application/ld+json"
+          suppressHydrationWarning
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
               '@context': 'https://schema.org',
@@ -135,6 +121,20 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             }),
           }}
         />
+
+        {/* ✅ Google AdSense Verification Script */}
+        <script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5036462410327359"
+          crossOrigin="anonymous"
+        ></script>
+        {/* Google Amp Ads */}
+        <script async custom-element="amp-ad" src="https://cdn.ampproject.org/v0/amp-ad-0.1.js"></script>
+
+        {/* ✅ AMP Auto Ads */}
+        <script async custom-element="amp-auto-ads"
+          src="https://cdn.ampproject.org/v0/amp-auto-ads-0.1.js">
+        </script>
 
         {/* AdsTerra -- EffectiveGate CPM */}
         <script async data-cfasync="false" src="https://pl28582208.effectivegatecpm.com/e9c5b186945301d96cdddd437fb5afea/invoke.js"></script>
@@ -163,7 +163,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </AmpAutoAds>
 
         {/* AdsTerra -- EffectiveGate */}
-        <div id="container-e9c5b186945301d96cdddd437fb5afea"></div>
+        {/* <div id="container-e9c5b186945301d96cdddd437fb5afea"></div> */}
 
         <AppProviders>
           {children}
